@@ -3,6 +3,35 @@
 // Updated by youtube_intel.py LaunchAgent on torin's Mac.
 export default [
   {
+    "video_id": "81PqhlATQSo",
+    "channel_name": "Benjamin Cowen",
+    "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
+    "title": "Gold: Dubious Speculation",
+    "published": "2026-11-29T14:17:10+00:00",
+    "processed_at": "2026-11-29T14:33:01.077498+00:00",
+    "url": "https://www.youtube.com/watch?v=81PqhlATQSo",
+    "outlook": "mixed",
+    "confidence": "medium",
+    "timeframe": "months",
+    "key_levels": [],
+    "indicators_mentioned": [
+      "Bull Market Support Band",
+      "21-month EMA",
+      "20-month SMA",
+      "Monthly RSI",
+      "PCE",
+      "Risk Metrics"
+    ],
+    "key_points": [
+      "Rising inflation driven by tariffs, Middle East conflict, and AI capital expenditure is pushing more Fed rate hikes into the pricing curve, which strengthens the dollar and weighs on gold",
+      "A strengthening dollar heading toward the 105-106 target is seen as the primary headwind for gold, mirroring the inverse relationship observed during the 2022 rate hike cycle",
+      "Current gold drawdown of about 38% from highs is within historical norms for major bull market corrections seen in the 1970s (49%) and 2008 (33%), suggesting the broader bull market structure remains intact",
+      "Monthly RSI has not yet shown the bearish divergence pattern that historically preceded major gold bull market tops, implying the cycle high is likely not yet in",
+      "A sharp selloff in equities and crypto could trigger a Federal Reserve policy response that reignites inflation, setting up a second inflationary wave similar to the 1970s pattern and potentially sending gold to new all-time highs before decade's end"
+    ],
+    "summary": "Gold's current weakness is tied to a rising dollar and persistent inflation pressures that keep rate hike expectations elevated, with the dollar's move toward 105-106 seen as a key headwind. The broader bull market structure remains intact by historical comparison, and a second inflationary wave triggered by a future policy response could send gold to new all-time highs before the decade ends, though this would come at the cost of renewed inflationary pain."
+  },
+  {
     "video_id": "MNuNpDbFXjI",
     "channel_name": "Benjamin Cowen",
     "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
@@ -1560,32 +1589,5 @@ export default [
       "Strong GDP growth estimates (Atlanta Fed GDPNow at 4.7%) alongside firming inflation argue for a rate hike rather than cuts, despite political pressure from the administration to lower rates"
     ],
     "summary": "The macro backdrop is shifting toward higher rate-hike odds as labor market data comes in stronger than expected and inflation risks re-accelerate due to elevated oil prices and geopolitical tensions. The long end of the yield curve is likely to continue rising unless the Fed hikes rates, creating tension between a resilient, strong economy and political pressure for cuts. This report is primarily a macro/rates analysis with no direct Bitcoin price commentary or levels provided."
-  },
-  {
-    "video_id": "nDp00KRoosU",
-    "channel_name": "Benjamin Cowen",
-    "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
-    "title": "Bitcoin: The Liquidity Paradox",
-    "published": "2026-09-02T20:28:56+00:00",
-    "processed_at": "2026-09-02T20:39:13.733895+00:00",
-    "url": "https://www.youtube.com/watch?v=nDp00KRoosU",
-    "outlook": "mixed",
-    "confidence": "medium",
-    "timeframe": "months",
-    "key_levels": [],
-    "indicators_mentioned": [
-      "M2 money supply",
-      "Global net liquidity",
-      "Central bank balance sheets",
-      "Bitcoin/S&P 500 valuation ratio"
-    ],
-    "key_points": [
-      "Bitcoin's price behavior is driven by global net liquidity (central bank balance sheets minus reverse repo and TGA), not by total money supply (M2)",
-      "M2 and stocks are at all-time highs, but global net liquidity is around $25 trillion versus $30 trillion in 2021-2022, explaining Bitcoin's underperformance",
-      "Narrow AI-driven mega-cap leadership keeps the broader stock market propped up without forcing the Fed to expand liquidity, keeping net liquidity suppressed",
-      "This mirrors the 2019 dynamic where Bitcoin stalled during quantitative tightening despite rising money supply, until liquidity conditions reversed sharply",
-      "Bitcoin topped this cycle on apathy rather than euphoria, with no altcoin rotation and a shallower drawdown, consistent with a low-liquidity regime rather than a broken cycle"
-    ],
-    "summary": "Bitcoin's underperformance relative to all-time-high stock markets and money supply is explained by stagnant global net liquidity, not a breakdown in its relationship with monetary conditions. Until central bank balance sheets meaningfully expand again, Bitcoin is likely to continue underperforming broader risk assets, similar to the 2019 quantitative tightening period. A future shift toward liquidity expansion would likely mark the point where Bitcoin resumes outperformance."
   }
 ];
