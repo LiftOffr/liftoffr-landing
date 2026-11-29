@@ -3,6 +3,35 @@
 // Updated by youtube_intel.py LaunchAgent on torin's Mac.
 export default [
   {
+    "video_id": "MNuNpDbFXjI",
+    "channel_name": "Benjamin Cowen",
+    "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
+    "title": "Ethereum: Dubious Speculation",
+    "published": "2026-11-28T16:27:42+00:00",
+    "processed_at": "2026-11-29T04:04:25.041960+00:00",
+    "url": "https://www.youtube.com/watch?v=MNuNpDbFXjI",
+    "outlook": "mixed",
+    "confidence": "medium",
+    "timeframe": "weeks",
+    "key_levels": [],
+    "indicators_mentioned": [
+      "ETH/BTC ratio",
+      "ETH market cap / BTC market cap",
+      "ROI after rate hike analog",
+      "drawdown percentage",
+      "four-year cycle seasonality",
+      "Bitcoin dominance"
+    ],
+    "key_points": [
+      "ETH/BTC tends to bleed as monetary policy tightens, and this pattern is currently playing out as expected",
+      "Historical analogs (2018, 2022) suggest a window of weakness for Ethereum likely persists for another 4-6 weeks before bears turn into bulls",
+      "A drawdown approaching 75% from the high would align Ethereum with prior cycle lows and multiple confluence points including seasonality and rate-hike analogs",
+      "Ethereum has structurally underperformed Bitcoin for years and is essentially flat in price since 2021, while Bitcoin has roughly doubled, reflecting capital bleeding toward Bitcoin over time",
+      "Bitcoin dominance (ex-stablecoins) is expected to remain bullish as tighter monetary policy continues, limiting durable altcoin outperformance until a parabolic Bitcoin rally occurs"
+    ],
+    "summary": "Ethereum remains in a weakening phase relative to Bitcoin as tighter monetary policy persists, with historical analogs suggesting the current drawdown could extend further before basing out in the next several weeks. Longer term, Bitcoin is favored as the more resilient asset, with altcoins including Ethereum expected to continue bleeding value to it until a broader market rally take holds, likely starting sometime into early 2027."
+  },
+  {
     "video_id": "q0KSyXCVBr8",
     "channel_name": "Benjamin Cowen",
     "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
@@ -1558,31 +1587,5 @@ export default [
       "Bitcoin topped this cycle on apathy rather than euphoria, with no altcoin rotation and a shallower drawdown, consistent with a low-liquidity regime rather than a broken cycle"
     ],
     "summary": "Bitcoin's underperformance relative to all-time-high stock markets and money supply is explained by stagnant global net liquidity, not a breakdown in its relationship with monetary conditions. Until central bank balance sheets meaningfully expand again, Bitcoin is likely to continue underperforming broader risk assets, similar to the 2019 quantitative tightening period. A future shift toward liquidity expansion would likely mark the point where Bitcoin resumes outperformance."
-  },
-  {
-    "video_id": "PZyIdKwJmog",
-    "channel_name": "Benjamin Cowen",
-    "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
-    "title": "Gold: The Next Big Move",
-    "published": "2026-09-01T11:04:17+00:00",
-    "processed_at": "2026-09-01T11:58:29.924624+00:00",
-    "url": "https://www.youtube.com/watch?v=PZyIdKwJmog",
-    "outlook": "bullish",
-    "confidence": "medium",
-    "timeframe": "months",
-    "key_levels": [],
-    "indicators_mentioned": [
-      "Bull Market Support Band",
-      "DXY (US Dollar Index)",
-      "Year-to-date ROI seasonality"
-    ],
-    "key_points": [
-      "Gold's roughly 30% drop from highs is consistent with normal bull market corrections seen in the 1970s and 2000s bull runs, not a sign of trend reversal",
-      "Seasonal midterm-year patterns suggest gold typically bottoms in early summer, rallies, then has one final pullback before resuming higher into year-end",
-      "A brief resurgence in the US dollar, driven by expected rate hikes before year-end, is the likely catalyst for short-term gold weakness into mid-September to mid-October",
-      "Historical analog to the 1974 bull market suggests gold could form a higher low soon and push to new all-time highs by the end of the year",
-      "Pre-election year seasonality has historically been bullish for gold, supporting expectations for a strong 2027 if the current pattern plays out"
-    ],
-    "summary": "Gold is viewed as being in a temporary consolidation and pullback phase within an ongoing secular bull market, with the actual top still ahead. Short-term weakness driven by a dollar resurgence is expected to persist into mid-September or mid-October before gold forms a higher low (assigned a 65% probability) and resumes its upward trend into year-end and 2027."
   }
 ];
