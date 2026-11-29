@@ -3,6 +3,31 @@
 // Updated by youtube_intel.py LaunchAgent on torin's Mac.
 export default [
   {
+    "video_id": "1hKTd6hW33g",
+    "channel_name": "Benjamin Cowen",
+    "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
+    "title": "DXY to Head Higher",
+    "published": "2026-11-29T22:28:45+00:00",
+    "processed_at": "2026-11-29T23:11:17.020585+00:00",
+    "url": "https://www.youtube.com/watch?v=1hKTd6hW33g",
+    "outlook": "bearish",
+    "confidence": "medium",
+    "timeframe": "weeks",
+    "key_levels": [],
+    "indicators_mentioned": [
+      "US Dollar Currency Index (DXY)",
+      "Net Liquidity Indicator"
+    ],
+    "key_points": [
+      "The dollar index is heading toward a major resistance zone between 105 and 107, having moved up faster than initially expected from the 98-99 level",
+      "Inflationary pressures are forcing continued rate hikes, which supports dollar strength while weighing on risk assets like stocks, Bitcoin, gold, and altcoins",
+      "Dollar strength correlates with declining net liquidity, which has been bearish for Bitcoin since liquidity topped out in late 2021",
+      "Once the dollar reaches the 105-107 resistance zone, equity market weakness should trigger a wealth effect that curbs spending, potentially ending the rate-hiking cycle",
+      "A turn away from rate hikes after the dollar peaks should allow Bitcoin and gold to regain strength, but until then conditions remain difficult without a broader financial crisis or the end of the AI-driven market fever"
+    ],
+    "summary": "The US dollar index is on track to reach resistance in the 105-107 range, driven by inflation-justified rate hikes that continue to pressure risk assets including Bitcoin and gold. Once this level is reached, declining spending from a negative wealth effect should slow the pace of rate hikes, reducing dollar strength and allowing speculative assets to recover, though near-term conditions remain a grind until that shift occurs."
+  },
+  {
     "video_id": "81PqhlATQSo",
     "channel_name": "Benjamin Cowen",
     "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
@@ -1552,42 +1577,5 @@ export default [
       "A break above the 50-week moving average with a higher high would strengthen the case that a market low is already in, while rejection would support a drop into the fourth quarter"
     ],
     "summary": "Bitcoin's recent golden cross is following a well-worn historical pattern of a short-term drop of roughly 10-15% immediately after the crossover, consistent with prior cycles. The decisive factor is not this initial dump but whether the following rally sets a higher high (bullish, as in 2019 and 2023) or a lower high with rejection at the 50-week moving average (bearish, as in 2014 and 2015), which will determine whether a Q4 decline follows."
-  },
-  {
-    "video_id": "xFxtbyNM3RI",
-    "channel_name": "Benjamin Cowen",
-    "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
-    "title": "Labor Market Remains Hot",
-    "published": "2026-09-04T15:29:48+00:00",
-    "processed_at": "2026-09-04T22:16:39.069595+00:00",
-    "url": "https://www.youtube.com/watch?v=xFxtbyNM3RI",
-    "outlook": "neutral",
-    "confidence": "low",
-    "timeframe": "weeks",
-    "key_levels": [],
-    "indicators_mentioned": [
-      "Unemployment rate",
-      "Non-farm payroll",
-      "Initial claims",
-      "Average hourly earnings",
-      "10-year Treasury yield",
-      "30-year yield",
-      "20-year yield",
-      "2-year yield (Japan)",
-      "CPI/Inflation rate",
-      "Atlanta Fed GDPNow",
-      "Job openings rate",
-      "Job quits rate",
-      "Labor force participation rate",
-      "ADP non-farm private payroll"
-    ],
-    "key_points": [
-      "A hotter-than-expected jobs report pushed rate hike odds back up to around 60% for the September Fed meeting, reversing dovish comments made by a Fed official the day before",
-      "Elevated oil prices near $90/barrel and ongoing Middle East conflict are expected to keep inflation sticky in the short term, raising the odds of a rate hike rather than a cut",
-      "The long end of the yield curve (10-year, 20-year, 30-year Treasury yields) is expected to keep climbing unless the Fed raises rates, since bond markets are losing patience with persistent above-target inflation",
-      "Labor market data (unemployment rate, initial claims, job openings, ADP payrolls) shows resilience rather than recession risk, with weakness concentrated in specific states and age groups (especially teens and young workers) rather than economy-wide",
-      "Strong GDP growth estimates (Atlanta Fed GDPNow at 4.7%) alongside firming inflation argue for a rate hike rather than cuts, despite political pressure from the administration to lower rates"
-    ],
-    "summary": "The macro backdrop is shifting toward higher rate-hike odds as labor market data comes in stronger than expected and inflation risks re-accelerate due to elevated oil prices and geopolitical tensions. The long end of the yield curve is likely to continue rising unless the Fed hikes rates, creating tension between a resilient, strong economy and political pressure for cuts. This report is primarily a macro/rates analysis with no direct Bitcoin price commentary or levels provided."
   }
 ];
