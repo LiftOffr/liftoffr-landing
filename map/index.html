@@ -141,6 +141,7 @@ html[data-v="b"] .vb{display:block}
 <script defer src="/js/consent.js?v=20261111"></script>
 <script src="/js/attribution.js?v=20260825" defer></script>
 <script src="/js/track.js" defer></script>
+<script src="/js/meta-pixel.js?v=20261129" defer></script>
 <link rel="stylesheet" href="/css/site.css?v=20260929">
 </head>
 <body class="lo-public">
@@ -224,6 +225,7 @@ html[data-v="b"] .vb{display:block}
     .then(function(x){
       if (!x.ok) throw new Error((x.d && x.d.error) || 'failed');
       if (typeof window.track === 'function') window.track('lead_captured', { source: 'map_page', page: location.pathname, magnet: 'map', map_variant: (window.loMap && window.loMap.variant) || 'x' });
+      try { sessionStorage.setItem('lo_map_signup', '1'); } catch (e) {}
       location.href = '/map/thanks';
     }).catch(function(){ btn.disabled = false; btn.textContent = old; err.style.display = 'block'; });
     return false;

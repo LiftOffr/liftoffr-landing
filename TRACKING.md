@@ -335,3 +335,11 @@ Ordered by how much they unlock per unit of work.
    counted strictly by `href=`, because a loose grep for `whop.com/checkout` also matches the
    `cta_clicked` selector string that now appears on every page, which inflated every count
    by one and would have let a genuinely deleted anchor read as the old correct total.
+
+## Meta Pixel, paid-ad visitors only (added 2026-11-29)
+
+- File: `js/meta-pixel.js`, included on `/map` and `/map/thanks` only. Dataset "LiftOffr site", ID 1473075334935245, ad account 730352348806125.
+- Gate: loads only when the visit arrived with `utm_source=meta&utm_medium=paid` (kept in sessionStorage for the tab). Never for organic visitors, never with Global Privacy Control, never after analytics was declined.
+- Events: `PageView` on both pages, `Lead` once on `/map/thanks` after a sign-up in the same tab (`lo_map_signup`, set in the `/map` form handler). No email is sent; `autoConfig` is off; no advanced matching.
+- `/privacy` describes exactly this ("Meta Pixel, paid-ad visitors only") and carves it out of the CPRA "do not share" line. If the gate, the pages or the countries change, change `/privacy` in the same commit.
+- Paid ads run in US/CA/AU. The UK and EU stay out until the site asks those visitors for ad consent.
