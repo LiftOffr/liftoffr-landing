@@ -614,7 +614,7 @@ function map1Body(sc, ed) {
     html: [
       P("Yesterday's map shows what past cycles did. One habit makes it useful: <strong>read the ranges, not the dates.</strong>"),
       P("The last three tops came 525 to 546 days after a halving. The last two lows came 364 and 378 days after the top. Tight ranges, which is why the map gives you ranges, not dates."),
-      P(`This cycle is the live test. Its top came on day 534 after the halving, inside the range. Today is day ${d} after that top, later than either of the last two lows. Its lowest close so far was 30 June 2026, on day 267. Either the low came early this time or it's still ahead. A written plan covers both.`),
+      P(`This cycle is the live test. Its top came on day 534 after the halving, inside the range. Today is day ${d} after that top, later than either of the last two lows. Either the low is already in or it's still ahead. A written plan covers both.`),
       mapScoreHTML(sc),
       P(`That's exactly why I wrote the <strong>Bear Market Buy Plan</strong>. It's a ${ed.price} planning document and worksheet for deciding, before the market decides for you, what you'll do at each level and what you'll do if price runs past it:`),
       `<ul style="margin:0 0 16px;padding-left:20px;">${PLAN_BULLETS.map((b) => `<li style="margin:0 0 6px;">${b}</li>`).join("")}</ul>`,
@@ -625,7 +625,7 @@ function map1Body(sc, ed) {
     text: [
       "Yesterday's map shows what past cycles did. One habit makes it useful: read the ranges, not the dates.", "",
       "The last three tops came 525 to 546 days after a halving. The last two lows came 364 and 378 days after the top. Tight ranges, which is why the map gives you ranges, not dates.", "",
-      `This cycle is the live test. Its top came on day 534 after the halving, inside the range. Today is day ${d} after that top, later than either of the last two lows. Its lowest close so far was 30 June 2026, on day 267. Either the low came early this time or it's still ahead. A written plan covers both.`, "",
+      `This cycle is the live test. Its top came on day 534 after the halving, inside the range. Today is day ${d} after that top, later than either of the last two lows. Either the low is already in or it's still ahead. A written plan covers both.`, "",
       mapScoreText(sc), "",
       `That's exactly why I wrote the Bear Market Buy Plan. It's a ${ed.price} planning document and worksheet for deciding, before the market decides for you, what you'll do at each level and what you'll do if price runs past it:`,
       ...PLAN_BULLETS.map((b) => `- ${b}`), "",

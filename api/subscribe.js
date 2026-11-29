@@ -63,15 +63,16 @@ const MAGNETS = {
 
 // ── CYCLE MAP (magnet: "map") ───────────────────────────────────────────────
 // The free one-page Bitcoin Cycle Map at /map (added 2026-11-10). Instagram's
-// CYCLE keyword and the /bio link both land there. Day 0 is pure delivery: the
-// $29 Plan is offered on /map/thanks, and the $197 Course in map emails 1-3
+// CYCLE keyword and the /bio link both land there. Day 0 delivers the map and
+// names the Plan as the next step in one line, no price (added 2026-11-29; India
+// links force INR). The full offer is on /map/thanks; the Course is in map emails 1-3
 // (api/cron-welcome-followups.js). The Resend account is capped at 3 audiences,
 // so map sign-ups stay in the Free audience and are marked with the contact
 // property lead_magnet=map, which the follow-up cron reads.
 const MAP_PDF = "https://liftoffr.com/lead-magnet/bitcoin-cycle-map.pdf?utm_source=resend&utm_medium=email&utm_campaign=map&utm_content=welcome_pdf";
 const ML = (path, content) => `https://liftoffr.com${path}${path.includes("?") ? "&" : "?"}utm_source=resend&utm_medium=email&utm_campaign=map&utm_content=${content}`;
 
-function mapWelcomeHTML({ score, zone }) {
+function mapWelcomeHTML({ score, zone }, inr = false) {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><style>:root{color-scheme:light only;supported-color-schemes:light only}</style></head><body style="margin:0;padding:24px;background:#f5f5f5;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;">
 <div style="max-width:560px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e5e5;">
@@ -89,6 +90,7 @@ function mapWelcomeHTML({ score, zone }) {
       <div style="margin-top:8px;font-size:13px;font-weight:700;color:#e63946;letter-spacing:1.5px;text-transform:uppercase;">${zone || ""}</div>
     </div>
     <p style="margin:0 0 16px;">Every Sunday you'll get the Score in your inbox: the number, the band, and what that band has meant before. The live reading is always at <a href="${ML("/cycle", "welcome_cycle")}" style="color:#e63946;">liftoffr.com/cycle</a>, and the free Discord is at <a href="${ML("/ig-discord", "welcome_discord")}" style="color:#e63946;">liftoffr.com/ig-discord</a>.</p>
+    <p style="margin:0 0 16px;">If you plan to buy while Bitcoin is down, the next step is the <a href="${ML("/plan", "welcome_plan")}${inr ? "&price=inr" : ""}" style="color:#e63946;">Bear Market Buy Plan</a>: one sitting to set your total, your schedule and the rule you follow if price keeps falling. One payment, 30-day refund.</p>
     <p style="margin:0 0 16px;">Tomorrow: the one habit that makes the map useful.</p>
     <p style="margin:24px 0 0;">— Torin</p>
   </div>
@@ -99,7 +101,7 @@ function mapWelcomeHTML({ score, zone }) {
 </div></body></html>`;
 }
 
-function mapWelcomeText({ score, zone }) {
+function mapWelcomeText({ score, zone }, inr = false) {
   return [
     "Here's the map you asked for.",
     "",
@@ -111,6 +113,8 @@ function mapWelcomeText({ score, zone }) {
     "",
     `Every Sunday you'll get the Score in your inbox. Live reading: ${ML("/cycle", "welcome_cycle")}`,
     `Free Discord: ${ML("/ig-discord", "welcome_discord")}`,
+    "",
+    `If you plan to buy while Bitcoin is down, the next step is the Bear Market Buy Plan: one sitting to set your total, your schedule and the rule you follow if price keeps falling. One payment, 30-day refund: ${ML("/plan", "welcome_plan")}${inr ? "&price=inr" : ""}`,
     "",
     "Tomorrow: the one habit that makes the map useful.",
     "",
@@ -517,8 +521,8 @@ export default async function handler(req, res) {
         to: [email],
         reply_to: REPLY_TO,
         subject,
-        text: (isQuiz ? quizText(score, segmentKey) : isMap ? mapWelcomeText(score) : welcomeText(score, magnet) || "") + `\n\nUnsubscribe: ${uu}`,
-        html: (isQuiz ? quizHTML(score, segmentKey) : isMap ? mapWelcomeHTML(score) : welcomeHTML(score, magnet)).replace(/\{\{\{RESEND_UNSUBSCRIBE_URL\}\}\}/g, uu),
+        text: (isQuiz ? quizText(score, segmentKey) : isMap ? mapWelcomeText(score, countryFrom(req) === "IN") : welcomeText(score, magnet) || "") + `\n\nUnsubscribe: ${uu}`,
+        html: (isQuiz ? quizHTML(score, segmentKey) : isMap ? mapWelcomeHTML(score, countryFrom(req) === "IN") : welcomeHTML(score, magnet)).replace(/\{\{\{RESEND_UNSUBSCRIBE_URL\}\}\}/g, uu),
         tags: [
           { name: "campaign", value: isQuiz ? "quiz" : isMap ? "map" : "welcome" },
           { name: "magnet", value: magnetKey },
