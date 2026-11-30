@@ -493,7 +493,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .preview-access a { color:#f27d86; }
   @media(max-width:600px) { .product-preview {padding:21px 17px;} .preview-grid {grid-template-columns:1fr;} .preview-cover {max-width:230px;margin:0 auto;} .preview-sample {padding:18px;} }
 </style>
-<script defer src="/js/consent.js?v=20260820"></script>
+<script>window.__loConsentDefer = 'late'; /* 2026-11-30: banner covered the buy button for undecided visitors */</script>
+<script defer src="/js/consent.js?v=20261130"></script>
   <script src="/js/attribution.js?v=20260825" defer></script>
   <script src="/js/track.js" defer></script>
 <link rel="stylesheet" href="/css/site.css?v=20260929">
@@ -746,7 +747,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
 
   <!-- PRICE -->
-  <div class="price-block">
+  <div class="price-block" id="buy">
     <div class="price-anchor">The $29 Plan is the document and buy-side worksheet. The separate $197 Cycle System adds the course and exit-method worksheet.</div>
     <div class="price-num">$29</div>
     <div class="price-once">One time. Not a subscription.</div>
@@ -917,6 +918,17 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 })();
 </script>
 
+<script>
+/* 2026-11-30: the shared header's "Explore the Plan" reloaded this same page, the most
+   visible button on a phone. Here it jumps to the price and buy button instead. */
+(function(){
+  var a = document.querySelector('.lo-nav-cta[href="/plan"]');
+  if (!a) return;
+  a.setAttribute('href', '#buy');
+  a.setAttribute('data-cta-slot', 'shared_nav_plan_buy');
+  a.textContent = 'Get the Plan';
+})();
+</script>
 <script src="/js/product-help.js" defer></script>
 <script src="/js/reviews.js" defer></script>
 <script defer src="/js/checkout-context.js?v=20260915"></script>

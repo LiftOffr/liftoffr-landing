@@ -1,6 +1,7 @@
 #!/bin/bash
 # Post-deploy HTTP/markup checks; HTTP 200 does not prove a payment works.
 # Bound network waits and propagate failures instead of printing a false success.
+cd "$(dirname "$0")/.." || exit 1
 failures=0
 curl() { command curl --connect-timeout 8 --max-time 25 "$@"; }
 fail() { echo "$1: *** FAIL ***"; failures=$((failures + 1)); }
@@ -17,21 +18,25 @@ echo "sha256=$sha"
   && echo "APPLE PAY: PASS" || fail "APPLE PAY"
 
 echo
-echo "=== Four Whop checkout HTTP responses (not payment tests) ==="
+echo "=== Whop checkout HTTP responses (not payment tests) ==="
+# plan_uIpPdsPTSHdTp ($497 Playbook) deleted in Whop 2026-11-12; removed from this check.
 ok=1
-for p in plan_MntgjXJaQnGsW plan_WHByzwILskLsc plan_3SEycpErj9Zk7 plan_uIpPdsPTSHdTp; do
+for p in plan_MntgjXJaQnGsW plan_5oqMUKkQjazTX plan_WHByzwILskLsc; do
   c=$(curl -sSL -o /dev/null -w "%{http_code}" "https://whop.com/checkout/$p")
   echo "  $p -> $c"; [ "$c" = "200" ] || ok=0
 done
 [ "$ok" = "1" ] && echo "CHECKOUTS: PASS" || fail "CHECKOUTS"
 
 echo
+echo "=== Retired Playbook redirects to current System ==="
+redirect=$(curl -sS -o /dev/null -w "%{http_code} %{redirect_url}" "https://liftoffr.com/playbook")
+[ "$redirect" = "308 https://liftoffr.com/system" ] && echo "PLAYBOOK REDIRECT: PASS" || fail "PLAYBOOK REDIRECT ($redirect)"
 echo "=== Checkout anchors still present in the markup ==="
 # Count real anchors only. A bare grep for "whop.com/checkout" also matches the
 # cta_clicked selector string, which now contains that literal on every page that
 # carries the listener -- that inflated every count by one and would have masked a
 # genuinely deleted anchor by making the remaining ones add up to the old total.
-expected_pg="/:0 plan:4 system:1 playbook:4 welcome-plan:0"
+expected_pg="/:0 plan:4 system:1 welcome-plan:0"
 anchors_ok=1
 for pair in $expected_pg; do
   pg="${pair%%:*}"; want="${pair##*:}"
