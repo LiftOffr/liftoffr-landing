@@ -168,6 +168,13 @@
     wrap.appendChild(more);
     wrap.appendChild(row);
     document.body.appendChild(wrap);
+    // the sticky buy bar can switch on after the banner renders: follow it
+    var bar = document.getElementById('stickyBuy');
+    if (bar && 'MutationObserver' in window) {
+      new MutationObserver(function () {
+        wrap.style.bottom = 'calc(' + (12 + stickyLift()) + 'px + env(safe-area-inset-bottom, 0px))';
+      }).observe(bar, { attributes: true, attributeFilter: ['class'] });
+    }
 
     function button(label, granted, bg, border, color) {
       var b = document.createElement('button');
