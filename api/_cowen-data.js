@@ -3,6 +3,51 @@
 // Updated by youtube_intel.py LaunchAgent on torin's Mac.
 export default [
   {
+    "video_id": "Kx7sy1Evczk",
+    "channel_name": "Benjamin Cowen",
+    "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
+    "title": "How I Navigate the Markets",
+    "published": "2026-11-30T21:00:12+00:00",
+    "processed_at": "2026-11-30T21:11:54.773423+00:00",
+    "url": "https://www.youtube.com/watch?v=Kx7sy1Evczk",
+    "outlook": "bearish",
+    "confidence": "medium",
+    "timeframe": "months",
+    "key_levels": [],
+    "indicators_mentioned": [
+      "MVRV",
+      "Pi Cycle",
+      "RSI",
+      "advanced decline index",
+      "hodl waves",
+      "whale activity score",
+      "onchain risk",
+      "social risk",
+      "liquidity risk",
+      "global net liquidity",
+      "200-day moving average",
+      "100-day moving average",
+      "20-week moving average",
+      "200-week moving average",
+      "asymmetric quantile regression fan",
+      "running ROI",
+      "ETF flows",
+      "ISM",
+      "PMI",
+      "recession risk dashboard",
+      "modern portfolio theory / Sharpe ratio / Sortino ratio",
+      "Dixie (DXY)"
+    ],
+    "key_points": [
+      "Whale activity score has not spiked the way it did at prior cycle bottoms (2018, 2022, 2014), suggesting large holders are not accumulating like they historically do at true lows",
+      "Onchain risk metric sits at 0.15 and has historically needed to reset below 0.1 to confirm a cycle bottom, which has not yet happened",
+      "ETF flows have been persistently negative for weeks, undermining the narrative of institutional accumulation supporting price",
+      "Global net liquidity is down roughly $5 trillion since 2021, and tight financial conditions since 2022 explain Bitcoin's underperformance relative to its historical post-financial-crisis regime",
+      "Current conditions most closely resemble the 2018-2020 stretch of underperformance, implying this cycle's weakness may play out over multiple four-year cycles rather than resolving quickly, with a change likely only after a policy response to a broader economic crisis"
+    ],
+    "summary": "Bitcoin is currently in a capitulation phase driven by apathy rather than euphoria, consistent with prior midterm-year weakness, but onchain and whale accumulation data have not reached the levels seen at previous true cycle bottoms. Persistent tight liquidity conditions and negative ETF flows reinforce a bearish near-term bias, with the broader underperformance attributed to a liquidity-constrained macro backdrop last seen from 2018-2020 that may extend across multiple four-year cycles before conditions meaningfully improve."
+  },
+  {
     "video_id": "1hKTd6hW33g",
     "channel_name": "Benjamin Cowen",
     "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
@@ -1547,35 +1592,5 @@ export default [
       "Excluding stablecoins from Bitcoin dominance reveals a higher-low pattern rather than a lower low, paralleling the expected dollar structure, while gold weakness may already be reflecting anticipated dollar strength"
     ],
     "summary": "The dollar is expected to find a low soon and then climb into and beyond an anticipated Fed rate hike, mirroring both the 1990s hike-after-pause cycle and the pattern seen during the prior presidential term. This upward path is projected to continue until the Fed eventually cuts rates again, with the dollar potentially tagging a longer-term trend line near 104-105 by 2027-2028, while gold's recent weakness may be foreshadowing this dollar strength."
-  },
-  {
-    "video_id": "YHsAbpRoB-A",
-    "channel_name": "Benjamin Cowen",
-    "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
-    "title": "Bitcoin Golden Cross",
-    "published": "2026-09-08T18:07:00+00:00",
-    "processed_at": "2026-09-08T18:57:16.799179+00:00",
-    "url": "https://www.youtube.com/watch?v=YHsAbpRoB-A",
-    "outlook": "mixed",
-    "confidence": "low",
-    "timeframe": "weeks",
-    "key_levels": [
-      70000,
-      72000
-    ],
-    "indicators_mentioned": [
-      "50-day moving average",
-      "200-day moving average",
-      "Golden Cross",
-      "50-week moving average"
-    ],
-    "key_points": [
-      "Golden crosses historically trigger short-term dumps of roughly 8-15% from the local high before the ultimate trend direction is revealed",
-      "In prior pre-halving years like 2019 and 2023, the post-golden-cross dump was followed by a higher high, invalidating bearish scenarios",
-      "In 2014 and 2015, the rally after the golden cross dump produced a lower high, which preceded further declines into Q4",
-      "The critical signal is not the initial dump but whether the subsequent rally breaks above the prior high or gets rejected at the 50-week moving average",
-      "A break above the 50-week moving average with a higher high would strengthen the case that a market low is already in, while rejection would support a drop into the fourth quarter"
-    ],
-    "summary": "Bitcoin's recent golden cross is following a well-worn historical pattern of a short-term drop of roughly 10-15% immediately after the crossover, consistent with prior cycles. The decisive factor is not this initial dump but whether the following rally sets a higher high (bullish, as in 2019 and 2023) or a lower high with rejection at the 50-week moving average (bearish, as in 2014 and 2015), which will determine whether a Q4 decline follows."
   }
 ];
