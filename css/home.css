@@ -81,3 +81,10 @@
 .lo-sample-sheet p{font-size:18px;color:var(--lo-text);border-bottom:1px solid #303030;padding-bottom:18px;margin:0}
 .lo-sample-sheet small{display:block;margin-top:20px;color:var(--lo-text_muted);font-size:11px;line-height:1.6}
 @media(max-width:760px){.lo-sample{grid-template-columns:1fr;gap:28px}.lo-sample-sheet{padding:24px}}
+
+/* 2026-11-30 device pass: touch targets. */
+.lo-homepage .lo-text-link{display:inline-flex;align-items:center;min-height:44px;padding-bottom:0;border-bottom:0;text-decoration:underline;text-underline-offset:6px}
+.lo-homepage .lo-story-link{align-items:center;min-height:44px;margin-top:8px}
+.lo-homepage details.lo-faq{padding:6px 0}.lo-homepage .lo-faq summary{padding:16px 0}.lo-homepage .lo-faq p{padding-top:6px}
+.lo-homepage .lo-section p a,.lo-homepage .lo-section>div>a:not(.lo-button),.lo-homepage .lo-evidence a{padding-block:13px}
+.lo-homepage.lo-lifestyle .lo-section a:not(.lo-button){padding-block:13px}

@@ -82,13 +82,17 @@
     // side by side instead of stacking, which is where most of the height went.
     // safe-area-inset-bottom keeps the buttons clear of the iPhone home indicator.
     var narrow = Math.min(window.innerWidth || 0, window.outerWidth || Infinity) < 480;
+    // 2026-11-30: centred, the banner sat on the primary button on laptop and tablet
+    // landscape. From 1000px it sits in the bottom-right corner instead.
+    var wide = (window.innerWidth || 0) >= 1000;
     wrap.style.cssText = [
-      'position:fixed', 'left:12px', 'right:12px', 'z-index:2147483000',
+      'position:fixed', wide ? 'left:auto' : 'left:12px', 'right:12px', 'z-index:2147483000',
       'bottom:calc(' + (12 + stickyLift()) + 'px + env(safe-area-inset-bottom, 0px))',
-      'max-width:620px', 'margin:0 auto', 'background:#0d0d0d', 'border:1px solid #262626',
+      'max-width:' + (wide ? '360px' : '620px'), 'margin:0 auto', 'background:#0d0d0d', 'border:1px solid #262626',
       'border-radius:14px', 'box-shadow:0 18px 50px rgba(0,0,0,.6)',
       'padding:' + (narrow ? '12px 13px' : '16px 18px'),
-      'font-family:Inter,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif',
+      // system type: a web font arriving late re-flowed this box (layout shift 0.07-0.09)
+      'font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif',
       'color:#bdbdbd',
       'font-size:' + (narrow ? '12.5px' : '13.5px'),
       'line-height:' + (narrow ? '1.45' : '1.6')
@@ -138,7 +142,7 @@
     // below the scroll area and can never be the part that scrolls off.
     var more = document.createElement('div');
     more.style.cssText = 'margin:' + (narrow ? '7px' : '9px') + ' 0 ' + (narrow ? '10px' : '12px') + ';';
-    more.innerHTML = '<a href="/privacy" style="color:#e63946;">What gets collected</a>.';
+    more.innerHTML = '<a href="/privacy" style="color:#e63946;padding:14px 0;">What gets collected</a>.';
 
     // Height cap, narrow screens only. The disclosure got longer when it got more
     // accurate, and on a 375x667 phone an accurate one is simply taller than the

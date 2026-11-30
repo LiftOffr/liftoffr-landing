@@ -4,6 +4,11 @@
 <script src="/js/qa.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Logo letters only, loaded without blocking: this page keeps system type so the log paints at once. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&text=liftofr&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/css/site.css?v=20261202">
 <meta name="theme-color" content="#e63946">
 <title>LiftOffr — Every Signal, Dated (2011–2025 Record)</title>
 <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -193,11 +198,29 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSy
   .wrap{padding:18px 14px 60px}
 }
 </style>
-<script defer src="/js/consent.js?v=20260820"></script>
+<script>if (window.innerWidth < 1200) window.__loConsentDefer = 'late'; /* 2026-11-30: banner covered the headline; undecided visitors stay consent-denied */</script>
+<script defer src="/js/consent.js?v=20261202"></script>
   <script src="/js/attribution.js?v=20260825" defer></script>
   <script defer src="/_vercel/insights/script.js"></script>
+
+<style>
+/* Keep this page's system type: swapping to web fonts here shifted the whole log (CLS 0.39). */
+html body.lo-public{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif!important;padding-bottom:0}
+.lo-public .hero h1,.lo-public .events h2,.lo-public .cta h2{font-family:inherit;font-weight:900}
+.lo-public .cta .cta-btn{display:inline-flex;align-items:center;min-height:48px}
+  a[href="/terms"],a[href="/privacy"]{padding-block:13px}
+</style>
 </head>
-<body>
+<body class="lo-public">
+<!-- shared-site-header:start -->
+<div class="lo-site-header" role="banner"><div class="lo-header-inner">
+<a href="/" class="lo-home" aria-label="LiftOffr home"><span class="lo-brand-lockup"><span class="lo-logo"><span class="lo-lift">lift</span><span class="lo-offr">offr</span></span><span class="lo-brand-name">by Torin Christianson</span></span></a>
+<div class="lo-desktop-links"><a href="/cycle">Live Score</a><a href="/indicators">The method</a><a href="/receipts">Track record</a><a href="/system">The course</a></div>
+<a class="lo-nav-cta" href="/plan" data-cta-slot="shared_nav">Explore the Plan</a>
+<details class="lo-menu"><summary>Menu</summary><div><a href="/cycle">Live Score</a><a href="/indicators">The method</a><a href="/receipts">Track record</a><a href="/system">The course</a><a href="/ig-discord" data-dest="discord">Free Discord</a><a href="/about">About Torin</a><a href="/faq">FAQ</a></div></details>
+</div></div>
+<script src="/js/site-motion.js" defer></script>
+<!-- shared-site-header:end -->
 <!-- PROOF NAV (action #15) — four pages, one record. /receipts is canonical;
      the others are views onto it. Keep this block identical across all four. -->
 <div style="max-width:900px;margin:0 auto;padding:18px 20px 0;">
@@ -214,13 +237,6 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSy
 <!-- GTM noscript -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-K5B4BX46" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
-<nav class="nav">
-  <div class="nav-inner">
-    <a href="/" class="nav-back"><span class="nav-back-arrow">&larr;</span>Back to LiftOffr</a>
-    <a href="/" class="nav-logo">Lift<em>Offr</em></a>
-    <a href="/plan" class="nav-cta">Get the plan — $29 once →</a>
-  </div>
-</nav>
 
 <div class="wrap">
 

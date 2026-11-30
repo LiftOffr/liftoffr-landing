@@ -1,5 +1,5 @@
 /* Public site system. Primitives generated from ~/liftoffr-brand/tokens.json. */
-@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+/* Web fonts are linked from each page head (parallel load; no CSS-in-CSS chain). */
 :root {--lo-red:#e63946;--lo-green:#22c55e;--lo-green_alt:#26d07c;--lo-amber:#d9a441;--lo-bg:#080808;--lo-card:#111111;--lo-border:#1e1e1e;--lo-text:#ffffff;--lo-text_muted:#9ca3af;--lo-blue:#4d8df0;
 --lo-body:'Inter',sans-serif;--lo-display:'Archivo Black',sans-serif;--lo-mono:'JetBrains Mono',monospace;
 --lo-radius:12px;--lo-content:1120px;}
@@ -75,3 +75,16 @@ html{scroll-padding-top:110px}
 @media(max-width:600px){.lo-life-heading{display:block}.lo-life-grid{grid-template-columns:1fr;gap:24px}.lo-life-grid img{max-height:460px;object-position:center}.lo-fit{padding:22px}.lo-fit-grid{grid-template-columns:1fr;gap:22px}}
 @media(max-width:600px){.lo-life-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.lo-life-grid figure:first-child{grid-column:1/-1}.lo-life-grid figure:first-child img{aspect-ratio:1/1;max-height:380px;object-position:50% 45%}.lo-life-grid figcaption{font-size:10px}}
 .lo-fit>.lo-kicker,.lo-life .lo-kicker{font:500 11px/1.6 var(--lo-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--lo-red)}
+
+/* 2026-11-30 device pass: 44px touch targets and the mobile buy bar. */
+.lo-site-header .lo-nav-cta{display:inline-flex;align-items:center;min-height:44px}
+.lo-menu summary{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding-block:0}
+.lo-footer-links{gap:0 20px;margin-bottom:12px}
+.lo-footer-links a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+.lo-public footer>a,.lo-public footer .footer-row a{padding-block:13px}
+.lo-sticky{position:fixed;left:0;right:0;bottom:0;z-index:60;display:none;align-items:center;justify-content:space-between;gap:12px;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:rgba(8,8,8,.97);border-top:1px solid var(--lo-border);font:12px/1.4 var(--lo-body);color:var(--lo-text_muted)}
+.lo-sticky strong{display:block;color:var(--lo-text);font-size:15px}
+.lo-public .lo-sticky a.lo-sticky-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;background:var(--lo-red);color:var(--lo-text);border-radius:6px;font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
+@media(max-width:760px){.lo-sticky.on{display:flex}body.lo-public.lo-has-sticky{padding-bottom:96px}}
+.lo-desktop-links a{display:inline-flex;align-items:center;min-height:44px}.lo-desktop-links a::after{bottom:6px}
+.lo-public .lo-fit a,.lo-public .wrap p>a[data-dest]:not(.btn):not(.cta-btn),.lo-public footer p a{padding-block:13px}
