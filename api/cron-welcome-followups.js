@@ -2,6 +2,7 @@ import { listAudienceContacts, quizBuckets, quizEligible, emailKey, resendReques
 import { planAccessEmail } from "./_plan-fulfillment.js";
 import { PLAN_EDITIONS } from "./_plan-credit.js";
 import { unsubscribeHeaders } from "./_email-preferences.js";
+import { cycleNote } from "./_cycle-facts.js";
 // Welcome sequence follow-up cron — Day 3 and Day 7 emails.
 //
 // Vercel cron config (vercel.json) calls this DAILY (Hobby plan: 1 run/day). We compute each contact's
@@ -104,7 +105,7 @@ const USD_CREDIT = PLAN_EDITIONS.plan_MntgjXJaQnGsW.creditUsd;
 const INR_CREDIT = PLAN_EDITIONS.plan_5oqMUKkQjazTX.creditUsd;
 export function planEdition({ planEdition: pe = null, country = null } = {}) {
   const v = String(pe || "").toLowerCase();
-  const inr = v === "inr" || v === "plan_5oqmujkqjaztx" ? true
+  const inr = v === "inr" || v === "plan_5oqmukkqjaztx" ? true
     : v === "usd" || v === "plan_mntgjxjaqngsw" ? false
     : country === "IN" ? true : country && country !== "unknown" ? false : null;
   if (inr === true) return { edition: "inr", counts: `your Plan's $${INR_CREDIT} credit counts toward it`, still: `your Plan's $${INR_CREDIT} credit still applies` };
@@ -286,7 +287,7 @@ function email2HTML() {
     <a href="https://liftoffr.com/indicators?utm_source=resend&utm_medium=email&utm_campaign=welcome&utm_content=day3_indicators" style="display:block;background:#e63946;color:#fff;text-decoration:none;text-align:center;padding:14px;border-radius:8px;font-weight:800;font-size:15px;">See every indicator, live →</a>
   </div>
   <div style="padding:18px 28px;background:#fafafa;border-top:1px solid #eee;font-size:11px;color:#999;text-align:center;line-height:1.6;">
-    ${disclosureHTML("")}<a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:#999;">Unsubscribe</a>
+    ${disclosureHTML("")} <a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:#999;">Unsubscribe</a>
   </div>
 </div></body></html>`;
 }
@@ -347,7 +348,7 @@ function email3HTML() {
     <a href="https://liftoffr.com/plan" style="display:block;background:#e63946;color:#fff;text-decoration:none;text-align:center;padding:14px;border-radius:8px;font-weight:800;font-size:15px;">Get the plan — $29 once →</a>
   </div>
   <div style="padding:18px 28px;background:#fafafa;border-top:1px solid #eee;font-size:11px;color:#999;text-align:center;line-height:1.6;">
-    ${disclosureHTML("")}<a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:#999;">Unsubscribe</a>
+    ${disclosureHTML("")} <a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:#999;">Unsubscribe</a>
   </div>
 </div></body></html>`;
 }
@@ -551,7 +552,7 @@ function trialShell(eyebrow, bodyHTML, ctaText, ctaHref) {
     <p style="margin:0 0 14px;">3. <a href="https://liftoffr.com/system?utm_source=resend&utm_medium=email&utm_campaign=nurture&utm_content=menu_system" style="color:#e63946;">Learn the whole framework</a> — the Course, $197 once</p>
   </div>
   <div style="padding:18px 28px;background:#fafafa;border-top:1px solid #eee;font-size:11px;color:#999;text-align:center;line-height:1.6;">
-    ${disclosureHTML("")}<a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:#999;">Unsubscribe</a>
+    ${disclosureHTML("")} <a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:#999;">Unsubscribe</a>
   </div>
 </div></body></html>`;
 }
@@ -560,11 +561,17 @@ const shell = trialShell; // shared branded template, also used by the new free-
 
 // ── CYCLE MAP SEQUENCE (added 2026-11-10, rebuilt 2026-11-11) ────────────────
 // For sign-ups from /map (contact property lead_magnet=map, set in subscribe.js).
-// Five emails in all: the map itself on day 0 (subscribe.js), then:
-//   day 1  m1  ranges-not-dates, then a clear offer of the $29 Plan
-//   day 3  m2  three exit flags, one top (flags as review cues), Plan as next step
-//   day 5  m3  the $197 Course, plainly (the Plan counts toward it)
-//   day 8  m4  self-custody, with disclosed Ledger/Trezor links once they exist
+// The map itself goes out on day 0 (subscribe.js). Then, for sign-ups on or after
+// MAP_V2_DEFAULT_FROM (sequence v2, 2026-11-29):
+//   day 1   m1  ranges-not-dates, where the cycle stands, a clear offer of the $29 Plan
+//   day 2   mq  one question, and an invitation to reply (no button)
+//   day 3   m2  three exit flags, one top (flags as review cues), Plan as next step
+//   day 4   ms  the 2022 story from /plan, and why the deciding happens first
+//   day 6   mf  five straight answers before buying the Plan
+//   day 8   m4  self-custody, with disclosed Ledger/Trezor links once they exist
+//   day 10  m3  the $197 Course, plainly (the Plan counts toward it)
+// Earlier sign-ups finish the original schedule (m1 day 1, m2 day 3, m3 day 5,
+// m4 day 8), so nobody is sent the Course email twice.
 // India sign-ups (contact property country=IN) see the INR Plan (₹799, $8 Course
 // credit) and links that force INR pricing. Plan buyers are removed from the free
 // list before this runs, so they never get a Plan pitch.
@@ -580,6 +587,31 @@ const MSUBJECT_4 = "where your bitcoin lives";
 const MAP_TOP = Date.UTC(2025, 9, 6);
 const ML = (path, content, inr) => `https://liftoffr.com${path}?utm_source=resend&utm_medium=email&utm_campaign=map&utm_content=${content}${inr ? "&price=inr" : ""}`;
 function daysSinceTop() { return Math.floor((Date.now() - MAP_TOP) / 86400000); }
+// Close-basis top (6 Oct 2025, Coinbase BTC-USD daily close). Same figure as map
+// email 2 and /plan. Used only to say how far below the top the latest price is.
+const MAP_TOP_CLOSE = 124720;
+// Whole-percent distance below the top at the price the Score API carries. Null
+// when the API left the price out; every sentence that uses it reads correctly
+// without it.
+export function belowTopPct(sc) {
+  const p = Number(sc && sc.components && sc.components._btc_price && sc.components._btc_price.value);
+  return Number.isFinite(p) && p > 0 && p < MAP_TOP_CLOSE ? Math.round((1 - p / MAP_TOP_CLOSE) * 100) : null;
+}
+// "Where the cycle stands" block from api/_cycle-facts.js. Renders nothing once the
+// facts are older than their freshness window, so a missed refresh never sends a
+// stale number.
+function cycleNoteHTML(now = Date.now()) {
+  const n = cycleNote(now);
+  if (!n) return "";
+  return `<div style="background:#fafafa;border:1px solid #eee;border-radius:10px;padding:14px 18px;margin:0 0 16px;">
+      <p style="margin:0 0 8px;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#888;">Where the cycle stands · ${n.asOfLabel}</p>
+      ${n.lines.map((l) => `<p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#333;">${l}</p>`).join("\n      ")}
+    </div>`;
+}
+function cycleNoteTextLines(now = Date.now()) {
+  const n = cycleNote(now);
+  return n ? [`WHERE THE CYCLE STANDS (${n.asOfLabel})`, ...n.lines, ""] : [];
+}
 // Plan edition by sign-up country. Mirrors PLAN_EDITIONS in api/_plan-credit.js.
 export function mapEdition(country) {
   return country === "IN"
@@ -609,13 +641,15 @@ const PLAN_BULLETS = [
   "Revisions to the document during this bear market",
 ];
 function map1Body(sc, ed) {
-  const d = daysSinceTop();
+  const d = daysSinceTop(), pct = belowTopPct(sc);
+  const where = pct ? `, with price ${pct}% below it` : "";
   return {
     html: [
       P("Yesterday's map shows what past cycles did. One habit makes it useful: <strong>read the ranges, not the dates.</strong>"),
       P("The last three tops came 525 to 546 days after a halving. The last two lows came 364 and 378 days after the top. Tight ranges, which is why the map gives you ranges, not dates."),
-      P(`This cycle is the live test. Its top came on day 534 after the halving, inside the range. Today is day ${d} after that top, later than either of the last two lows. Either the low is already in or it's still ahead. A written plan covers both.`),
+      P(`This cycle is the live test. Its top came on day 534 after the halving, inside the range. Today is day ${d} after that top, later than either of the last two lows${where}. Either the low is already in or it's still ahead. A written plan covers both.`),
       mapScoreHTML(sc),
+      cycleNoteHTML(),
       P(`That's exactly why I wrote the <strong>Bear Market Buy Plan</strong>. It's a ${ed.price} planning document and worksheet for deciding, before the market decides for you, what you'll do at each level and what you'll do if price runs past it:`),
       `<ul style="margin:0 0 16px;padding-left:20px;">${PLAN_BULLETS.map((b) => `<li style="margin:0 0 6px;">${b}</li>`).join("")}</ul>`,
       P(`${ed.price}, one payment, nothing renews. 30-day refund. It includes ${ed.credit} if you take it later. You can read a preview on the page before you buy, no account needed.`),
@@ -625,8 +659,9 @@ function map1Body(sc, ed) {
     text: [
       "Yesterday's map shows what past cycles did. One habit makes it useful: read the ranges, not the dates.", "",
       "The last three tops came 525 to 546 days after a halving. The last two lows came 364 and 378 days after the top. Tight ranges, which is why the map gives you ranges, not dates.", "",
-      `This cycle is the live test. Its top came on day 534 after the halving, inside the range. Today is day ${d} after that top, later than either of the last two lows. Either the low is already in or it's still ahead. A written plan covers both.`, "",
+      `This cycle is the live test. Its top came on day 534 after the halving, inside the range. Today is day ${d} after that top, later than either of the last two lows${where}. Either the low is already in or it's still ahead. A written plan covers both.`, "",
       mapScoreText(sc), "",
+      ...cycleNoteTextLines(),
       `That's exactly why I wrote the Bear Market Buy Plan. It's a ${ed.price} planning document and worksheet for deciding, before the market decides for you, what you'll do at each level and what you'll do if price runs past it:`,
       ...PLAN_BULLETS.map((b) => `- ${b}`), "",
       `${ed.price}, one payment, nothing renews. 30-day refund. It includes ${ed.credit} if you take it later. You can read a preview on the page before you buy, no account needed.`, "",
@@ -636,10 +671,10 @@ function map1Body(sc, ed) {
     ].join("\n"),
   };
 }
-function map1HTML(sc, ed = mapEdition()) { return localize(shell("Cycle Map · 2 of 5", map1Body(sc, ed).html, `See the Plan, ${ed.once} →`, ML("/plan", "m1_cta", ed.inr)), ed); }
+function map1HTML(sc, ed = mapEdition()) { return localize(shell("Cycle Map · ranges, not dates", map1Body(sc, ed).html, `See the Plan, ${ed.once} →`, ML("/plan", "m1_cta", ed.inr)), ed); }
 function map1Text(sc, ed = mapEdition()) { return map1Body(sc, ed).text; }
 function map2HTML(sc, ed = mapEdition()) {
-  return localize(shell("Cycle Map · 3 of 5", `
+  return localize(shell("Cycle Map · the exit zone", `
     <p style="margin:0 0 16px;">Here's how the exit zone behaved on the way to the last top.</p>
     <p style="margin:0 0 16px;">Between November 2024 and October 2025, the LiftOffr Score flagged its exit zone three times:</p>
     <div style="background:#fafafa;border:1px solid #eee;border-radius:10px;padding:14px 18px;margin:0 0 16px;font-family:'JetBrains Mono',Menlo,monospace;font-size:13px;line-height:1.8;color:#333;">
@@ -667,7 +702,7 @@ function map2Text(sc, ed = mapEdition()) {
   ].join("\n");
 }
 function map3HTML(_sc, ed = mapEdition()) {
-  return localize(shell("Cycle Map · 4 of 5", `
+  return localize(shell("Cycle Map · the Course", `
     <p style="margin:0 0 16px;">The Plan is for this bear market. The Course is for every cycle after it, so here it is, plainly.</p>
     <p style="margin:0 0 6px;"><strong>What it is</strong></p>
     <p style="margin:0 0 16px;">46 lessons in six modules, delivered in Discord through Whop, plus a blank exit-method workbook. You learn the nine Score components, reproduce the calculation from free public data, study how it behaved at every turn since 2013, and write your own framework.</p>
@@ -713,10 +748,10 @@ function map4HTML(_sc, ed = mapEdition(), env = process.env) {
       ${aff.map((a) => `<p style="margin:0 0 4px;"><a href="${a.url}" style="color:#e63946;">${a.name}</a> <span style="color:#777;font-size:13px;">(affiliate)</span></p>`).join("")}
     </div>`
     : "";
-  return localize(shell("Cycle Map · 5 of 5", `
+  return localize(shell("Cycle Map · custody", `
     ${CUSTODY.map(P).join("\n    ")}
     ${affHTML}
-    <p style="margin:0 0 16px;">That's the end of this short series. From here you'll get the Score every Sunday. If you want more before then:</p>
+    <p style="margin:0 0 16px;">The Score keeps coming every Sunday. If you want more before then:</p>
     <ul style="margin:0 0 16px;padding-left:20px;">
       <li style="margin:0 0 6px;"><a href="${ML("/plan", "m4_plan", ed.inr)}" style="color:#e63946;">The Bear Market Buy Plan</a>, ${ed.once}: write your plan for this bear market.</li>
       <li style="margin:0 0 6px;"><a href="${ML("/system", "m4_system")}" style="color:#e63946;">The Course</a>, $197 once: learn the whole framework.</li>
@@ -728,18 +763,127 @@ function map4Text(_sc, ed = mapEdition(), env = process.env) {
   return [
     ...CUSTODY.flatMap((t) => [t, ""]),
     ...(aff.length ? ["The two makers I'd look at first:", ...aff.map((a) => `${a.name}: ${a.url} (affiliate)`), ""] : []),
-    "That's the end of this short series. From here you'll get the Score every Sunday. If you want more before then:",
+    "The Score keeps coming every Sunday. If you want more before then:",
     `- The Bear Market Buy Plan, ${ed.once}: ${ML("/plan", "m4_plan", ed.inr)}`,
     `- The Course, $197 once: ${ML("/system", "m4_system")}`, "",
     "— Torin",
   ].join("\n");
 }
-const MAP_STEPS = [
+// ── Sequence v2 additions (2026-11-29) ───────────────────────────────────────
+const MSUBJECT_Q = "one question about your next buy";
+const MSUBJECT_S = "what I got wrong in 2022";
+const MSUBJECT_F = "is it too late to plan for this bear market?";
+
+// Day 2: one question and an invitation to reply. No button on purpose: the reply
+// is the action. Replies land at REPLY_TO, so that inbox has to be read.
+function mapQBody(sc, ed) {
+  const d = daysSinceTop(), pct = belowTopPct(sc);
+  const where = pct ? `, ${pct}% below it` : "";
+  const planUrl = ML("/plan", "mq_plan", ed.inr);
+  const calendar = `It's day ${d} since the top${where}. The last two bear markets had printed their lowest close by day 364 and day 378. This one is past both, so the calendar has stopped helping. A rule you wrote down still works.`;
+  return {
+    html: [
+      P("No lesson today. One question."),
+      P("<strong>If Bitcoin fell another 20% from here, what would you do?</strong>"),
+      P("Not what you'd feel. What you'd do: with which money, on which day."),
+      P(calendar),
+      P("Hit reply and tell me your answer in a line or two. I read every reply."),
+      P(`If you don't have an answer yet, that's the honest one. It's the one the ${ed.price} Plan is for: <a href="${planUrl}" style="color:#e63946;">see inside it first</a>, no account needed.`),
+      `<p style="margin:24px 0 0;">— Torin</p>`,
+    ].join("\n    "),
+    text: [
+      "No lesson today. One question.", "",
+      "If Bitcoin fell another 20% from here, what would you do?", "",
+      "Not what you'd feel. What you'd do: with which money, on which day.", "",
+      calendar, "",
+      "Hit reply and tell me your answer in a line or two. I read every reply.", "",
+      `If you don't have an answer yet, that's the honest one. It's the one the ${ed.price} Plan is for. See inside it first, no account needed: ${planUrl}`, "",
+      "— Torin",
+    ].join("\n"),
+  };
+}
+function mapQHTML(sc, ed = mapEdition()) { return localize(shell("Cycle Map · one question", mapQBody(sc, ed).html, "", ""), ed); }
+function mapQText(sc, ed = mapEdition()) { return mapQBody(sc, ed).text; }
+
+// Day 4: the 2022 story, as /plan already tells it. Nothing here that the page
+// does not say.
+const STORY = [
+  "In 2022 I watched about $30,000 disappear between two college classes.",
+  "I had every indicator on the screen. I had plenty of conviction. What I didn't have was one written sentence about what I'd do if price kept falling. So I did nothing until it was gone.",
+  "The indicators weren't the problem. They were right there. The problem was that I was deciding in the moment.",
+  "So now the deciding happens first. The total. The schedule. The limit orders. The rule for a level that price runs straight through. All of it on a calm day, in writing, before the market gets a vote.",
+];
+function mapSBody(_sc, ed) {
+  const close = `That is what the Bear Market Buy Plan is: a worked example you can copy the structure of, and a worksheet for your own numbers. Mine stay private and yours should too. ${ed.price}, one payment, 30-day refund.`;
+  return {
+    html: [...STORY.map(P), P(close), `<p style="margin:24px 0 0;">— Torin</p>`].join("\n    "),
+    text: [...STORY.flatMap((t) => [t, ""]), close, "", `See inside the Plan: ${ML("/plan", "ms_cta", ed.inr)}`, "", "— Torin"].join("\n"),
+  };
+}
+function mapSHTML(sc, ed = mapEdition()) { return localize(shell("Cycle Map · why I plan in writing", mapSBody(sc, ed).html, `See inside the Plan, ${ed.once} →`, ML("/plan", "ms_cta", ed.inr)), ed); }
+function mapSText(sc, ed = mapEdition()) { return mapSBody(sc, ed).text; }
+
+// Day 6: the questions worth asking before buying, answered straight. Every answer
+// matches what /plan says the Plan is.
+function mapFBody(sc, ed) {
+  const d = daysSinceTop(), pct = belowTopPct(sc);
+  const down = pct ? `Bitcoin is already ${pct}% below its top. ` : "";
+  const qa = [
+    [`${down}Isn't it too late to plan?`, `The last two bear markets printed their lowest close on day 364 and day 378 after the top. Today is day ${d}. Whether this cycle's low is behind us or still ahead, nobody can tell you today. A plan is what works either way: what you buy on a schedule, what you buy only at lower prices, and what happens to the money that never gets used.`],
+    ["Is it your portfolio?", "No. The examples are fictional on purpose, so the arithmetic is easy to follow. Your numbers go on your own worksheet. Nobody sees them, me included."],
+    ["Does it tell me when to buy?", "No. It gives you the structure: a total you can leave alone, a schedule, limit orders below the market, and a written rule for a level that price skips. You make the decisions. The Plan makes sure you make them once, on a calm day."],
+    ["What do I get?", "A PDF and a worksheet, opened through Whop right after checkout. The Plan area in Discord. Every revision of the document for the rest of this bear market."],
+    ["What if it isn't for me?", `Read it for 30 days. If it isn't worth ${ed.price}, I refund it. No form, no reason needed. One payment, nothing renews.`],
+  ];
+  const tail = `It includes ${ed.credit} if you take it later.`;
+  return {
+    html: [
+      P("Five questions worth asking before you get the Plan. Straight answers."),
+      ...qa.map(([q, a]) => `<p style="margin:0 0 4px;"><strong>${q}</strong></p>\n    <p style="margin:0 0 16px;">${a}</p>`),
+      P(tail),
+      `<p style="margin:24px 0 0;">— Torin</p>`,
+    ].join("\n    "),
+    text: [
+      "Five questions worth asking before you get the Plan. Straight answers.", "",
+      ...qa.flatMap(([q, a]) => [q.toUpperCase(), a, ""]),
+      tail, "",
+      `The Plan (${ed.once}): ${ML("/plan", "mf_cta", ed.inr)}`, "",
+      "— Torin",
+    ].join("\n"),
+  };
+}
+function mapFHTML(sc, ed = mapEdition()) { return localize(shell("Cycle Map · straight answers", mapFBody(sc, ed).html, `Get the Plan, ${ed.once} →`, ML("/plan", "mf_cta", ed.inr)), ed); }
+function mapFText(sc, ed = mapEdition()) { return mapFBody(sc, ed).text; }
+
+// Original schedule. Still used for sign-ups before the v2 start date.
+const MAP_STEPS_V1 = [
   { lo: 1.0, hi: 2.0, subj: MSUBJECT_1, html: map1HTML, text: map1Text, key: "m1" },
   { lo: 3.0, hi: 4.0, subj: MSUBJECT_2, html: map2HTML, text: map2Text, key: "m2" },
   { lo: 5.0, hi: 6.0, subj: MSUBJECT_3, html: map3HTML, text: map3Text, key: "m3" },
   { lo: 8.0, hi: 9.0, subj: MSUBJECT_4, html: map4HTML, text: map4Text, key: "m4" },
 ];
+// Sequence v2: three more emails while interest is fresh, and the Course moved
+// from day 5 to day 10, after the Plan has had its week. Keys m1 to m4 are
+// unchanged, so the idempotency keys of the original emails still match.
+const MAP_STEPS_V2 = [
+  { lo: 1.0,  hi: 2.0,  subj: MSUBJECT_1, html: map1HTML, text: map1Text, key: "m1" },
+  { lo: 2.0,  hi: 3.0,  subj: MSUBJECT_Q, html: mapQHTML, text: mapQText, key: "mq" },
+  { lo: 3.0,  hi: 4.0,  subj: MSUBJECT_2, html: map2HTML, text: map2Text, key: "m2" },
+  { lo: 4.0,  hi: 5.0,  subj: MSUBJECT_S, html: mapSHTML, text: mapSText, key: "ms" },
+  { lo: 6.0,  hi: 7.0,  subj: MSUBJECT_F, html: mapFHTML, text: mapFText, key: "mf" },
+  { lo: 8.0,  hi: 9.0,  subj: MSUBJECT_4, html: map4HTML, text: map4Text, key: "m4" },
+  { lo: 10.0, hi: 11.0, subj: MSUBJECT_3, html: map3HTML, text: map3Text, key: "m3" },
+];
+// Sign-ups created on or after this instant get v2; earlier ones finish v1, so no
+// one receives the Course email on day 5 and again on day 10. The env override
+// (MAP_SEQUENCE_V2_FROM, an ISO date) exists for the tests and for moving the date
+// without a code change.
+const MAP_V2_DEFAULT_FROM = "2026-11-30T00:00:00Z";
+export function mapStepsFor(createdAt, env = process.env) {
+  const from = Date.parse(env.MAP_SEQUENCE_V2_FROM || MAP_V2_DEFAULT_FROM);
+  const made = new Date(String(createdAt || "").replace(" ", "T")).getTime();
+  return Number.isFinite(from) && Number.isFinite(made) && made >= from ? MAP_STEPS_V2 : MAP_STEPS_V1;
+}
 // Reads the map contact properties. Throws on API failure so the caller can
 // fail closed (skip the contact this run) rather than send the wrong sequence.
 async function mapContactOf(contactId) {
@@ -1101,6 +1245,8 @@ export default async function handler(req, res) {
       q4: () => quiz4HTML("ROUNDTRIPPED", null), q5: () => quiz5HTML("NEW", null),
       q6: () => quiz6HTML("SITTING", null), q7: () => quiz7HTML("ACCUMULATING", null),
       m1: () => map1HTML({ score: 47.1, zone: "re-accumulation" }), m2: () => map2HTML({ score: 47.1, zone: "re-accumulation" }), m3: () => map3HTML(), m4: () => map4HTML(),
+      mq: () => mapQHTML({ score: 47.1, zone: "re-accumulation" }), ms: () => mapSHTML(), mf: () => mapFHTML({ score: 47.1, zone: "re-accumulation" }),
+      mq_inr: () => mapQHTML(null, mapEdition("IN")), ms_inr: () => mapSHTML(null, mapEdition("IN")), mf_inr: () => mapFHTML(null, mapEdition("IN")),
       m1_inr: () => map1HTML({ score: 47.1, zone: "re-accumulation" }, mapEdition("IN")), m4_aff: () => map4HTML(null, mapEdition(), { LEDGER_AFFILIATE_URL: "https://shop.ledger.com/?r=example", TREZOR_AFFILIATE_URL: "https://affil.trezor.io/aff_c?offer_id=example" }),
     };
     const fn = map[preview];
@@ -1194,7 +1340,7 @@ export default async function handler(req, res) {
         catch (e) { results.map_lookup_failed++; results.errors.push({ id: c.id, step: "lead_magnet", err: String(e).slice(0, 200) }); continue; }
         country = mc.country;
         if (mc.leadMagnet === "map") {
-          const step = MAP_STEPS.find((st) => age >= st.lo && age < st.hi);
+          const step = mapStepsFor(c.created_at).find((st) => age >= st.lo && age < st.hi);
           if (!step || !mapReady) { results.skipped++; continue; }
           const ed = mapEdition(mc.country);
           await fire(c, step.subj, step.text(liveScore, ed), step.html(liveScore, ed), `map-${step.key}`, step.key, "map_sent", "map_failed");
@@ -1331,6 +1477,17 @@ export default async function handler(req, res) {
     } catch (e) {
       dcaWatch = { error: String(e).slice(0, 200) };
     }
+
+    // One line a day in the function log, so a run can be checked afterwards without
+    // the response body. Counts only: no addresses, no contact ids.
+    try {
+      console.log("cron-welcome-followups summary " + JSON.stringify({
+        free_contacts: allContacts.length, eligible: contacts.length,
+        map_sent: results.map_sent, map_failed: results.map_failed, map_lookup_failed: results.map_lookup_failed,
+        generic_sent: results.qw_sent + results.e2_sent + results.proof_sent + results.e3_sent + results.stack_sent + results.course_sent + results.reengage_sent,
+        skipped: results.skipped, errors: results.errors.length,
+      }));
+    } catch { /* logging must never fail the run */ }
 
     return res.status(200).json({
       ts: new Date().toISOString(),

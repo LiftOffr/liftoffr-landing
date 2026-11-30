@@ -63,7 +63,7 @@ test('all email senders put unsubscribe headers inside Resend JSON',async()=>{
  for(const name of ['cron-welcome-followups.js','cron-weekly-score.js']){
   const source=readFileSync(new URL('../api/'+name,import.meta.url),'utf8');
   const start=source.indexOf('async function sendResend('),end=source.indexOf('\n}\n',start)+3;let sent;
-  const send=vm.runInNewContext(source.slice(start,end)+'\nsendResend',{process:{env:{RESEND_API_KEY:'fake'}},FROM_ADDRESS:'from@example.test',REPLY_TO:'reply@example.test',unsubscribeHeaders,unsubUrl:()=> 'https://example.test/unsubscribe',fetch:async(url,options)=>{sent=options;return response(200,{id:'fake'});}});
+  const send=vm.runInNewContext(source.slice(start,end)+'\nsendResend',{process:{env:{RESEND_API_KEY:'fake'}},FROM_ADDRESS:'from@example.test',REPLY_TO:'reply@example.test',unsubscribeHeaders,unsubUrl:()=> 'https://example.test/unsubscribe',disclosureText:()=>'',disclosureHTML:()=>'',resendRequest:async(url,options)=>{sent=options;return response(200,{id:'fake'});},fetch:async(url,options)=>{sent=options;return response(200,{id:'fake'});}});
   if(name.startsWith('cron-welcome'))await send({to:email,subject:'Test',text:'Test',html:'<p>Test</p>',idempotencyKey:'test-step',tag:'test'});
   else await send(email,'Test','Test','<p>Test</p>','test-step');
   const payload=JSON.parse(sent.body);assert.equal(sent.headers['List-Unsubscribe'],undefined);assert.equal(payload.headers['List-Unsubscribe-Post'],'List-Unsubscribe=One-Click');assert.equal(payload.headers['List-Unsubscribe'],'<https://example.test/unsubscribe>');

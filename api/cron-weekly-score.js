@@ -24,6 +24,7 @@ import { BUY_PLAN, dcaForToday, dcaForDate, PLAN_START, effectiveTriggerPrice, D
   DCA_MODE, DCA_STACK_USDC, DCA_START, DCA_HORIZON_END, DCA_DAILY_FILL_MAX, ladderFunding } from "./_buy-plan.js";
 import { postToChannel, AUTO_BUY_LOG_CHANNEL } from "./_alerts.js";
 import { listAudienceContacts, emailKey } from "./_email-routing.js";
+import { cycleNote } from "./_cycle-facts.js";
 
 export const config = { runtime: "nodejs" };
 
@@ -99,8 +100,11 @@ function topContributors(components, n = 3) {
 const WS = (path, content) => `https://liftoffr.com${path}?utm_source=resend&utm_medium=email&utm_campaign=weekly_score&utm_content=${content}`;
 const BUYER_OFFER_TEXT = "You already have the Plan. The next step is The Cycle System: 46 lessons, the full Score build, the record and the exit ladder worksheet. Your Plan purchase credits toward the $197: $29 for the USD edition, $8 for the INR edition. The private code came by email after your purchase. Can't find it? Reply to this email and I'll resend it.";
 
-export function emailHTML({ score, zone, trend, trendDelta7d, commentary, components }, { planBuyer = false } = {}) {
+export function emailHTML({ score, zone, trend, trendDelta7d, commentary, components }, { planBuyer = false, now = Date.now() } = {}) {
   const price = components?._btc_price?.value;
+  // Dated market facts from api/_cycle-facts.js. Null once they are stale, and the
+  // email renders without the block.
+  const note = cycleNote(now);
   const trendArrow = trend === "rising" ? "▲" : trend === "falling" ? "▼" : "◆";
   const trendStr = `${trendArrow} ${trendDelta7d >= 0 ? "+" : ""}${trendDelta7d} over last 7 days`;
 
@@ -122,6 +126,10 @@ export function emailHTML({ score, zone, trend, trendDelta7d, commentary, compon
   </div>
 
   <div style="padding:0 28px 32px;font-size:14px;color:#444;line-height:1.6;">
+    ${note ? `<div style="margin:0 0 16px;padding:14px 16px;background:#fafafa;border:1px solid #eee;border-radius:8px;">
+      <div style="font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#888;margin-bottom:8px;">Where the cycle stands &middot; ${note.asOfLabel}</div>
+      ${note.lines.map((l) => `<p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#444;">${l}</p>`).join("")}
+    </div>` : ""}
     <p style="margin:0 0 12px;color:#666;font-size:13px;">The Score is a weighted composite of nine on-chain and market indicators. Above 85 has historically been where cycle tops occurred; below 15 is the lowest band it produces.</p>
 
     ${(() => { const t = topContributors(components); return t.length ? `
@@ -135,7 +143,7 @@ export function emailHTML({ score, zone, trend, trendDelta7d, commentary, compon
 
     <p style="margin:0 0 12px;font-size:13px;color:#666;">Every signal this model has produced &mdash; all 64 &mdash; is at <a href="https://liftoffr.com/receipts?utm_source=resend&utm_medium=email&utm_campaign=weekly_score&utm_content=receipts" style="color:#e63946;">liftoffr.com/receipts</a>.</p>
 
-    ${planBuyer ? `<p style="margin:18px 0 0;">${BUYER_OFFER_TEXT}</p>` : `<p style="margin:18px 0 0;">Want a worksheet for turning research into a written plan? The Plan includes fictional budget examples, execution checks and review rules. $29 at checkout, plus tax where it applies. The Cycle System separately explains how to build your own exit ladder, with a worksheet for choosing your own fractions.</p>`}
+    ${planBuyer ? `<p style="margin:18px 0 0;">${BUYER_OFFER_TEXT}</p>` : `<p style="margin:18px 0 0;">If you plan to buy while Bitcoin is down, decide it once, in writing. The Bear Market Buy Plan is one sitting: your total, your schedule, your limit orders and the rule you follow if price keeps falling. $29 at checkout, plus tax where it applies (₹799 in India). One payment, 30-day refund.</p>`}
   </div>
 
   <div style="padding:0 28px 32px;">
@@ -162,14 +170,17 @@ export function emailHTML({ score, zone, trend, trendDelta7d, commentary, compon
 </body></html>`;
 }
 
-export function emailText({ score, zone, trend, trendDelta7d, commentary, components }, { planBuyer = false } = {}) {
+export function emailText({ score, zone, trend, trendDelta7d, commentary, components }, { planBuyer = false, now = Date.now() } = {}) {
   const price = components?._btc_price?.value;
+  const note = cycleNote(now);
   return [
     `LiftOffr Score this week: ${score.toFixed(1)} (${zoneLabel(zone)})`,
     `Trend: ${trend === "rising" ? "▲" : trend === "falling" ? "▼" : "◆"} ${trendDelta7d >= 0 ? "+" : ""}${trendDelta7d} over last 7 days`,
     price ? `BTC: $${Number(price).toLocaleString()}` : "",
     "",
     commentary,
+    "",
+    ...(note ? [`WHERE THE CYCLE STANDS (${note.asOfLabel})`, ...note.lines] : []),
     "",
     "The Score is a weighted composite of nine on-chain and market indicators. Above 85 has historically been where cycle tops occurred; below 15 is the lowest band it produces.",
     "",
@@ -182,7 +193,7 @@ export function emailText({ score, zone, trend, trendDelta7d, commentary, compon
     "",
     ...(planBuyer
       ? [BUYER_OFFER_TEXT, WS("/system", "cta_buyer")]
-      : ["Want planning examples and worksheets? $29 at checkout, plus applicable tax:",
+      : ["If you plan to buy while Bitcoin is down, decide it once, in writing. The Bear Market Buy Plan: $29 at checkout, plus tax where it applies (₹799 in India). One payment, 30-day refund:",
          "https://liftoffr.com/plan?utm_source=resend&utm_medium=email&utm_campaign=weekly_score",
          "",
          "Or take the Course, The Cycle System, $197 once:",

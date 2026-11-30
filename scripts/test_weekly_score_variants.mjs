@@ -46,3 +46,15 @@ test('buyer list is read once, paginated, and matched case-insensitively', async
 test('missing Plan audience config fails loudly (the send falls back to the free variant)', async () => {
   await assert.rejects(fetchPlanBuyerEmails({ RESEND_API_KEY: 'fixture' }, async () => { throw new Error('must not call'); }));
 });
+
+test('Sunday email shows the dated cycle facts while fresh and drops them once stale', async () => {
+  const { CYCLE_FACTS } = await import('../api/_cycle-facts.js');
+  const asOf = Date.parse(CYCLE_FACTS.asOf + 'T00:00:00Z'), DAY = 86400000;
+  const sc = { score: 28.5, zone: 'accumulation', trend: 'falling', trendDelta7d: -3, commentary: 'Fixture read.', components: { _btc_price: { value: 59333 } } };
+  const fresh = { now: asOf + 1.5 * DAY }, stale = { now: asOf + 30 * DAY };
+  assert.match(emailHTML(sc, fresh), /Where the cycle stands/); assert.match(emailText(sc, fresh), /WHERE THE CYCLE STANDS/);
+  assert.ok(emailHTML(sc, fresh).includes(CYCLE_FACTS.note[0]));
+  assert.doesNotMatch(emailHTML(sc, stale), /Where the cycle stands/); assert.doesNotMatch(emailText(sc, stale), /WHERE THE CYCLE STANDS/);
+  assert.match(emailHTML(sc, stale), /Get the plan — \$29 once/); assert.match(emailHTML(sc, stale), /₹799 in India/);
+  assert.doesNotMatch(emailHTML(sc, { ...fresh, planBuyer: true }), /\$29 once|\$29 at checkout/);
+});

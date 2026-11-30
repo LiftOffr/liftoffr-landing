@@ -8,13 +8,15 @@ const DAY = 86400000;
 const iso = (ms) => new Date(ms).toISOString();
 function res() { return { status(n) { this.code = n; return this; }, json(b) { this.body = b; return this; }, setHeader() {}, send(b) { this.body = b; return this; } }; }
 
-async function runCron({ contacts, props, failLookup = new Set(), address = 'Example Business Mailbox' }) {
+// v2From defaults to a far-future date, so the fixtures above the v2 tests keep
+// exercising the original schedule whatever day the suite runs on.
+async function runCron({ contacts, props, failLookup = new Set(), address = 'Example Business Mailbox', v2From = '2999-01-01T00:00:00Z', scoreBody = { score: 47.1, zone: 're-accumulation' } }) {
   const oldEnv = process.env, oldFetch = global.fetch, sends = [];
-  process.env = { ...oldEnv, CRON_SECRET: 'fixture', RESEND_API_KEY: 'fixture', RESEND_AUDIENCE_ID: 'free', LIFTOFFR_MAILING_ADDRESS: address };
+  process.env = { ...oldEnv, CRON_SECRET: 'fixture', RESEND_API_KEY: 'fixture', RESEND_AUDIENCE_ID: 'free', LIFTOFFR_MAILING_ADDRESS: address, MAP_SEQUENCE_V2_FROM: v2From };
   for (const k of Object.keys(process.env)) if (k.startsWith('RESEND_QUIZ_AUDIENCE') || k === 'RESEND_PLAN_AUDIENCE_ID' || k === 'DASHBOARD_PASSWORD') delete process.env[k];
   global.fetch = async (url, opts = {}) => {
     const u = new URL(url);
-    if (u.pathname === '/api/cycle-score') return { ok: true, json: async () => ({ score: 47.1, zone: 're-accumulation' }) };
+    if (u.pathname === '/api/cycle-score') return { ok: true, json: async () => scoreBody };
     if (u.pathname.startsWith('/audiences/free/contacts')) return { ok: true, json: async () => ({ data: contacts, has_more: false }) };
     if (u.pathname.startsWith('/contacts/')) {
       const id = decodeURIComponent(u.pathname.split('/')[2]);
@@ -108,6 +110,37 @@ test('India sign-ups get the INR Plan in map emails', async () => {
   const m1 = sends.find(s => s.key === 'map-m1-in0'), m2 = sends.find(s => s.key === 'map-m2-in1'), m3 = sends.find(s => s.key === 'map-m3-in2');
   for (const m of [m1, m2]) { assert.match(m.html, /₹799/); assert.match(m.html, /price=inr/); assert.doesNotMatch(m.html, /\$29/); assert.match(m.html, /menu_plan&price=inr/); }
   assert.match(m3.html, /an \$8 credit toward the Course/);
+});
+
+test('sequence v2: new sign-ups get the question, the story and the answers, and the Course on day 10', async () => {
+  const now = Date.now();
+  const days = [1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5, 10.5];
+  const contacts = days.map((d, i) => ({ id: 'v' + i, email: `v${i}@example.test`, created_at: iso(now - d * DAY), unsubscribed: false }));
+  const props = Object.fromEntries(contacts.map(c => [c.id, 'map']));
+  const { sends } = await runCron({ contacts, props, v2From: '2000-01-01T00:00:00Z', scoreBody: { score: 28.5, zone: 'accumulation', components: { _btc_price: { value: 59333 } } } });
+  assert.deepEqual(sends.map(s => s.key).sort(), ['map-m1-v0', 'map-m2-v2', 'map-m3-v9', 'map-m4-v7', 'map-mf-v5', 'map-mq-v1', 'map-ms-v3']);
+  const by = (k) => sends.find(s => s.key.startsWith('map-' + k + '-'));
+  assert.match(by('mq').html, /Hit reply/); assert.match(by('mq').html, /52% below it/);
+  assert.doesNotMatch(by('mq').html, /display:block;background:#e63946/, 'the question email has no button');
+  assert.match(by('ms').html, /\$30,000/); assert.match(by('ms').html, /between two college classes/);
+  assert.match(by('mf').html, /Read it for 30 days/); assert.match(by('mf').html, /\$29/); assert.match(by('mf').html, /52% below its top/);
+  assert.match(by('m3').html, /\$197/); assert.match(by('m1').html, /with price 52% below it/);
+  for (const s of sends) { assert.doesNotMatch(s.html, /of 5\b|not financial advice|playbook/i); assert.doesNotMatch(s.html, /undefined|\[object Object\]|NaN/); }
+});
+
+test('sequence v2: India sign-ups see rupees in the new emails', async () => {
+  const now = Date.now();
+  const contacts = [2.5, 4.5, 6.5].map((d, i) => ({ id: 'iv' + i, email: `iv${i}@example.test`, created_at: iso(now - d * DAY), unsubscribed: false }));
+  const { sends } = await runCron({ contacts, props: { iv0: 'map:IN', iv1: 'map:IN', iv2: 'map:IN' }, v2From: '2000-01-01T00:00:00Z' });
+  assert.deepEqual(sends.map(s => s.key).sort(), ['map-mf-iv2', 'map-mq-iv0', 'map-ms-iv1']);
+  for (const m of sends) { assert.match(m.html, /₹799/); assert.match(m.html, /price=inr/); assert.doesNotMatch(m.html, /\$29/); assert.doesNotMatch(m.html, /undefined|NaN/); }
+});
+
+test('sign-ups from before the v2 start date finish the original schedule', async () => {
+  const now = Date.now();
+  const contacts = [2.5, 5.5, 10.5].map((d, i) => ({ id: 'o' + i, email: `o${i}@example.test`, created_at: iso(now - d * DAY), unsubscribed: false }));
+  const { sends } = await runCron({ contacts, props: { o0: 'map', o1: 'map', o2: 'map' } });
+  assert.deepEqual(sends.map(s => s.key), ['map-m3-o1']);
 });
 
 test('funnel ping: 204, forwards an anonymous country-only count, ignores bots', async () => {
