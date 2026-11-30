@@ -93,3 +93,22 @@ Per release: note date and change here, compare per-page visit -> CTA click -> c
 
 ## 5. Release log
 (newest first)
+
+### 2026-11-30 device pass (branch `site/responsive-sales-2026-11-30`)
+Changed: banner timing and desktop position; headline plus button above the fold on `/`, `/plan`, `/system`;
+shorter product headers; shared header on `/receipts`; 44px targets; reserved space on `/cycle`;
+mobile buy bar on `/` and `/system`; fonts linked from page heads instead of `@import`.
+
+| 90 renders (9 pages x 10 viewports) | before | after |
+|---|---|---|
+| banner covering the primary button | 6 | 0 |
+| targets under 44px / under 24px | 665 / 331 | 127 / 0 |
+| max layout shift on `/cycle` | 0.35 | 0.02 |
+| horizontal overflow (px, summed) | 3 | 0 |
+
+Lighthouse mobile, local median of 3: `/plan` 76 -> 87 (CLS 0.223 -> 0.029), `/` 89 -> 97, others within run-to-run noise.
+No conversion effect is claimed; see section 0.
+
+Queued: move small remaining text links to 44px; raise 11px labels (`/receipts`, `/links`, `/plan`, `/`);
+2x2 proof switcher on phones; LCP is still about 3s on most pages (target 2.5s): self-host fonts;
+colour-contrast failures on the red buttons and logo (Lighthouse).

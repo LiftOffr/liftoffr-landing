@@ -91,7 +91,8 @@
       'max-width:' + (wide ? '360px' : '620px'), 'margin:0 auto', 'background:#0d0d0d', 'border:1px solid #262626',
       'border-radius:14px', 'box-shadow:0 18px 50px rgba(0,0,0,.6)',
       'padding:' + (narrow ? '12px 13px' : '16px 18px'),
-      'font-family:Inter,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif',
+      // system type: a web font arriving late re-flowed this box (layout shift 0.07-0.09)
+      'font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif',
       'color:#bdbdbd',
       'font-size:' + (narrow ? '12.5px' : '13.5px'),
       'line-height:' + (narrow ? '1.45' : '1.6')

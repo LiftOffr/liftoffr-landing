@@ -1,5 +1,5 @@
 /* Public site system. Primitives generated from ~/liftoffr-brand/tokens.json. */
-@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+/* Web fonts are linked from each page head (parallel load; no CSS-in-CSS chain). */
 :root {--lo-red:#e63946;--lo-green:#22c55e;--lo-green_alt:#26d07c;--lo-amber:#d9a441;--lo-bg:#080808;--lo-card:#111111;--lo-border:#1e1e1e;--lo-text:#ffffff;--lo-text_muted:#9ca3af;--lo-blue:#4d8df0;
 --lo-body:'Inter',sans-serif;--lo-display:'Archivo Black',sans-serif;--lo-mono:'JetBrains Mono',monospace;
 --lo-radius:12px;--lo-content:1120px;}

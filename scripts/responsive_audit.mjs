@@ -4,6 +4,7 @@
 // run never pollutes GA4/Clarity/Vercel numbers or creates leads.
 //
 //   node scripts/responsive_audit.mjs --local --out /tmp/audit
+//   node scripts/responsive_audit.mjs --local --api https://liftoffr.com --out /tmp/audit
 //   node scripts/responsive_audit.mjs --base https://liftoffr.com --out /tmp/audit
 //
 // Needs playwright-core (set PLAYWRIGHT_CORE to its folder if not resolvable).
@@ -36,6 +37,15 @@ async function serve() {
     let p = decodeURIComponent(req.url.split('?')[0]);
     const r = (cfg.redirects || []).find(x => x.source === p);
     if (r) { res.writeHead(r.permanent ? 308 : 307, { location: r.destination }); return res.end(); }
+    // optional: answer read-only /api/ calls from a live site so data-driven layout is real
+    const api = arg('--api', '');
+    if (api && p.startsWith('/api/') && req.method === 'GET') {
+      try {
+        const up = await fetch(api + req.url);
+        res.writeHead(up.status, { 'content-type': up.headers.get('content-type') || 'application/json' });
+        return res.end(Buffer.from(await up.arrayBuffer()));
+      } catch { res.writeHead(502); return res.end(); }
+    }
     for (const cand of [p, p + '.html', path.join(p, 'index.html')]) {
       const f = path.join(ROOT, cand);
       if (!f.startsWith(ROOT)) break;
