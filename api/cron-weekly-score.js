@@ -143,7 +143,7 @@ export function emailHTML({ score, zone, trend, trendDelta7d, commentary, compon
 
     <p style="margin:0 0 12px;font-size:13px;color:#666;">Every signal this model has produced &mdash; all 64 &mdash; is at <a href="https://liftoffr.com/receipts?utm_source=resend&utm_medium=email&utm_campaign=weekly_score&utm_content=receipts" style="color:#e63946;">liftoffr.com/receipts</a>.</p>
 
-    ${planBuyer ? `<p style="margin:18px 0 0;">${BUYER_OFFER_TEXT}</p>` : `<p style="margin:18px 0 0;">If you plan to buy while Bitcoin is down, decide it once, in writing. The Bear Market Buy Plan is one sitting: your total, your schedule, your limit orders and the rule you follow if price keeps falling. $29 at checkout, plus tax where it applies (₹799 in India). One payment, 30-day refund.</p>`}
+    ${planBuyer ? `<p style="margin:18px 0 0;">${BUYER_OFFER_TEXT}</p>` : `<p style="margin:18px 0 0;">If you plan to buy while Bitcoin is down, decide it once, in writing. The Bear Market Buy Plan is one sitting: your total, your schedule, your limit orders and the rule you follow if price keeps falling. $29 at checkout, tax included (₹799 in India). One payment, 30-day refund.</p>`}
   </div>
 
   <div style="padding:0 28px 32px;">
@@ -193,7 +193,7 @@ export function emailText({ score, zone, trend, trendDelta7d, commentary, compon
     "",
     ...(planBuyer
       ? [BUYER_OFFER_TEXT, WS("/system", "cta_buyer")]
-      : ["If you plan to buy while Bitcoin is down, decide it once, in writing. The Bear Market Buy Plan: $29 at checkout, plus tax where it applies (₹799 in India). One payment, 30-day refund:",
+      : ["If you plan to buy while Bitcoin is down, decide it once, in writing. The Bear Market Buy Plan: $29 at checkout, tax included (₹799 in India). One payment, 30-day refund:",
          "https://liftoffr.com/plan?utm_source=resend&utm_medium=email&utm_campaign=weekly_score",
          "",
          "Or take the Course, The Cycle System, $197 once:",
@@ -425,7 +425,7 @@ function zoneChangeText({ from, to, score, date }) {
     `Zone changes are rare. This is the signal the weekly email exists for. Every component behind the move is on the live dashboard.`,
     ``,
     `See the live score: https://liftoffr.com/cycle?utm_source=email&utm_medium=zone_alert`,
-    `Planning examples and worksheets — $29 at checkout, plus applicable tax: https://liftoffr.com/plan`,
+    `Planning examples and worksheets — $29 at checkout, tax included: https://liftoffr.com/plan`,
     ``,
     `— Torin`,
     ``,

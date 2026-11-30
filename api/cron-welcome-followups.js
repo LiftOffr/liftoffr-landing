@@ -515,7 +515,7 @@ function reengageHTML(sc) {
   return shell("LiftOffr · checking in",
     `<p style="margin:0 0 16px;">I went quiet after the welcome series on purpose — no daily spam. But this one's worth a nudge.</p>
      ${bandHTML}
-     <p style="margin:0 0 16px;">If you want a structured way to review your decisions, the Plan includes fictional examples, execution checks and blank worksheets. $29 at checkout, plus tax where it applies. It is a thinking tool, not a set of orders to copy.</p>
+     <p style="margin:0 0 16px;">If you want a structured way to review your decisions, the Plan includes fictional examples, execution checks and blank worksheets. $29 at checkout, tax included. It is a thinking tool, not a set of orders to copy.</p>
      <p style="margin:0 0 16px;">If now's not the time, no worries — you'll still get the Score every Sunday.</p>
      <p style="margin:24px 0 0;">— Torin</p>`,
     "See the plan — $29 once →", "https://liftoffr.com/plan");
@@ -527,7 +527,7 @@ function reengageText(sc) {
     : [];
   return ["I went quiet after the welcome series on purpose — no daily spam. But this one's worth a nudge.","",
     ...band,
-    "If you want a structured way to review your decisions, the Plan includes fictional examples, execution checks and blank worksheets. $29 at checkout, plus tax where it applies. It is a thinking tool, not a set of orders to copy.","",
+    "If you want a structured way to review your decisions, the Plan includes fictional examples, execution checks and blank worksheets. $29 at checkout, tax included. It is a thinking tool, not a set of orders to copy.","",
     "If now's not the time, no worries — you'll still get the Score every Sunday.","",
     "See the plan ($29, once): https://liftoffr.com/plan","","— Torin"].join("\n");
 }
@@ -1025,7 +1025,7 @@ function quiz5HTML(seg, sc) {
   return shell("Day 7",
     `<p style="margin:0 0 16px;">Everything I've sent you so far is free and stays free. <strong>This is the one email where I tell you about the thing that isn't.</strong></p>
      <p style="margin:0 0 16px;">The Plan walks through a fictional budget, compares scheduled purchases with conditional orders, and gives you worksheets for your own decisions. Material document updates remain included for this bear market.</p>
-     <p style="margin:0 0 16px;">It's <strong>$29 at checkout, plus tax where it applies.</strong> One payment. Nothing renews.</p>
+     <p style="margin:0 0 16px;">It's <strong>$29 at checkout, tax included.</strong> One payment. Nothing renews.</p>
      <p style="margin:0 0 10px;"><strong>What it isn't</strong>, because this matters more than what it is:</p>
      <div style="background:#fafafa;border:1px solid #eee;border-radius:10px;padding:18px 20px;margin:0 0 18px;font-size:14px;line-height:1.75;color:#333;">
        <div style="margin-bottom:10px;">It isn't a course. The full course is available separately in The Cycle System. This document teaches planning with fictional examples, execution checks and blank worksheets.</div>
@@ -1041,7 +1041,7 @@ function quiz5HTML(seg, sc) {
 function quiz5Text(seg, sc) {
   return tjoin(["Everything I've sent you so far is free and stays free. This is the one email where I tell you about the thing that isn't.","",
     "The Plan walks through a fictional budget, compares scheduled purchases with conditional orders, and gives you worksheets for your own decisions. Material document updates remain included for this bear market.","",
-    "It's $29 at checkout, plus tax where it applies. One payment. Nothing renews.","",
+    "It's $29 at checkout, tax included. One payment. Nothing renews.","",
     "WHAT IT ISN'T, because this matters more than what it is:",
     "  It isn't a course. The full course is available separately in The Cycle System. This document teaches planning with fictional examples, execution checks and blank worksheets.",
     "  It does not predict which orders will fill. It gives you a review process for changed assumptions and unfilled orders.",
