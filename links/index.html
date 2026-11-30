@@ -460,7 +460,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 (function(){
   function track(n,p){if(typeof gtag==='function')gtag('event',n,p||{});if(window.clarity)try{window.clarity('event',n)}catch(e){}} window.track = track;
   function utms(){var p=new URLSearchParams(location.search);return{source:p.get('utm_source')||'(direct)',medium:p.get('utm_medium')||'(none)',campaign:p.get('utm_campaign')||'(none)',content:p.get('utm_content')||'(none)'}}
-  document.addEventListener('click',function(e){var a=e.target.closest('a[href*="whop.com/"], a[href^="/plan"], a[href^="/score"], a[href^="/free"], a[href^="/receipts"], a[href^="/indicator-history"], a[href^="/system"], a[href^="/playbook"], a[href^="/quiz"], a[href^="/track-record"], a[href^="/proof"]');if(!a)return;var u=new URL(a.href,location.href);var t=utms();var sl=u.pathname.replace(/^\//,'');var pos=a.getAttribute('data-cta')||(sl.split('/')[0]||'unknown');track('cta_clicked',{cta_text:(a.textContent||'').trim().slice(0,80),cta_position:pos,destination:(/whop\.com/.test(u.hostname)?'whop_checkout':(sl.split('/')[0]||'home')),page:location.pathname,utm_source:t.source,utm_medium:t.medium,utm_campaign:t.campaign})},true);
+  document.addEventListener('click',function(e){var a=e.target.closest('a[href*="whop.com/"], a[href^="/map"], a[href^="/plan"], a[href^="/score"], a[href^="/free"], a[href^="/receipts"], a[href^="/indicator-history"], a[href^="/system"], a[href^="/playbook"], a[href^="/quiz"], a[href^="/track-record"], a[href^="/proof"]');if(!a)return;var u=new URL(a.href,location.href);var t=utms();var sl=u.pathname.replace(/^\//,'');var pos=a.getAttribute('data-cta')||(sl.split('/')[0]||'unknown');track('cta_clicked',{cta_text:(a.textContent||'').trim().slice(0,80),cta_position:pos,destination:(/whop\.com/.test(u.hostname)?'whop_checkout':(sl.split('/')[0]||'home')),page:location.pathname,utm_source:t.source,utm_medium:t.medium,utm_campaign:t.campaign})},true);
   window.addEventListener('load',function(){var t=utms();if(t.source!=='(direct)')track('utm_landing',{utm_source:t.source,utm_medium:t.medium,utm_campaign:t.campaign,utm_content:t.content,page:location.pathname})});
 })();
 </script>
@@ -483,7 +483,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <a href="/" class="lo-home" aria-label="LiftOffr home"><span class="lo-brand-lockup"><span class="lo-logo"><span class="lo-lift">lift</span><span class="lo-offr">offr</span></span><span class="lo-brand-name">by Torin Christianson</span></span></a>
 <div class="lo-desktop-links"><a href="/cycle">Live Score</a><a href="/indicators">The method</a><a href="/receipts">Track record</a><a href="/system">The course</a></div>
 <a class="lo-nav-cta" href="/plan" data-cta-slot="shared_nav">Explore the Plan</a>
-<details class="lo-menu"><summary>Menu</summary><div><a href="/cycle">Live Score</a><a href="/indicators">The method</a><a href="/receipts">Track record</a><a href="/system">The course</a><a href="/ig-discord" data-dest="discord">Free Discord</a><a href="/about">About Torin</a><a href="/faq">FAQ</a></div></details>
+<details class="lo-menu"><summary>Menu</summary><div><a href="/cycle">Live Score</a><a href="/indicators">The method</a><a href="/receipts">Track record</a><a href="/system">The course</a><a href="/map" data-dest="map" data-cta-slot="menu_map">Free Cycle Map</a><a href="/ig-discord" data-dest="discord">Free Discord</a><a href="/about">About Torin</a><a href="/faq">FAQ</a></div></details>
 </div></div>
 <script src="/js/site-motion.js" defer></script>
 <!-- shared-site-header:end -->
@@ -504,7 +504,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <!-- Promise -->
   <h1 class="promise">My Bitcoin framework.<br><em>Open it. Check it.</em></h1>
-  <a href="/checklist" class="lh-escape" data-cta="hub_checklist"><b>Free market cycle checklist &rarr;</b><br>Five checks. Open it now, no signup.</a>
+  <a href="/map" class="lh-escape" data-cta="hub_map" data-dest="map"><b>Free Bitcoin Cycle Map &rarr;</b><br>Every halving cycle on one page. Sent to your email.</a>
 
 
   <!-- Primary CTA -->
@@ -515,7 +515,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="lj-sub">The planning method, a worked example, blank worksheets and the execution checklist. Plus the live Score.</div>
     </div>
   </a>
-  <div class="lj-reassure">Plus applicable tax. 30-day refund. Nothing renews.</div>
+  <div class="lj-reassure">$29 at checkout, tax included. 30-day refund. Nothing renews.</div>
 
   <!-- Quick links: what "it's in the link in bio" points to -->
   <a href="/score?from=links_score" class="lh-quick" data-cta="links_score">Read the free public method &rarr;<span class="lq-sub">Today's Score, all nine weights and the calculation. No email needed.</span></a>

@@ -101,6 +101,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   function track(n,p){if(typeof gtag==='function')gtag('event',n,p||{});if(window.clarity)try{window.clarity('event',n)}catch(e){}} window.track = track;
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest && e.target.closest(
+      'a[href^="/map"], ' +
       'a[href^="/plan"], a[href^="/system"], a[href^="/playbook"], a[href^="/receipts"], a[href^="/indicator-history"], a[href^="/proof"], a[href^="/track-record"], a[href^="/quiz"], ' +
       'a[href^="/score"], a[href^="/free"], a[href*="whop.com/checkout"]');
     if (!a) return;
@@ -178,6 +179,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .convert h3{font-size:22px;font-weight:900;letter-spacing:-.4px;margin-bottom:10px}
   .convert p{color:#cdd5e3;font-size:14.5px;line-height:1.6;max-width:520px;margin:0 auto 18px}
   .convert a{display:inline-block;background:var(--red);color:#fff;text-decoration:none;font-weight:800;font-size:15px;padding:14px 28px;border-radius:11px}
+  .convert a.map-link{background:none;color:#ddd;font-weight:600;font-size:14px;padding:13px 8px;text-decoration:underline;text-underline-offset:5px}
   .convert .fine{font-size:12px;color:var(--dim);margin-top:12px}
   footer{text-align:center;color:var(--dim);font-size:11px;margin-top:40px;line-height:1.7}footer a{color:var(--muted)}
   .loading{color:var(--dim);font-family:var(--mono);font-size:13px;padding:10px}
@@ -209,7 +211,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <a href="/" class="lo-home" aria-label="LiftOffr home"><span class="lo-brand-lockup"><span class="lo-logo"><span class="lo-lift">lift</span><span class="lo-offr">offr</span></span><span class="lo-brand-name">by Torin Christianson</span></span></a>
 <div class="lo-desktop-links"><a href="/cycle">Live Score</a><a href="/indicators">The method</a><a href="/receipts">Track record</a><a href="/system">The course</a></div>
 <a class="lo-nav-cta" href="/plan" data-cta-slot="shared_nav">Explore the Plan</a>
-<details class="lo-menu"><summary>Menu</summary><div><a href="/cycle">Live Score</a><a href="/indicators">The method</a><a href="/receipts">Track record</a><a href="/system">The course</a><a href="/ig-discord" data-dest="discord">Free Discord</a><a href="/about">About Torin</a><a href="/faq">FAQ</a></div></details>
+<details class="lo-menu"><summary>Menu</summary><div><a href="/cycle">Live Score</a><a href="/indicators">The method</a><a href="/receipts">Track record</a><a href="/system">The course</a><a href="/map" data-dest="map" data-cta-slot="menu_map">Free Cycle Map</a><a href="/ig-discord" data-dest="discord">Free Discord</a><a href="/about">About Torin</a><a href="/faq">FAQ</a></div></details>
 </div></div>
 <script src="/js/site-motion.js" defer></script>
 <!-- shared-site-header:end -->
@@ -256,6 +258,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <h3>This is the free look. Members get the <em>edge</em>.</h3>
       <p>The Score above is free, forever. The Plan adds planning examples and worksheets for $29 at checkout, tax included.</p>
       <a href="/plan?from=cycle_convert" data-cta-slot="cycle_convert">Get the plan — $29 once →</a>
+      <p style="margin:14px 0 0"><a class="map-link" href="/map" data-dest="map" data-cta-slot="cycle_map">Or get the free one-page Cycle Map</a></p>
     </div>
 
     <footer>
