@@ -30,6 +30,22 @@
   // does: on a phone the banner covered the sign-up box, the one thing an
   // Instagram visitor came for. Undecided means consent-denied, so nothing extra
   // is collected meanwhile; the banner shows on the next page (/map/thanks).
+  // 'late' (2026-11-30, /plan and /map/thanks): the banner covered the buy button
+  // and the sticky buy bar for every visitor who never answers it, which is most of
+  // Instagram. It now waits until the visitor has scrolled most of the page.
+  if (window.__loConsentDefer === 'late') {
+    var shown = false;
+    var onScroll = function () {
+      var doc = document.documentElement;
+      var seen = (window.scrollY + window.innerHeight) / Math.max(doc.scrollHeight, 1);
+      if (shown || seen < 0.7) return;
+      shown = true;
+      window.removeEventListener('scroll', onScroll);
+      render();
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return;
+  }
   if (window.__loConsentDefer) return;
   if (!document.body) {
     document.addEventListener('DOMContentLoaded', function () { render(); });
@@ -43,6 +59,13 @@
     if (typeof C.apply === 'function') C.apply(granted);
     var el = document.getElementById('lo-consent');
     if (el && el.parentNode) el.parentNode.removeChild(el);
+  }
+
+  // Keep a page's sticky buy bar (#stickyBuy.on) visible above the banner.
+  function stickyLift() {
+    var bar = document.getElementById('stickyBuy');
+    if (!bar || !bar.classList.contains('on')) return 0;
+    return Math.round(bar.getBoundingClientRect().height || 0);
   }
 
   function render() {
@@ -61,7 +84,7 @@
     var narrow = Math.min(window.innerWidth || 0, window.outerWidth || Infinity) < 480;
     wrap.style.cssText = [
       'position:fixed', 'left:12px', 'right:12px', 'z-index:2147483000',
-      'bottom:calc(12px + env(safe-area-inset-bottom, 0px))',
+      'bottom:calc(' + (12 + stickyLift()) + 'px + env(safe-area-inset-bottom, 0px))',
       'max-width:620px', 'margin:0 auto', 'background:#0d0d0d', 'border:1px solid #262626',
       'border-radius:14px', 'box-shadow:0 18px 50px rgba(0,0,0,.6)',
       'padding:' + (narrow ? '12px 13px' : '16px 18px'),
