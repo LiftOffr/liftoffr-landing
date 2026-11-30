@@ -1,3 +1,17 @@
+## November 29-30 overnight (Claude + Jarvis + Codex)
+
+Live in production (PR #5, #6; money-path script passes against production):
+- Vercel Web Analytics on all 45 public pages (was only / and /proof). Cookieless, so it counts Instagram in-app visitors who never answer the consent banner. Jarvis's traffic widget reads it from the Vercel dashboard (the Hobby plan has no Web Analytics API).
+- Torin's unpushed "tax included" copy commit (760e6cf) shipped after checking Whop: a US checkout shows $29.00.
+- /plan and /map/thanks: the consent banner no longer covers the buy button. It waits until 70% of the page is scrolled (`window.__loConsentDefer = 'late'`) and then sits above the sticky buy bar. Undecided visitors stay consent-denied. Found by a Codex review run through Jarvis, confirmed in code (banner z-index above the sticky bar) and in Chrome.
+- /plan header button said "Explore the Plan" and reloaded /plan; it now jumps to the price block (#buy) as "Get the Plan".
+
+Brand deals (not sent): 7 Gmail drafts (DJI, 70mai, Wavex, ESR, Insta360, boAt, Spigen India), routes and decisions in `BRAND_OUTREACH_2026-11-30.md`. Waiting on Torin: approve India rates, clean the media kit, check the Paid Partnership label on trial reels, then send in the suggested order.
+
+Search Console (liftoffr.com URL property): 4 clicks, 65 impressions in 28 days; 33 pages indexed. Organic search is not a near-term channel.
+
+Not changed: prices, plan IDs, Whop settings, payment/webhook/DCA code, email sequences.
+
 ## November 10 (later): India pricing live
 
 India-timezone visitors see the Plan at ₹799 (hidden Whop plan `plan_5oqMUKkQjazTX`, UPI + card, $8 Course credit). A new Plan edition must be added in 6 places (see AGENT_BOARD "Plan editions"). Montage captions now lead with "comment CYCLE". Open: one real ₹799 purchase + refund, Ledger/Trezor forms (tabs pre-filled), Codex captioner switch (J19).
