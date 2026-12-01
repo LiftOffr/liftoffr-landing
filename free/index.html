@@ -71,6 +71,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preload" href="/fonts/archivo-black-latin.woff2" as="font" type="font/woff2" crossorigin>
 <title>The Scoreboard Is Free — LiftOffr</title>
 <meta name="description" content="The free layer, permanently: the live cycle Score, the daily Bitcoin brief, all nine indicator pages and the open Discord. No card, no catch.">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -95,10 +96,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
 <meta name="theme-color" content="#e63946">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/brand.css">
+<link rel="stylesheet" href="/css/brand.css?v=20261203">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -139,7 +137,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       var(--bg);
     background-attachment: fixed;
     color: var(--text);
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter','Inter Fallback',sans-serif;
     line-height: 1.6;
     min-height: 100vh;
   }
@@ -220,7 +218,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .footer-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; font-size: 12px; color: #555; padding: 16px 0; }
   .footer-row a { color: #666; text-decoration: none; }
   .footer-row a:hover { color: var(--red); }
-  .footer-fine { text-align: center; color: #444; font-size: 11px; padding: 0 0 24px; }
+  .footer-fine { text-align: center; color: #444; font-size: 12px; padding: 0 0 24px; }
 
   @media (max-width: 480px) {
     h1 { font-size: 34px; letter-spacing: -1.1px; }
@@ -230,11 +228,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   }
   a[href="/terms"],a[href="/privacy"]{padding-block:13px}
 </style>
-<script defer src="/js/consent.js?v=20261202"></script>
+<script defer src="/js/consent.js?v=20261203"></script>
   <script src="/js/attribution.js?v=20260825" defer></script>
   <script src="/js/track.js" defer></script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
-<link rel="stylesheet" href="/css/site.css?v=20261202">
+<link rel="stylesheet" href="/css/site.css?v=20261205">
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body class="lo-public">
@@ -301,7 +298,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
          This sits at the point of conviction — after the free tier has been laid out
          and the "I can get this free elsewhere" objection answered. Outcome first. -->
     <div style="max-width:660px;margin:32px auto;padding:24px 22px;background:#0d0d0d;border:1px solid #1e1e1e;border-left:3px solid var(--red);border-radius:12px;">
-      <div style="font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#777;margin-bottom:10px;">If you want the decision made in advance</div>
+      <div style="font-size:12px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#777;margin-bottom:10px;">If you want the decision made in advance</div>
       <p style="font-size:15.5px;color:#ddd;line-height:1.7;margin:0 0 12px;">
         Everything above stays free and always will. What it doesn&rsquo;t give you is a rule you&rsquo;ve
         already written down &mdash; and the expensive part of a cycle is deciding in the moment,

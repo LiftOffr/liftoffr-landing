@@ -19,9 +19,6 @@
 <meta name="twitter:description" content="Read the component definition, dated historical examples and the latest available normalized reading with its source date.">
 <meta name="twitter:image" content="https://liftoffr.com/og-image.png">
 <meta name="theme-color" content="#e63946">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "Reserve Risk \u2014 normalised daily reading", "description": "Daily normalised (0-100) Reserve Risk reading for Bitcoin, with historical values at every cycle top and bottom since 2013.", "url": "https://liftoffr.com/indicators/reserve-risk", "creator": {"@type": "Organization", "name": "LiftOffr", "url": "https://liftoffr.com/"}, "isBasedOn": "https://colintalkscrypto.com/cbbi/", "temporalCoverage": "2011-06-28/2026-08-14", "variableMeasured": "Reserve Risk", "license": "https://liftoffr.com/terms"}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the Reserve Risk reading today?", "acceptedAnswer": {"@type": "Answer", "text": "The reading panel shows the latest available response and its source date. If the component is unavailable, it is labeled unavailable. Historical tables are dated examples."}}, {"@type": "Question", "name": "What did the Reserve Risk read at the last Bitcoin top?", "acceptedAnswer": {"@type": "Answer", "text": "At the October 2025 top it read 99. Every cycle top and bottom since 2013 is in the table on this page, taken from the same daily series."}}, {"@type": "Question", "name": "Has the Reserve Risk ever been wrong?", "acceptedAnswer": {"@type": "Answer", "text": "It depends on coin-day metrics that exchange and ETF custody distort \u2014 coins moving between custodial wallets look like holders capitulating when nothing changed hands economically. Custody changes can complicate interpretation; this lesson does not quantify a post-2024 causal effect."}}, {"@type": "Question", "name": "Is the Reserve Risk enough on its own?", "acceptedAnswer": {"@type": "Answer", "text": "No. Every indicator on this site has a failure mode, which is why LiftOffr weights nine of them into one score rather than trusting any single one. The live composite is at liftoffr.com/cycle."}}]}</script>
 <!-- CONSENT MODE DEFAULTS. Must run before gtag. Added 2026-08-20: GA4 and Clarity
@@ -116,7 +113,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       radial-gradient(900px 480px at 96% 0, rgba(77,141,240,0.07), transparent 55%),
       var(--bg);
     background-attachment: fixed; color: var(--text);
-    font-family:'Inter',sans-serif; line-height:1.65; min-height:100vh;
+    font-family:'Inter','Inter Fallback',sans-serif; line-height:1.65; min-height:100vh;
   }
   a { color:#9dc4ff; }
   nav {
@@ -197,15 +194,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   }
 .is-unavailable{font-size:24px!important;letter-spacing:normal!important;overflow-wrap:anywhere}
 </style>
-<script defer src="/js/consent.js?v=20261202"></script>
+<script defer src="/js/consent.js?v=20261203"></script>
 <!-- First-touch attribution. These pages rank on informational queries, so a
      visitor's FIRST landing is often /indicators/* rather than a funnel page.
      Without this, that search or social acquisition is recorded as nothing, and
      by the time they reach /plan the referrer is internal and capture() stores
      nothing. See js/attribution.js. -->
 <script defer src="/js/attribution.js?v=20260825"></script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
-<link rel="stylesheet" href="/css/site.css?v=20261202">
+<link rel="stylesheet" href="/css/site.css?v=20261205">
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body class="lo-public">

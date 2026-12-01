@@ -71,6 +71,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preload" href="/fonts/archivo-black-latin.woff2" as="font" type="font/woff2" crossorigin>
 <title>The Bitcoin Cycle Map (free) — LiftOffr</title>
 <meta name="description" content="Free one-page Bitcoin Cycle Map: all four halving cycles, the days from halving to top and top to low, and where the live LiftOffr Score reads today.">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -80,10 +81,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta property="og:description" content="Free one-page Bitcoin Cycle Map: all four halving cycles, the days from halving to top and top to low, and where the live LiftOffr Score reads today.">
 <meta property="og:image" content="https://liftoffr.com/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet"></noscript>
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -103,28 +100,28 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 body.lo-public{background:var(--bg);color:var(--text);font-family:Inter,'Helvetica Neue',sans-serif;margin:0}
 .mp{max-width:1040px;margin:0 auto;padding:28px 16px 40px}
 .mp-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:start}
-.mp-kick{font:700 11px 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
-.mp h1{font:clamp(36px,7vw,58px)/1.02 'Archivo Black',sans-serif;letter-spacing:-.03em;margin:12px 0 14px}
+.mp-kick{font:700 12px 'JetBrains Mono','JetBrains Mono Fallback',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.mp h1{font:clamp(36px,7vw,58px)/1.02 'Archivo Black','Archivo Black Fallback',sans-serif;letter-spacing:-.03em;margin:12px 0 14px}
 .mp-lede{font-size:17px;line-height:1.6;color:#d6d6d6;margin:0 0 18px}
 .mp-score{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 18px}
-.mp-score b{font:700 34px/1 'JetBrains Mono',monospace;letter-spacing:-.04em}
-.mp-zone{display:inline-block;background:var(--blue);color:#fff;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 7px;border-radius:4px}
+.mp-score b{font:700 34px/1 'JetBrains Mono','JetBrains Mono Fallback',monospace;letter-spacing:-.04em}
+.mp-zone{display:inline-block;background:var(--blue);color:#fff;font:700 12px 'JetBrains Mono','JetBrains Mono Fallback',monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 7px;border-radius:4px}
 .mp-score small{display:block;color:var(--muted);font-size:12.5px;margin-top:5px;line-height:1.45}
 .mp-form{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 8px}
-.mp-form input{flex:1 1 220px;min-width:0;font:16px Inter,sans-serif;padding:15px 14px;border-radius:10px;border:1px solid #333;background:#0f0f0f;color:#fff}
-.mp-form button{flex:0 0 auto;font:800 16px Inter,sans-serif;padding:15px 20px;border-radius:10px;border:0;background:var(--red);color:#fff;cursor:pointer}
+.mp-form input{flex:1 1 220px;min-width:0;font:16px 'Inter','Inter Fallback',sans-serif;padding:15px 14px;border-radius:10px;border:1px solid #333;background:#0f0f0f;color:#fff}
+.mp-form button{flex:0 0 auto;font:800 16px 'Inter','Inter Fallback',sans-serif;padding:15px 20px;border-radius:10px;border:0;background:var(--red);color:#fff;cursor:pointer}
 .mp-form button:disabled{opacity:.6}
 .mp-micro{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 18px}
 .mp-err{display:none;color:#ff8a8a;font-size:14px;margin:0 0 12px}
 .mp-prev{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.5);background:#fff}
-.mp h2{font:22px 'Archivo Black',sans-serif;margin:34px 0 12px;letter-spacing:-.01em}
+.mp h2{font:22px 'Archivo Black','Archivo Black Fallback',sans-serif;margin:34px 0 12px;letter-spacing:-.01em}
 .mp ul{padding-left:18px;margin:0;color:#d6d6d6;line-height:1.65;font-size:15.5px}
 .mp li{margin:6px 0}
 .mp-note{background:var(--card);border-left:4px solid var(--red);border-radius:6px;padding:14px 16px;color:#cfcfcf;font-size:14.5px;line-height:1.6;margin-top:22px}
 .mp-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
 .mp-btn{display:inline-block;background:var(--red);color:#fff;text-decoration:none;font-weight:800;font-size:16px;padding:15px 20px;border-radius:10px}
 .mp-link{color:#fff;font-weight:700}
-.mp-price{font:700 13px 'JetBrains Mono',monospace;color:var(--green);letter-spacing:.06em;text-transform:uppercase}
+.mp-price{font:700 13px 'JetBrains Mono','JetBrains Mono Fallback',monospace;color:var(--green);letter-spacing:.06em;text-transform:uppercase}
 .mp-proof{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 18px;padding:0;list-style:none;color:#cfcfcf;font-size:13.5px;line-height:1.4}
 .mp-proof li{margin:0;position:relative;padding-left:13px}
 .mp-proof li:before{content:"";position:absolute;left:0;top:.5em;width:6px;height:6px;border-radius:50%;background:var(--green)}
@@ -139,12 +136,11 @@ html[data-v="b"] .vb{display:block}
 </style>
 <script>window.__loConsentDefer = true; /* banner shows on /map/thanks instead: on a phone it covered the sign-up box */</script>
 <script src="/js/funnel.js?v=20261111" data-step="map_view" data-assign="1"></script>
-<script defer src="/js/consent.js?v=20261202"></script>
+<script defer src="/js/consent.js?v=20261203"></script>
 <script src="/js/attribution.js?v=20260825" defer></script>
 <script src="/js/track.js" defer></script>
 <script src="/js/meta-pixel.js?v=20261129" defer></script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
-<link rel="stylesheet" href="/css/site.css?v=20261202">
+<link rel="stylesheet" href="/css/site.css?v=20261205">
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body class="lo-public">

@@ -70,6 +70,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preload" href="/fonts/archivo-black-latin.woff2" as="font" type="font/woff2" crossorigin>
 <title>The Proof — Every Exit-Zone Crossing Since 2013 | LiftOffr</title>
 <meta name="description" content="Every time the LiftOffr Score crossed into its exit zone since 2013, with the date, the price, and what Bitcoin did over the next 30, 90 and 180 days — including the crossings it got wrong. Including the 2025 top that Pi Cycle, Fear &amp; Greed and Google Trends all missed.">
 <meta name="robots" content="index, follow">
@@ -84,9 +85,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta name="twitter:description" content="Every exit-zone crossing the LiftOffr Score has produced since 2013, with what Bitcoin did next — including the ones it got wrong. Including the 2025 top three famous indicators missed.">
 <meta name="twitter:image" content="https://liftoffr.com/og-image.png">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
 <!-- Google Analytics 4 -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-015PKWM24J"></script>
@@ -126,7 +124,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   --border: #1e1e1e;
   --text: #ffffff;
   --muted: #777777;
-  --font: 'Inter', sans-serif;
+  --font: 'Inter','Inter Fallback',sans-serif;
   --green: #22c55e;
   --yellow: #fbbf24;
   --orange: #f97316;
@@ -171,7 +169,7 @@ nav {
 }
 .section-label {
   display: inline-block;
-  color: var(--red); font-size: 11px; font-weight: 800;
+  color: var(--red); font-size: 12px; font-weight: 800;
   letter-spacing: 2px; text-transform: uppercase;
   margin-bottom: 14px;
 }
@@ -204,7 +202,7 @@ h2 em { font-style: normal; color: var(--red); }
 }
 .stat-item:last-child { border-right: none; }
 .stat-num { font-size: 26px; font-weight: 900; color: var(--red); letter-spacing: -0.5px; }
-.stat-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-top: 2px; }
+.stat-lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-top: 2px; }
 
 /* TIMELINE */
 .timeline-section {
@@ -252,7 +250,7 @@ h2 em { font-style: normal; color: var(--red); }
   margin-bottom: 20px;
 }
 .case-section-label {
-  font-size: 10px; font-weight: 800; letter-spacing: 1.5px;
+  font-size: 12px; font-weight: 800; letter-spacing: 1.5px;
   text-transform: uppercase; color: #444;
   margin-bottom: 12px;
 }
@@ -265,7 +263,7 @@ h2 em { font-style: normal; color: var(--red); }
 .ind-name { font-size: 13px; color: #777; min-width: 110px; flex-shrink: 0; }
 .ind-val { font-size: 13px; font-weight: 700; color: #fff; flex: 1; }
 .ind-badge {
-  font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 3px;
+  font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 3px;
   white-space: nowrap;
 }
 .ind-badge.red { background: rgba(230,57,70,0.12); color: var(--red); }
@@ -323,7 +321,7 @@ h2 em { font-style: normal; color: var(--red); }
 }
 .drawdown-table th {
   text-align: left; padding: 10px 16px;
-  font-size: 10px; font-weight: 800; letter-spacing: 1.2px;
+  font-size: 12px; font-weight: 800; letter-spacing: 1.2px;
   text-transform: uppercase; color: #444;
   border-bottom: 1px solid var(--border);
 }
@@ -371,7 +369,7 @@ footer {
    110px min-width with flex-shrink:0 — together they pushed the page 27px past a
    375px viewport. */
 @media (max-width: 560px) {
-  .case-result-badge { white-space: normal; font-size: 11px; padding: 6px 10px; }
+  .case-result-badge { white-space: normal; font-size: 12px; padding: 6px 10px; }
   .case-body { padding: 18px 15px; }
   .case-header { padding-left: 15px; padding-right: 15px; }
   .ind-name, .tl-label { min-width: 78px; }
@@ -412,15 +410,14 @@ footer {
   .stat3 { grid-template-columns: 1fr !important; }
 }
 </style>
-<link rel="stylesheet" href="/css/brand.css">
+<link rel="stylesheet" href="/css/brand.css?v=20261203">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<script defer src="/js/consent.js?v=20261202"></script>
+<script defer src="/js/consent.js?v=20261203"></script>
   <script src="/js/attribution.js?v=20260825" defer></script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
-<link rel="stylesheet" href="/css/site.css?v=20261202">
+<link rel="stylesheet" href="/css/site.css?v=20261205">
 </head>
 <body class="lo-public">
 <!-- shared-site-header:start -->
@@ -434,13 +431,13 @@ footer {
 <!-- shared-site-header:end -->
 <!-- PROOF NAV (action #15) — four pages, one record. /receipts is canonical;
      the others are views onto it. Keep this block identical across all four. -->
-<div style="max-width:900px;margin:0 auto;padding:18px 20px 0;">
-  <div style="font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#777;margin-bottom:9px;text-align:center;">The proof, four ways &mdash; <span style="color:#bdbdbd;">/receipts is the complete one</span></div>
-  <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;">
-    <a href="/receipts" style="display:inline-block;padding:8px 14px;border-radius:8px;background:#0d0d0d;border:1px solid #1e1e1e;color:#bdbdbd;font-size:12.5px;font-weight:800;text-decoration:none;">The full record<span style="display:block;font-size:11px;font-weight:600;color:#777;margin-top:1px;">all 64 zone changes</span></a>
-    <span style="display:inline-block;padding:8px 14px;border-radius:8px;background:rgba(230,57,70,0.12);border:1px solid rgba(230,57,70,0.45);color:#fff;font-size:12.5px;font-weight:800;">Cycle by cycle<span style="display:block;font-size:11px;font-weight:600;color:#9a9a9a;margin-top:1px;">2013 · 17 · 21 · 25 · you are here</span></span>
-    <a href="/track-record" style="display:inline-block;padding:8px 14px;border-radius:8px;background:#0d0d0d;border:1px solid #1e1e1e;color:#bdbdbd;font-size:12.5px;font-weight:800;text-decoration:none;">The methodology<span style="display:block;font-size:11px;font-weight:600;color:#777;margin-top:1px;">what the backtest assumes</span></a>
-    <a href="/indicator-history" style="display:inline-block;padding:8px 14px;border-radius:8px;background:#0d0d0d;border:1px solid #1e1e1e;color:#bdbdbd;font-size:12.5px;font-weight:800;text-decoration:none;">Indicator by indicator<span style="display:block;font-size:11px;font-weight:600;color:#777;margin-top:1px;">every reading</span></a>
+<div class="lo-proofnav">
+  <div class="lo-proofnav-h">The proof, four ways &mdash; /receipts is the complete one</div>
+  <div class="lo-proofnav-grid">
+    <a href="/receipts">The full record<small>all 64 zone changes</small></a>
+    <span aria-current="page">Cycle by cycle<small>2013 · 17 · 21 · 25 · you are here</small></span>
+    <a href="/track-record">The methodology<small>what the backtest assumes</small></a>
+    <a href="/indicator-history">Indicator by indicator<small>every reading</small></a>
   </div>
 </div>
 
@@ -460,7 +457,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <p class="hero-sub">Ten times since 2013 the LiftOffr Score has crossed into the exit zone. Every one of those crossings is below with its date, its price, and what Bitcoin did over the following 30, 90 and 180 days &mdash; <strong style="color:#fff;">including the 2017 crossing after which BTC rose 149% in a month.</strong> Every figure comes from the same 64-row log at <a href="/receipts" style="color:#fff;text-decoration:underline;">/receipts</a>, and every one is recomputable from free public data.</p>
   <p style="font-size:13px;color:#777;margin-top:12px;">Signal dates and prices: the LiftOffr Score log at /receipts · Indicator readings: cbbi.info, LookIntoBitcoin, Glassnode, alternative.me</p>
   <div style="max-width:660px;margin:22px auto 0;padding:16px 18px;background:#0d0d0d;border:1px solid #2a1f1f;border-left:3px solid var(--red);border-radius:10px;text-align:left;">
-    <div style="font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--red);margin-bottom:8px;">Corrected 20 Aug 2026</div>
+    <div style="font-size:12px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--red);margin-bottom:8px;">Corrected 20 Aug 2026</div>
     <p style="font-size:14px;color:#bdbdbd;line-height:1.7;margin:0;">This page used to claim &ldquo;four cycle tops, the composite flagged all four,&rdquo; with a table underneath that credited three of those four exits to <em>Pi Cycle alone</em> &mdash; the single indicator this page exists to argue against &mdash; and no row at all for 2025. It also argued that Fear &amp; Greed and Google Trends &ldquo;missed&rdquo; the 2025 top. Those two carry <strong style="color:#fff;">zero weight</strong> in the Score, so they could not have missed anything it relies on. All of that is rebuilt below from the signal log. Where this page and <a href="/indicator-history" style="color:#e9e9e9;">/indicator-history</a> disagreed on a reading, /indicator-history now governs and the value here is shown as the approximation it always was. Three different 2013 peak prices were also live across the site ($1,150, ~$1,163 and $1,119); one basis is now used everywhere. <strong style="color:#fff;">Cycle peaks and bottoms on this page are intraday highs and lows. Signal prices are CBBI daily closes, because that is the series the Score runs on.</strong> The two differ and saying which is which is the difference between a rounding note and a discrepancy.</p>
   </div>
 </div>
@@ -485,7 +482,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div style="max-width:940px;margin:0 auto;">
 
     <div style="text-align:center;margin-bottom:36px;">
-      <div style="display:inline-block;font-size:11px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase;color:var(--red);margin-bottom:14px;">October 2025 &mdash; the case that matters</div>
+      <div style="display:inline-block;font-size:12px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase;color:var(--red);margin-bottom:14px;">October 2025 &mdash; the case that matters</div>
       <h2 style="font-size:clamp(26px,4.4vw,42px);font-weight:900;letter-spacing:-1.2px;line-height:1.12;margin-bottom:16px;">
         Pi Cycle never fired in 2025.<br><em style="color:var(--red);font-style:normal;">The Score was in its exit zone anyway</em><br>&mdash; and stayed there through the top.
       </h2>
@@ -525,7 +522,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div style="font-size:15px;color:#cfcfcf;line-height:1.6;">The Score sat above its 85 exit threshold from 27 June 2025 through the October peak, with MVRV Z-Score and Puell Multiple both elevated, while Pi Cycle &mdash; a 10% component &mdash; never crossed. That is what weighting nine inputs buys you: one component going quiet does not silence the number. It does not buy you a date.</div>
         </div>
         <div style="text-align:center;padding:0 8px;">
-          <div style="font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#8a8a8a;margin-bottom:6px;">BTC peak</div>
+          <div style="font-size:12px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#8a8a8a;margin-bottom:6px;">BTC peak</div>
           <div style="font-size:32px;font-weight:900;color:var(--red);letter-spacing:-1px;">$124,824</div>
           <div style="font-size:12.5px;color:#8a8a8a;margin-top:4px;">October 6, 2025</div>
         </div>
@@ -665,7 +662,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <span class="ind-badge red">Band 9 — top tier</span>
           </div>
           <div class="ind-row">
-            <span class="ind-name">Fear &amp; Greed <span style="font-size:10px;color:#777;">0% weight</span></span>
+            <span class="ind-name">Fear &amp; Greed <span style="font-size:12px;color:#777;">0% weight</span></span>
             <span class="ind-val">N/A</span>
             <span class="ind-badge">Index launched 1 Feb 2018 — no Dec 2017 reading</span>
           </div>
@@ -744,7 +741,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <span class="ind-badge orange">Partial — did not reach the top band</span>
           </div>
           <div class="ind-row">
-            <span class="ind-name">Fear &amp; Greed <span style="font-size:10px;color:#777;">0% weight</span></span>
+            <span class="ind-name">Fear &amp; Greed <span style="font-size:12px;color:#777;">0% weight</span></span>
             <span class="ind-val">~90</span>
             <span class="ind-badge">Extreme greed — at the &ge;90 threshold (0% weight either way)</span>
           </div>
@@ -823,7 +820,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <span class="ind-badge orange">Partial — did not reach the top band</span>
           </div>
           <div class="ind-row">
-            <span class="ind-name">Fear &amp; Greed <span style="font-size:10px;color:#777;">0% weight</span></span>
+            <span class="ind-name">Fear &amp; Greed <span style="font-size:12px;color:#777;">0% weight</span></span>
             <span class="ind-val">~76</span>
             <span class="ind-badge">Greed, not Extreme Greed — below this page's own threshold</span>
           </div>
@@ -905,7 +902,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <span class="ind-badge orange">Elevated — below maximum bubble</span>
           </div>
           <div class="ind-row">
-            <span class="ind-name">Fear &amp; Greed <span style="font-size:10px;color:#777;">0% weight</span></span>
+            <span class="ind-name">Fear &amp; Greed <span style="font-size:12px;color:#777;">0% weight</span></span>
             <span class="ind-val">71</span>
             <span class="ind-badge orange">"Greed" — never hit Extreme Greed at peak</span>
           </div>
@@ -1101,7 +1098,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- EMAIL CAPTURE -->
 <section style="padding:56px 20px;background:#0c0c0c;border-top:1px solid #1a1a1a;border-bottom:1px solid #1a1a1a;text-align:center;">
   <div style="max-width:520px;margin:0 auto;">
-    <div style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--red);margin-bottom:12px;">Free · 60 seconds</div>
+    <div style="display:inline-block;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--red);margin-bottom:12px;">Free · 60 seconds</div>
     <h3 style="font-size:clamp(22px,3.5vw,30px);font-weight:800;letter-spacing:-0.5px;margin-bottom:10px;">Where do you sit in this cycle?</h3>
     <p style="color:#999;font-size:15px;margin-bottom:26px;line-height:1.65;">Six questions and you'll know which of the four positions you're in, what today's Score means for someone in it, and the level that matters next.</p>
     <a href="/quiz?from=proof_cta" style="display:inline-block;padding:15px 30px;background:var(--red);color:#fff;font-size:16px;font-weight:800;border-radius:9px;text-decoration:none;">Take the quiz &rarr;</a>
@@ -1128,7 +1125,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div>© 2026 LiftOffr. All rights reserved.</div>
   
 <div style="max-width:680px;margin:0 auto;padding:20px 22px 28px;font-size:12px;text-align:center;"><a href="/terms" style="color:#5a5a5a;text-decoration:none;">Terms</a></div>
-  <div style="display:flex;gap:14px;font-size:11px;flex-wrap:wrap;">
+  <div style="display:flex;gap:14px;font-size:12px;flex-wrap:wrap;">
     <a href="/" style="color:#666;">Home</a>
     <span style="color:#444;">·</span>
     <a href="/indicator-history" style="color:#666;">Indicator History</a>
