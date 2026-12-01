@@ -19,6 +19,7 @@ const CLICKS = [
   ['/cycle', '[data-cta-slot=cycle_map]'],
   ['/receipts', '[data-cta-slot=receipts_map]', 'receipts_map'],
   ...['/', '/map', '/map/thanks', '/plan', '/links', '/receipts', '/free', '/cycle', '/system'].map(p => [p, '.lo-menu [data-cta-slot=menu_map]', 'menu_map']),
+  ['/welcome-plan', '[data-cta-slot=welcome_plan_bridge]', 'welcome_plan_bridge'],
   ['/plan', '.hero-cta .cta-btn'],
   ['/plan', '#stickyBuy a'],
   ['/links', '.lh-final-btn'],
