@@ -1,3 +1,7 @@
+## December 1: funnel branch promoted
+
+Live as dpl_DDfEpBH9Mw34cigF4G4UmecAmHG5 (5383c76), fast-forward from site/funnel-2026-11-30, after a merge of main (b54af3d). `/map/thanks` now leads with the $29 Plan button and keeps the map PDF as an outline button; the free Cycle Map replaces Discord/checklist as the free step on `/`, `/links`, `/cycle`, `/receipts` and the shared menu (`data-cta=menu_map`, counted once on all 48 pages through a small fallback in `js/site-motion.js`). `scripts/check_events.mjs` now exits 1 on a missing, duplicate or misnamed event. Unchanged: `vercel.json`, `api/`, `.well-known` (228 bytes, sha 5d3b5ece), prices, plan IDs, Whop settings. Live checks passed (money path, events, Lighthouse median of 5, 108 renders). Rollback target dpl_9H5xtokCvdCm1hHGsDDHHNntjC8o (b54af3d). Judge: checkout clicks per `/map/thanks` view 7% -> 15% at 60 views or 2026-12-28. Known: `scripts/verify_attribution_links.py` fails on main too (expects the retired `/checklist` redirect); never run `scripts/test-dca-buy.js` in a test loop.
+
 ## November 29-30 overnight (Claude + Jarvis + Codex)
 
 Live in production (PR #5, #6; money-path script passes against production):

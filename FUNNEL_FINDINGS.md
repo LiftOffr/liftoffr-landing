@@ -86,7 +86,7 @@ Merged current `main` (33a56bf) first. Rule set before the run: no Lighthouse me
 On `/map/thanks` the largest element is now the offer paragraph instead of the cover image; two of three runs painted later.
 Run-to-run noise is possible but not shown. The map PDF preview was refreshed separately (33a56bf).
 
-## Re-check 2026-12-01 (run 3523c8515836): gates pass, held on the review rule
+## Re-check 2026-12-01 (run 3523c8515836): gates pass; PROMOTED 15:35 MST (5383c76)
 Merged `main` (b54af3d); `vercel.json`, `api/`, `.well-known`, `middleware.js` identical to main.
 The `/map/thanks` dip is gone: main's self-hosted fonts fixed it, no page change needed.
 
