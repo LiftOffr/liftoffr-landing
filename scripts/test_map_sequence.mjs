@@ -158,3 +158,88 @@ test('funnel ping: 204, forwards an anonymous country-only count, ignores bots',
     assert.equal(calls.length, 1, 'bot and unknown step are not forwarded');
   } finally { process.env = oldEnv; global.fetch = oldFetch; }
 });
+
+// ── Plan follow-up (drafted 2026-12-01, OFF by default) ──────────────────────────
+const FP_DAYS = [1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5, 10.5];
+const fpContacts = (pre = 'f') => FP_DAYS.map((d, i) => ({ id: pre + i, email: `${pre}${i}@example.test`, created_at: iso(Date.now() - d * DAY), unsubscribed: false }));
+const fpProps = (cs, v = 'map') => Object.fromEntries(cs.map(c => [c.id, v]));
+async function withFlags(flags, fn) { const keep = {}; for (const k of Object.keys(flags)) { keep[k] = process.env[k]; if (flags[k] === undefined) delete process.env[k]; else process.env[k] = flags[k]; } try { return await fn(); } finally { for (const k of Object.keys(keep)) { if (keep[k] === undefined) delete process.env[k]; else process.env[k] = keep[k]; } } }
+const FP_SUBJ = { fp1: 'the Plan, in one sitting', fp2: 'the free version, four lines', fp3: 'last note on the Plan' };
+const V2_KEYS = ['map-m1-f0', 'map-m2-f2', 'map-m3-f9', 'map-m4-f7', 'map-mf-f5', 'map-mq-f1', 'map-ms-f3'];
+
+test('plan follow-up is OFF by default: v2 is unchanged with no flag, only one flag, or the wrong value', async () => {
+  const cs = fpContacts();
+  for (const flags of [{ MAP_PLAN_FOLLOWUP: undefined, MAP_PLAN_FOLLOWUP_FROM: undefined }, { MAP_PLAN_FOLLOWUP: 'on', MAP_PLAN_FOLLOWUP_FROM: undefined }, { MAP_PLAN_FOLLOWUP: undefined, MAP_PLAN_FOLLOWUP_FROM: '2000-01-01T00:00:00Z' }, { MAP_PLAN_FOLLOWUP: 'true', MAP_PLAN_FOLLOWUP_FROM: '2000-01-01T00:00:00Z' }, { MAP_PLAN_FOLLOWUP: 'on', MAP_PLAN_FOLLOWUP_FROM: 'not a date' }, { MAP_PLAN_FOLLOWUP: ' on ', MAP_PLAN_FOLLOWUP_FROM: '2000-01-01T00:00:00Z' }, { MAP_PLAN_FOLLOWUP: 'ON', MAP_PLAN_FOLLOWUP_FROM: '2000-01-01T00:00:00Z' }, { MAP_PLAN_FOLLOWUP: 'on', MAP_PLAN_FOLLOWUP_FROM: '2026-11-31T00:00:00Z' }, { MAP_PLAN_FOLLOWUP: 'on', MAP_PLAN_FOLLOWUP_FROM: '2000-01-01' }, { MAP_PLAN_FOLLOWUP: 'on', MAP_PLAN_FOLLOWUP_FROM: '1999-01-01T00:00:00Z' }]) {
+    const { sends } = await withFlags(flags, () => runCron({ contacts: cs, props: fpProps(cs), v2From: '2000-01-01T00:00:00Z' }));
+    assert.deepEqual(sends.map(s => s.key).sort(), V2_KEYS, JSON.stringify(flags));
+  }
+});
+
+test('plan follow-up ON: three emails replace v2 days 2 to 6; m1, m4 and m3 stay; no more than seven emails in the sequence', async () => {
+  const cs = fpContacts();
+  const { sends } = await withFlags({ MAP_PLAN_FOLLOWUP: 'on', MAP_PLAN_FOLLOWUP_FROM: '2000-01-01T00:00:00Z' }, () => runCron({ contacts: cs, props: fpProps(cs), v2From: '2000-01-01T00:00:00Z', scoreBody: { score: 28.5, zone: 'accumulation', components: { _btc_price: { value: 59333 } } } }));
+  assert.deepEqual(sends.map(s => s.key).sort(), ['map-fp2-f4', 'map-fp3-f6', 'map-m1-f0', 'map-m2-f2', 'map-m3-f9', 'map-m4-f7']);
+  const by = (k) => FP_SUBJ[k] ? sends.find(s => s.subject === FP_SUBJ[k]) : sends.find(s => s.key.startsWith('map-' + k + '-'));
+  assert.equal(by('fp1').key, 'map-m2-f2', 'fp1 shares the day-3 key with v2 m2');
+  assert.match(by('fp1').html, /invented 1,000-unit budget/); assert.match(by('fp1').html, /utm_content=fp1_cta/); assert.match(by('fp1').html, /utm_content=fp1_see/);
+  assert.match(by('fp2').html, /four lines/); assert.match(by('fp2').html, /Hit reply/); assert.doesNotMatch(by('fp2').html, /display:block;background:#e63946/, 'fp2 has no button');
+  assert.match(by('fp3').html, /within 30 days/); assert.match(by('fp3').html, /utm_content=fp3_cta/); assert.match(by('fp3').html, /\$29/);
+  for (const k of ['fp1', 'fp2', 'fp3']) assert.match(by(k).html, /liftoffr\.com\/plan\?utm_source=resend&utm_medium=email&utm_campaign=map&utm_content=fp\d_/);
+});
+
+test('plan follow-up ON: only sign-ups on or after the FROM date switch; earlier ones finish v2; v1 sign-ups are untouched', async () => {
+  const cs = [{ id: 'a', email: 'a@example.test', created_at: iso(Date.now() - 3.5 * DAY), unsubscribed: false }, { id: 'b', email: 'b@example.test', created_at: iso(Date.now() - 3.5 * DAY), unsubscribed: false }];
+  const sec = (ms) => iso(ms).replace(/\.\d{3}Z$/, 'Z'); const from = sec(Date.now() - 3 * DAY); // both are older than this: they stay on v2
+  let { sends } = await withFlags({ MAP_PLAN_FOLLOWUP: 'on', MAP_PLAN_FOLLOWUP_FROM: from }, () => runCron({ contacts: cs, props: fpProps(cs), v2From: '2000-01-01T00:00:00Z' }));
+  assert.deepEqual(sends.map(s => s.key).sort(), ['map-m2-a', 'map-m2-b']); assert.ok(sends.every(s => s.subject !== FP_SUBJ.fp1), 'earlier sign-ups keep v2 m2');
+  ({ sends } = await withFlags({ MAP_PLAN_FOLLOWUP: 'on', MAP_PLAN_FOLLOWUP_FROM: sec(Date.now() - 4 * DAY) }, () => runCron({ contacts: cs, props: fpProps(cs), v2From: '2000-01-01T00:00:00Z' })));
+  assert.deepEqual(sends.map(s => s.key).sort(), ['map-m2-a', 'map-m2-b']); assert.ok(sends.every(s => s.subject === FP_SUBJ.fp1), 'follow-up copy, not v2 m2');
+  ({ sends } = await withFlags({ MAP_PLAN_FOLLOWUP: 'on', MAP_PLAN_FOLLOWUP_FROM: '2000-01-01T00:00:00Z' }, () => runCron({ contacts: cs, props: fpProps(cs) }))); // default v2 start is far in the future: v1 schedule
+  assert.deepEqual(sends.map(s => s.key).sort(), ['map-m2-a', 'map-m2-b']);
+});
+
+test('plan follow-up ON: India sign-ups see rupees and force the INR link; no dollar prices leak', async () => {
+  const cs = [3.5, 5.5, 7.5].map((d, i) => ({ id: 'n' + i, email: `n${i}@example.test`, created_at: iso(Date.now() - d * DAY), unsubscribed: false }));
+  const { sends } = await withFlags({ MAP_PLAN_FOLLOWUP: 'on', MAP_PLAN_FOLLOWUP_FROM: '2000-01-01T00:00:00Z' }, () => runCron({ contacts: cs, props: fpProps(cs, 'map:IN'), v2From: '2000-01-01T00:00:00Z' }));
+  assert.deepEqual(sends.map(s => s.key).sort(), ['map-fp2-n1', 'map-fp3-n2', 'map-m2-n0']);
+  for (const m of sends) { assert.match(m.html, /₹799/); assert.match(m.html, /price=inr/); assert.doesNotMatch(m.html, /\$29/); assert.doesNotMatch(m.html, /undefined|NaN|\[object/); }
+  assert.match(sends.find(s => s.key === 'map-fp3-n2').html, /an \$8 credit toward the Course/);
+});
+
+test('plan follow-up copy rules: first person, no hype, no income claims, no visible disclaimer, plain text matches', async () => {
+  const cs = fpContacts('r');
+  const { sends } = await withFlags({ MAP_PLAN_FOLLOWUP: 'on', MAP_PLAN_FOLLOWUP_FROM: '2000-01-01T00:00:00Z' }, () => runCron({ contacts: cs, props: fpProps(cs), v2From: '2000-01-01T00:00:00Z' }));
+  const fp = sends.filter(s => Object.values(FP_SUBJ).includes(s.subject)); assert.equal(fp.length, 3);
+  const mod = await import('../api/cron-welcome-followups.js');
+  for (const step of mod.MAP_STEPS_FOLLOWUP.filter(s => s.key.startsWith('fp'))) {
+    const t = step.text({ score: 28, zone: 'accumulation' }, mod.mapEdition()), h = step.html({ score: 28, zone: 'accumulation' }, mod.mapEdition());
+    for (const x of [t, h, step.subj]) {
+      assert.doesNotMatch(x, /moreover|furthermore|delve|game-changer|to the moon|guarantee|profit|returns?\b|you will (make|earn)|get rich|financial advice|not advice|past performance|18\+|limited time|only \d+ (left|spots)/i);
+    }
+    assert.doesNotMatch(t, /!/, 'no exclamation marks'); assert.doesNotMatch(step.subj, /!/);
+    assert.match(t, /— Torin$/); assert.match(h, /— Torin/); assert.match(t, /liftoffr\.com\/plan\?/);
+    assert.ok(t.split(/\s+/).length < 190, step.key + ' stays short');
+    assert.doesNotMatch(h, /<a [^>]*href="[^"]*(whop\.com|playbook|\/dashboard)/i, 'links go to our own pages only');
+  }
+});
+
+test('plan follow-up gate is strict, and a cutoff before the v2 start keeps it off', async () => {
+  const mod = await import('../api/cron-welcome-followups.js');
+  const ok = { MAP_PLAN_FOLLOWUP: 'on', MAP_PLAN_FOLLOWUP_FROM: '2026-12-08T00:00:00Z' }, after = Date.parse('2026-12-09T00:00:00Z'), before = Date.parse('2026-12-07T00:00:00Z');
+  assert.equal(mod.mapFollowupOn(ok, after), true); assert.equal(mod.mapFollowupOn(ok, before), false);
+  for (const bad of [{ MAP_PLAN_FOLLOWUP: ' on ' }, { MAP_PLAN_FOLLOWUP: 'ON' }, { MAP_PLAN_FOLLOWUP: 'true' }, { MAP_PLAN_FOLLOWUP_FROM: '2026-11-31T00:00:00Z' }, { MAP_PLAN_FOLLOWUP_FROM: '2026-12-08' }, { MAP_PLAN_FOLLOWUP_FROM: '2026-12-08T00:00:00+00:00' }, { MAP_PLAN_FOLLOWUP_FROM: '2026-11-29T00:00:00Z' }]) assert.equal(mod.mapFollowupOn({ ...ok, ...bad }, after), false, JSON.stringify(bad));
+  assert.equal(mod.mapFollowupOn({ ...ok, MAP_SEQUENCE_V2_FROM: '2027-01-01T00:00:00Z' }, after), false, 'cutoff before the v2 start is off');
+  assert.equal(mod.mapStepsFor('2026-12-09T01:00:00Z', ok), mod.MAP_STEPS_FOLLOWUP);
+  assert.notEqual(mod.mapStepsFor('2026-12-07T01:00:00Z', ok), mod.MAP_STEPS_FOLLOWUP);
+  assert.equal(mod.mapStepsFor('2026-12-09T01:00:00Z', {}) === mod.MAP_STEPS_FOLLOWUP, false);
+  assert.equal(mod.mapStepsFor('garbage', ok) === mod.MAP_STEPS_FOLLOWUP, false, 'malformed created_at never switches');
+});
+
+test('plan follow-up: the day-3 email shares its idempotency key with v2 m2, so a switch between runs cannot send both', async () => {
+  const cs = [{ id: 'k', email: 'k@example.test', created_at: iso(Date.now() - 3.5 * DAY), unsubscribed: false }];
+  const on = await withFlags({ MAP_PLAN_FOLLOWUP: 'on', MAP_PLAN_FOLLOWUP_FROM: '2000-01-01T00:00:00Z' }, () => runCron({ contacts: cs, props: fpProps(cs), v2From: '2000-01-01T00:00:00Z' }));
+  const off = await runCron({ contacts: cs, props: fpProps(cs), v2From: '2000-01-01T00:00:00Z' });
+  assert.equal(on.sends.length, 1); assert.equal(off.sends.length, 1);
+  assert.equal(on.sends[0].key, off.sends[0].key); assert.equal(on.sends[0].key, 'map-m2-k');
+  assert.notEqual(on.sends[0].subject, off.sends[0].subject);
+});
