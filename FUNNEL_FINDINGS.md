@@ -70,16 +70,18 @@ Do not do yet: order bump, upsell, countdowns, new tiers, price tests. With no s
 2. ManyChat edits for change 3, including any plan cost.
 3. One ₹799 purchase and refund, and any Whop payment-method change.
 4. Offer decisions, only after 10 sales: $197 Course as a post-purchase step, or a small paid monthly tier like the $17-49 peers.
-5. Refresh the map: the PDF and preview show Score 47.1 (9 Nov, re-accumulation) while the page shows 27.9 (accumulation). The re-render rule in the Nov 10 changelog has been triggered.
+5. Done: the PDF was already refreshed 29 Nov (28.5); its preview image was updated 30 Nov.
 6. What was Nov 29's US spike? If it was real traffic, find its source: it is our best audience.
 
-## Branch `site/funnel-2026-11-30`: not promoted
+## Branch `site/funnel-2026-11-30`: not promoted (re-checked 2026-11-30 19:10 MT, run 9c863de19c09)
+Merged current `main` (33a56bf) first. Rule set before the run: no Lighthouse median (3 runs) below `main` in any category.
+
 | Check | Result |
 |---|---|
 | 23 test files, attribution 42 + 25, header sync | pass |
-| 90-render grid | pass: 0 overflow, 0 covered, 0 errors, max layout shift 0.087, no broken links |
-| Events | pass after a fix: new links on `/links` and `/cycle` first recorded nothing |
-| Lighthouse vs main | **one miss:** `/cycle` speed 89 to 87 (median of 8; runs range 85-96 on both, so probably noise). Other pages level or up. |
-| Preview rendered | **not done:** login-protected; a share link would make it public for a day |
+| 90-render grid, rendered locally | pass: no new overflow (3px on `/cycle` at 344 appears intermittently on `main` too), 0 covered, 0 errors, max shift 0.087 |
+| Conversion events | pass: every checked click and the stubbed sign-up |
+| Lighthouse | **fail: `/map/thanks` speed 99 -> 96** (runs main 98/99/99, branch 95/99/96; main content 1.75s -> 2.29s). Other eight pages level or better |
 
-Also on the branch: `/links` said "plus applicable tax"; now "tax included", matching `/plan`.
+On `/map/thanks` the largest element is now the offer paragraph instead of the cover image; two of three runs painted later.
+Run-to-run noise is possible but not shown. The map PDF preview was refreshed separately (33a56bf).
