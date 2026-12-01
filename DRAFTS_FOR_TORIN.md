@@ -237,3 +237,78 @@ benchmarks saying it converts fine.
 Editing captions and posting comments on your account is **not** something to automate —
 it's against Instagram's terms and it puts the account at risk for a marginal time saving.
 Paste them yourself, or hand this file to whoever manages the account.
+
+---
+
+# PART 3 — CYCLE MAP FOLLOW-UP, THREE EMAILS (drafted 2026-12-01, OFF, nothing sent)
+
+**Status:** written, tested, wired behind a switch that is OFF. No email has been sent or scheduled. Copy below is rendered from the code, so what you approve is what would go out.
+
+**What it does when switched on:** for Cycle Map sign-ups made on or after a date you choose, three emails replace the middle of the current sequence (the day 2, 3, 4 and 6 emails). The day 1 email, the day 8 custody email and the day 10 Course email stay. Nobody gets more than the seven emails they get today. India sign-ups see ₹799 and the INR link automatically.
+
+**Why it replaces instead of adds:** the map sequence already sends 7 emails in 10 days, and four of them point at /plan. Three more on top would be 10 emails in 10 days. See `EMAIL_AUDIT_2026-12-01.md` for the audit behind this.
+
+**Before you approve, two things:**
+1. FP2 says "I read the replies." Replies go to contact.liftoffr@gmail.com. Read that inbox, or change the line.
+2. Do not switch it on until the audit's open item is checked (a test sign-up on 29 Nov has not shown its day 1 email). Switching on before that would change a sequence that may not be delivering.
+
+**To switch on later (Vercel, Production env, then redeploy):** `MAP_PLAN_FOLLOWUP=on` and `MAP_PLAN_FOLLOWUP_FROM=<ISO date, e.g. 2026-12-08T00:00:00Z>`. Both are required. To switch off: delete either one, between daily runs. Set the date LATER than the moment you deploy: a date in the past would switch sign-ups who already got part of the current sequence. Anyone mid-sequence when you switch off continues on the current sequence by their age.
+
+### FP1, day 3 after sign-up
+
+**Subject:** `the Plan, in one sitting`
+
+> One concrete email, so you can decide without guessing what the Plan is.
+>
+> It's a PDF and a worksheet. You open it through Whop after checkout. The Plan area in Discord opens when you connect Discord inside Whop.
+>
+> 1. The method. How I split money between scheduled buys and limit orders, and why I write the rules down first.
+> 2. A worked budget. An invented 1,000-unit budget, so the arithmetic is visible: fees, rounding, and the money open orders hold.
+> 3. A worksheet for your own numbers. Yours to fill in. Nobody sees it, me included.
+>
+> You do it in one sitting. The total. The schedule. The limit orders. The rule if price keeps falling. Then you stop watching the chart.
+>
+> You can look inside before you pay, no account needed: https://liftoffr.com/plan?utm_source=resend&utm_medium=email&utm_campaign=map&utm_content=fp1_see
+>
+> The Plan ($29 once): https://liftoffr.com/plan?utm_source=resend&utm_medium=email&utm_campaign=map&utm_content=fp1_cta
+>
+> — Torin
+
+### FP2, day 5 after sign-up
+
+**Subject:** `the free version, four lines`
+
+> You don't need the Plan to take the first step. Here is the free version. Ten minutes, a pen, four lines:
+>
+> 1. The total. The most you will put into Bitcoin during this bear market. One number.
+> 2. The schedule. How much goes in on a calendar, whatever price does.
+> 3. The limit orders. How much waits at lower prices. Money sitting in an open order counts as spent.
+> 4. The rule. What you do if price runs straight through a level you set.
+>
+> If the four lines fit on a card, you have a plan. The Plan is the longer version: the same four, a worked budget, and a worksheet, so the arithmetic is checked before you need it.
+>
+> Hit reply and send me line four if you want. I read the replies.
+>
+> The Plan is $29 once if you want it. See inside it first: https://liftoffr.com/plan?utm_source=resend&utm_medium=email&utm_campaign=map&utm_content=fp2_plan
+>
+> — Torin
+
+### FP3, day 7 after sign-up
+
+**Subject:** `last note on the Plan`
+
+> Last email about the Plan itself. Short, so you can decide and move on.
+>
+> It's for you if you hold Bitcoin or plan to buy during this bear market, and you'd rather decide on a calm day than in the moment.
+>
+> It isn't for you if you don't plan to buy, or you want someone to tell you when. It doesn't do that.
+>
+> If it isn't worth $29, I refund it within 30 days. No form, no reason needed. One payment, nothing renews. It includes the full $29 toward the Course if you take it later.
+>
+> If you're not buying, that's fine. The Cycle Map stays yours, and the live Score stays free: https://liftoffr.com/cycle?utm_source=resend&utm_medium=email&utm_campaign=map&utm_content=fp3_score
+>
+> The Plan ($29 once): https://liftoffr.com/plan?utm_source=resend&utm_medium=email&utm_campaign=map&utm_content=fp3_cta
+>
+> — Torin
+
+

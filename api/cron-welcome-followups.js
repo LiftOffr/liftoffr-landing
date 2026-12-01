@@ -855,6 +855,82 @@ function mapFBody(sc, ed) {
 function mapFHTML(sc, ed = mapEdition()) { return localize(shell("Cycle Map · straight answers", mapFBody(sc, ed).html, `Get the Plan, ${ed.once} →`, ML("/plan", "mf_cta", ed.inr)), ed); }
 function mapFText(sc, ed = mapEdition()) { return mapFBody(sc, ed).text; }
 
+// ── PLAN FOLLOW-UP (drafted 2026-12-01 for Torin's review; OFF) ──────────────────
+// Three emails for Cycle Map sign-ups that point at /plan, replacing v2's days 2 to 6
+// (mq, m2, ms, mf) when switched on:
+//   day 3   fp1  what the Plan is, in one sitting (facts as /plan states them)
+//   day 5   fp2  the free four-line version, and a reply ask (no button)
+//   day 7   fp3  who it is and is not for, the refund, the last email about the Plan
+// m1 (day 1), m4 (day 8) and m3 (day 10) are unchanged, so nobody gets more than the
+// seven map emails v2 already sends.
+// OFF unless BOTH env vars are set: MAP_PLAN_FOLLOWUP=on and MAP_PLAN_FOLLOWUP_FROM=<ISO
+// date>. Only sign-ups created on or after that date switch; anyone mid-sequence
+// finishes the sequence they started. Nothing here changes a send time, a price or a link
+// target. Copy lives in DRAFTS_FOR_TORIN.md and is Torin's to approve before the flag is set.
+const MSUBJECT_P1 = "the Plan, in one sitting";
+const MSUBJECT_P2 = "the free version, four lines";
+const MSUBJECT_P3 = "last note on the Plan";
+function mapP1Body(_sc, ed) {
+  const url = ML("/plan", "fp1_see", ed.inr);
+  const lines = [
+    "One concrete email, so you can decide without guessing what the Plan is.",
+    "It's a PDF and a worksheet. You open it through Whop after checkout. The Plan area in Discord opens when you connect Discord inside Whop.",
+  ];
+  const parts = [
+    "<strong>The method.</strong> How I split money between scheduled buys and limit orders, and why I write the rules down first.",
+    "<strong>A worked budget.</strong> An invented 1,000-unit budget, so the arithmetic is visible: fees, rounding, and the money open orders hold.",
+    "<strong>A worksheet for your own numbers.</strong> Yours to fill in. Nobody sees it, me included.",
+  ];
+  const close = [
+    "You do it in one sitting. The total. The schedule. The limit orders. The rule if price keeps falling. Then you stop watching the chart.",
+    `You can look inside before you pay: <a href="${url}" style="color:#e63946;">the preview</a>, no account needed.`,
+  ];
+  const strip = (h) => h.replace(/<[^>]+>/g, "");
+  return {
+    html: [...lines.map(P), `<ol style="margin:0 0 16px;padding-left:20px;">${parts.map((x) => `<li style="margin:0 0 8px;">${x}</li>`).join("")}</ol>`, ...close.map(P), `<p style="margin:24px 0 0;">— Torin</p>`].join("\n    "),
+    text: [...lines.flatMap((t) => [t, ""]), ...parts.map((x, i) => `${i + 1}. ${strip(x)}`), "", close[0], "", `You can look inside before you pay, no account needed: ${url}`, "", `The Plan (${ed.once}): ${ML("/plan", "fp1_cta", ed.inr)}`, "", "— Torin"].join("\n"),
+  };
+}
+function mapP1HTML(sc, ed = mapEdition()) { return localize(shell("Cycle Map · the Plan, in one sitting", mapP1Body(sc, ed).html, `See inside the Plan, ${ed.once} →`, ML("/plan", "fp1_cta", ed.inr)), ed); }
+function mapP1Text(sc, ed = mapEdition()) { return mapP1Body(sc, ed).text; }
+
+function mapP2Body(_sc, ed) {
+  const url = ML("/plan", "fp2_plan", ed.inr);
+  const steps = [
+    "<strong>The total.</strong> The most you will put into Bitcoin during this bear market. One number.",
+    "<strong>The schedule.</strong> How much goes in on a calendar, whatever price does.",
+    "<strong>The limit orders.</strong> How much waits at lower prices. Money sitting in an open order counts as spent.",
+    "<strong>The rule.</strong> What you do if price runs straight through a level you set.",
+  ];
+  const strip = (h) => h.replace(/<[^>]+>/g, "");
+  const intro = "You don't need the Plan to take the first step. Here is the free version. Ten minutes, a pen, four lines:";
+  const after = "If the four lines fit on a card, you have a plan. The Plan is the longer version: the same four, a worked budget, and a worksheet, so the arithmetic is checked before you need it.";
+  const reply = "Hit reply and send me line four if you want. I read the replies.";
+  return {
+    html: [P(intro), `<ol style="margin:0 0 16px;padding-left:20px;">${steps.map((x) => `<li style="margin:0 0 8px;">${x}</li>`).join("")}</ol>`, P(after), P(reply), P(`The Plan is ${ed.once} if you want it: <a href="${url}" style="color:#e63946;">see inside it first</a>.`), `<p style="margin:24px 0 0;">— Torin</p>`].join("\n    "),
+    text: [intro, "", ...steps.map((x, i) => `${i + 1}. ${strip(x)}`), "", after, "", reply, "", `The Plan is ${ed.once} if you want it. See inside it first: ${url}`, "", "— Torin"].join("\n"),
+  };
+}
+function mapP2HTML(sc, ed = mapEdition()) { return localize(shell("Cycle Map · the free version", mapP2Body(sc, ed).html, "", ""), ed); }
+function mapP2Text(sc, ed = mapEdition()) { return mapP2Body(sc, ed).text; }
+
+function mapP3Body(_sc, ed) {
+  const lines = [
+    "Last email about the Plan itself. Short, so you can decide and move on.",
+    "<strong>It's for you if</strong> you hold Bitcoin or plan to buy during this bear market, and you'd rather decide on a calm day than in the moment.",
+    "<strong>It isn't for you if</strong> you don't plan to buy, or you want someone to tell you when. It doesn't do that.",
+    `If it isn't worth ${ed.price}, I refund it within 30 days. No form, no reason needed. One payment, nothing renews. It includes ${ed.credit} if you take it later.`,
+    `If you're not buying, that's fine. The Cycle Map stays yours, and the live Score stays free at <a href="${ML("/cycle", "fp3_score", ed.inr)}" style="color:#e63946;">liftoffr.com/cycle</a>.`,
+  ];
+  const strip = (h) => h.replace(/<[^>]+>/g, "");
+  return {
+    html: [...lines.map(P), `<p style="margin:24px 0 0;">— Torin</p>`].join("\n    "),
+    text: [...lines.slice(0, 4).flatMap((t) => [strip(t), ""]), `If you're not buying, that's fine. The Cycle Map stays yours, and the live Score stays free: ${ML("/cycle", "fp3_score", ed.inr)}`, "", `The Plan (${ed.once}): ${ML("/plan", "fp3_cta", ed.inr)}`, "", "— Torin"].join("\n"),
+  };
+}
+function mapP3HTML(sc, ed = mapEdition()) { return localize(shell("Cycle Map · last note on the Plan", mapP3Body(sc, ed).html, `Get the Plan, ${ed.once} →`, ML("/plan", "fp3_cta", ed.inr)), ed); }
+function mapP3Text(sc, ed = mapEdition()) { return mapP3Body(sc, ed).text; }
+
 // Original schedule. Still used for sign-ups before the v2 start date.
 const MAP_STEPS_V1 = [
   { lo: 1.0, hi: 2.0, subj: MSUBJECT_1, html: map1HTML, text: map1Text, key: "m1" },
@@ -879,10 +955,40 @@ const MAP_STEPS_V2 = [
 // (MAP_SEQUENCE_V2_FROM, an ISO date) exists for the tests and for moving the date
 // without a code change.
 const MAP_V2_DEFAULT_FROM = "2026-11-30T00:00:00Z";
+// Plan follow-up: replaces v2 days 2 to 6 for sign-ups made on or after
+// MAP_PLAN_FOLLOWUP_FROM. Both variables are required, so unsetting either turns it off.
+export const MAP_STEPS_FOLLOWUP = [
+  { lo: 1.0,  hi: 2.0,  subj: MSUBJECT_1,  html: map1HTML,  text: map1Text,  key: "m1" },
+  { lo: 3.0,  hi: 4.0,  subj: MSUBJECT_P1, html: mapP1HTML, text: mapP1Text, key: "fp1", dedupe: "m2" }, // same day-3 slot as v2 m2: shares its idempotency key, so a rerun after a switch can never send both
+  { lo: 5.0,  hi: 6.0,  subj: MSUBJECT_P2, html: mapP2HTML, text: mapP2Text, key: "fp2" },
+  { lo: 7.0,  hi: 8.0,  subj: MSUBJECT_P3, html: mapP3HTML, text: mapP3Text, key: "fp3" },
+  { lo: 8.0,  hi: 9.0,  subj: MSUBJECT_4,  html: map4HTML,  text: map4Text,  key: "m4" },
+  { lo: 10.0, hi: 11.0, subj: MSUBJECT_3,  html: map3HTML,  text: map3Text,  key: "m3" },
+];
+// Strict on purpose: only the exact string "on", and only a real UTC timestamp such as
+// 2026-12-08T00:00:00Z. Anything else (" ON ", "true", 2026-11-31, a date-only value)
+// leaves the follow-up OFF. The cutoff must also be on or after the v2 start, so a
+// sign-up can never be switched out of a sequence it began on a different schedule.
+// Set the cutoff LATER than the moment you deploy: a cutoff in the past would switch
+// sign-ups that already received part of v2.
+const FOLLOWUP_ISO = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})Z$/;
+export function strictUtc(v) {
+  const m = FOLLOWUP_ISO.exec(String(v || ""));
+  if (!m) return NaN;
+  const t = Date.parse(v);
+  return Number.isFinite(t) && new Date(t).toISOString().slice(0, 19) === v.slice(0, 19) ? t : NaN;
+}
+export function mapFollowupOn(env, made) {
+  if (env.MAP_PLAN_FOLLOWUP !== "on") return false;
+  const from = strictUtc(env.MAP_PLAN_FOLLOWUP_FROM);
+  const v2 = Date.parse(env.MAP_SEQUENCE_V2_FROM || MAP_V2_DEFAULT_FROM);
+  return Number.isFinite(from) && Number.isFinite(v2) && from >= v2 && Number.isFinite(made) && made >= from;
+}
 export function mapStepsFor(createdAt, env = process.env) {
   const from = Date.parse(env.MAP_SEQUENCE_V2_FROM || MAP_V2_DEFAULT_FROM);
   const made = new Date(String(createdAt || "").replace(" ", "T")).getTime();
-  return Number.isFinite(from) && Number.isFinite(made) && made >= from ? MAP_STEPS_V2 : MAP_STEPS_V1;
+  if (!(Number.isFinite(from) && Number.isFinite(made) && made >= from)) return MAP_STEPS_V1;
+  return mapFollowupOn(env, made) ? MAP_STEPS_FOLLOWUP : MAP_STEPS_V2;
 }
 // Reads the map contact properties. Throws on API failure so the caller can
 // fail closed (skip the contact this run) rather than send the wrong sequence.
@@ -1343,7 +1449,7 @@ export default async function handler(req, res) {
           const step = mapStepsFor(c.created_at).find((st) => age >= st.lo && age < st.hi);
           if (!step || !mapReady) { results.skipped++; continue; }
           const ed = mapEdition(mc.country);
-          await fire(c, step.subj, step.text(liveScore, ed), step.html(liveScore, ed), `map-${step.key}`, step.key, "map_sent", "map_failed");
+          await fire(c, step.subj, step.text(liveScore, ed), step.html(liveScore, ed), `map-${step.dedupe || step.key}`, step.key, "map_sent", "map_failed");
           continue;
         }
       }
