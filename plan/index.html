@@ -331,7 +331,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     box-shadow: 0 10px 30px rgba(230,57,70,0.32); transition: transform 0.15s, opacity 0.15s;
   }
   .cta-btn:hover { transform: translateY(-1px); opacity: 0.95; }
-  .price-fine { font-size: 12px; color: #666; margin-top: 16px; }
+  .price-fine { font-size: 12px; color: #9ca3af; margin-top: 16px; }
 
   /* Hero CTA — above the fold for mobile IG traffic */
   .hero-cta { margin-top: 26px; }
@@ -343,7 +343,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .price-anchor {
     font-size: 13.5px; color: var(--muted); margin-bottom: 10px; line-height: 1.5;
   }
-  .price-anchor s { color: #5b6577; }
+  .price-anchor s { color: #9ca3af; }
 
   /* Risk reversal */
   .guarantee {
@@ -385,7 +385,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .email-form button:hover { opacity: 0.9; }
   .email-form button:disabled { opacity: 0.6; cursor: default; }
   .form-error { display: none; margin-top: 12px; font-size: 13px; color: #ff8b93; }
-  .form-fine { font-size: 12px; color: #5b6577; margin-top: 12px; }
+  .form-fine { font-size: 12px; color: #9ca3af; margin-top: 12px; }
 
   .free-door {
     background: var(--glass); border: var(--glass-bd);
@@ -411,10 +411,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     font-size: 12.5px; color: #5b6577; line-height: 1.7;
   }
 
-  .footer-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; font-size: 12px; color: #555; padding: 16px 0; }
-  .footer-row a { color: #666; text-decoration: none; }
+  .footer-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; font-size: 12px; color: #9ca3af; padding: 16px 0; }
+  .footer-row a { color: #9ca3af; text-decoration: none; }
   .footer-row a:hover { color: var(--red); }
-  .footer-fine { text-align: center; color: #444; font-size: 12px; padding: 0 0 24px; }
+  .footer-fine { text-align: center; color: #9ca3af; font-size: 12px; padding: 0 0 24px; }
 
   /* Objection handling — the questions people ask themselves, not the ones
      they ask us. Sits above the FAQ because these kill the sale silently. */
@@ -493,6 +493,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .check-row a{display:inline-flex;align-items:center;min-height:44px}
   body.lo-public{--lo-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
   @media(max-width:400px){.eyebrow{letter-spacing:.6px}}
+  /* 2026-11-30 contrast: unstyled links fell back to browser blue (2:1); the red button needs large bold text */
+  .ind-trig a, .faq-a a { color: #e9eef7; text-decoration: underline; text-underline-offset: 3px; }
+  .disclaimer, .paytrust { color: #9ca3af; }
+  .capture a[href*="from=plan_escape"] { font-size: 19px !important; font-weight: 800 !important; }
   /* 2026-11-30 device pass */
   .preview-jump { display:inline-flex; align-items:center; min-height:44px; margin:0; }
   .lo-moment { margin-top:14px; }
