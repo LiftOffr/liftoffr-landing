@@ -18,6 +18,145 @@ Two jobs here:
 
 ---
 
+# PART 0 — FIRST BUYERS PUSH, 5 DAYS (drafted 2026-12-01, nothing sent or posted)
+
+**Goal:** the first $29 Plan sales this week from people who already know LiftOffr. No new traffic. Four pieces, one offer: the Bear Market Buy Plan, $29 at checkout, tax included, **₹799 in India** (the site shows it by itself), 30-day refund, nothing renews. Existing links and prices only.
+
+**Nothing here has been sent, posted or scheduled.** Each piece waits for your yes ("Approve first-buyers push" in the backlog).
+
+## Who this reaches (read-only count, 1 Dec)
+
+| Audience | Size | Source |
+|---|---|---|
+| Instagram @torin_christianson followers | **11,167** (1 Dec). Of the 9,920 with demographics: India 43%, US 14%, other top-tier countries 1%, ages 25-44 39%, ages 13-17 19% | daily Instagram insights log |
+| Instagram @liftoffr followers | not logged anywhere I can read | read it in the app |
+| Cycle Map sign-ups | at least **48** since 5 Nov (the funnel log started counting on 11 Nov; 8 on 29 Nov may be your own testing) | daily funnel report |
+| Free list (Sunday Score), quiz | **unknown** | Resend: Audiences page. Every quiz and map sign-up also sits in LiftOffr Free, so one broadcast to Free reaches all three. I do not have the API key and did not read it |
+| Discord | about **58** (CLAUDE.md figure, not a live read; about 56 are comped Founding Circle friends) | Discord server settings, Members |
+
+Expect small numbers. No email or Story to this audience has been measured before: 0 of the 48 Cycle Map sign-ups have bought so far. Take the first week as a read of what warm people do, not a forecast.
+
+## The 5 days
+
+| Day | Do | Piece |
+|---|---|---|
+| 1 (morning) | Email to LiftOffr Free | A |
+| 1 (evening) | 3-frame Instagram Story | C |
+| 2 | Discord announcement | B |
+| 3 | Create and launch the Instagram broadcast channel | D |
+| 4 | Nothing new. Answer every reply, DM and question within hours | |
+| 5 | Read the results (steps at the end). Decide: stop, or repeat the Story or the Discord post. Never repeat the email to the same list | |
+
+No countdowns and no "last chance". The offer is the same on day 1 and day 90.
+
+## Before you send anything (2 minutes)
+
+1. On your phone open `liftoffr.com/plan`. It should show $29 (₹799 if your phone is on India time), "tax included" and the 30-day refund. Do not buy it.
+2. Tap the green "Get the plan" button once to confirm Whop's checkout page loads. Close it.
+3. Check `contact.liftoffr@gmail.com` is the inbox you want replies in. Email A says "I read the replies."
+
+## A. Email to the free list (Cycle Map, quiz and Sunday Score contacts)
+
+**From:** Torin from LiftOffr `<torin@liftoffr.com>`  **Reply-to:** contact.liftoffr@gmail.com
+**Subject:** `the plan I wrote after 2022`
+**Preview text:** `One sitting. $29.`
+
+> You're on my list because you signed up at liftoffr.com. Thank you.
+>
+> Here is the next step, once, plainly.
+>
+> In 2022 I watched about $30,000 disappear between two college classes. Every indicator was on my screen. What I didn't have was one written sentence about what I'd do if price kept falling, so I did nothing until it was gone.
+>
+> The Bear Market Buy Plan is that sentence, and the page around it. One sitting: your total, your schedule, your limit orders, and the rule you follow if price runs straight through a level. There is an invented 1,000-unit budget so the arithmetic is easy to see, and a worksheet for your own numbers. Yours stay with you.
+>
+> $29 at checkout, tax included (₹799 in India). 30-day refund, no questions. One payment, nothing renews.
+>
+> See inside first, no account needed:
+> https://liftoffr.com/plan?utm_source=resend&utm_medium=email&utm_campaign=first_buyers&utm_content=broadcast
+>
+> If it isn't for you, nothing changes. The Score still comes every Sunday.
+>
+> If you have a question, reply. I read the replies.
+>
+> — Torin
+>
+> *Footer: copy the block from your last Sunday Score email (LiftOffr LLC, mailing address, contact line) and keep the unsubscribe link. I left the address out of this file on purpose.*
+
+**Send steps (Resend, nothing sends until you press Send):**
+1. **First, exclude existing buyers.** Buying does not remove someone from LiftOffr Free: the follow-up job filters buyers out when it sends, but a broadcast will not. Open Audiences, **LiftOffr Plan Buyers**, and note who is in it. If anyone is also in Free, you must send to a Resend Segment of Free that leaves them out, and check the Segment's count is the Free count minus those people before you send. **If you cannot make that Segment, do not send the broadcast;** tell me and we will find another way. Do not unsubscribe buyers to get around it: that would stop their Sunday Score. If there are no buyers in Plan Buyers, or none of them are in Free, carry on.
+2. Broadcasts, Create broadcast. Audience: **LiftOffr Free** (or the Segment). Unsubscribed contacts are skipped by Resend.
+3. From, Reply-to, Subject and Preview as above. Paste the body. Make the link a plain text link or a button labelled `See inside the Plan`.
+4. Add the footer block and `{{{RESEND_UNSUBSCRIBE_URL}}}` as the unsubscribe link.
+5. Use Resend's test send (to your own address). Open it on your phone. Click the link: it should open /plan with the preview.
+6. **Send immediately after steps 1 to 5. Do not schedule it for later:** someone who buys in between would still get the sales email. If you must schedule, re-check Plan Buyers right before it goes. One send only; do not send this email to the same people a second time.
+7. Heads up: about 15 people signed up in the last 10 days and are still inside the Cycle Map emails, which already mention the Plan. They will get this too. That is fine; do not send it twice.
+
+## B. Discord announcement (free channels)
+
+**Where:** `📢・announcements` only. Do not post in the paid Plan channels. No @everyone.
+
+> **The Bear Market Buy Plan is open to anyone here who wants it.**
+>
+> In 2022 I watched about $30,000 disappear between two college classes. I had every indicator on screen and not one written sentence about what I'd do if price kept falling.
+>
+> The Plan is that sentence: your total, your schedule, your limit orders, and the rule if price runs through a level. One sitting. A worked example with an invented 1,000-unit budget, and a worksheet for your own numbers.
+>
+> $29 (₹799 in India). 30-day refund, no questions. Nothing renews.
+>
+> Look inside first, no account needed: <https://liftoffr.com/plan?utm_source=discord&utm_medium=announcement&utm_campaign=first_buyers>
+>
+> Questions go in ❓・questions-daily. I'll answer there.
+
+**Send steps:** Discord, open `📢・announcements`, paste, press Enter. Pin it (the pin icon on the message). Then check `❓・questions-daily` the same evening.
+
+## C. Instagram Story, 3 frames
+
+**Images (both are already on the site):**
+- Cycle Map: `https://liftoffr.com/img/cycle-map-preview.webp` (640x828). Save it, or screenshot the Cycle Map PDF page 1: `https://liftoffr.com/lead-magnet/bitcoin-cycle-map.pdf`.
+- Plan cover: `https://liftoffr.com/img/plan-cover-preview.png` (773x1000).
+
+Plain dark background (`#080808`), white text, red `#e63946` for one phrase per frame. Same look as your Reels.
+
+| Frame | Image | Text on screen |
+|---|---|---|
+| 1 | Cycle Map, centred, about 70% of the screen | **If you grabbed the Cycle Map,** / here's what I do with it. |
+| 2 | Plan cover, centred | **I write the plan before the market gets a vote.** / The total. The schedule. The limit orders. The rule if price skips a level. |
+| 3 | none, or the Plan cover small in the corner | **The Bear Market Buy Plan** / $29 · ₹799 in India / PDF + worksheet · 30-day refund / link sticker label: **See inside the Plan** |
+
+**Link sticker (frame 3):** `liftoffr.com/plan?utm_source=instagram&utm_medium=story`
+
+**Post steps:** Instagram, your story, add each image, add the text, then on frame 3 tap the sticker icon, choose **Link**, paste the URL above, set the label. Post all three in order, same evening. Do not add polls or countdowns.
+
+## D. Instagram broadcast channel, launch post
+
+**Create it first (Day 3):** Instagram app, the message (paper plane) icon, new message, **Create broadcast channel** (the menu wording changes between app versions). Name: **Cycle Updates**. Needs a creator or professional account; if the option is missing, skip D. Only promise what you will keep: this post promises the Sunday reading and zone changes. Your Sunday email and Discord alerts already do that; here it would be a manual post from you each time.
+
+**First message:**
+
+> Welcome to Cycle Updates.
+>
+> I post here when the LiftOffr Score changes zone, and every Sunday with the reading. No price calls, no hype.
+>
+> If you want the written plan behind it: the Bear Market Buy Plan. One sitting, $29 (₹799 in India), 30-day refund.
+> https://liftoffr.com/plan?utm_source=instagram&utm_medium=broadcast&utm_campaign=first_buyers
+
+**Post steps:** open the new channel, send the message above, then share the channel invite to your Story (channel info, Share) so followers can join. Check the Sunday reading is ready before you promise it.
+
+## Day 5: read the results
+
+- **Sales:** Whop, Payments (filter plan_MntgjXJaQnGsW and the ₹799 plan). Any sale this week counts, whatever the source.
+- **Clicks by piece:** the daily funnel report shows total Plan clicks per day, not by source. Resend's broadcast page shows opens and clicks for the email. For the rest, GA4 (your login), filter `utm_campaign = first_buyers` for email, Discord and the channel, and `utm_source = instagram`, `utm_medium = story` for the Story.
+- **Stop rule:** if by day 3 the email shows almost no clicks in Resend and the Story's link taps (Instagram, Story insights) are near zero, do not repeat them. Do not use the funnel report's Plan clicks for this: it only counts clicks on /plan links inside the site, so it misses people who arrive straight from an email or a Story. The problem is the offer or the audience, not frequency, and the next step is to ask five buyers-to-be what is missing, not to post more.
+- **If someone buys:** the access email and credit code are automatic; reply to anyone who emails about access the same day.
+
+**India price caveat:** the "₹799 in India" line is true, but the page switches to rupees by the visitor's device timezone. An Indian subscriber whose phone is on another timezone sees $29. The existing Cycle Map emails avoid this with a per-contact link, which a single broadcast cannot do. The `country` property is only set for Cycle Map sign-ups (and that write can fail), so Sunday Score and quiz contacts have none. If you still want the fix for the Cycle Map contacts, send two versions to two Segments that do not overlap: Cycle Map contacts with country = IN (link ending `&price=inr`), and everyone else, including contacts with no country (the link above). Both Segments must leave out Plan Buyers, and the whole of Free must not also get the main version.
+
+**Under-18s:** about 19% of followers with known ages are 13 to 17, and the terms bar under-18s. Your own rule (BRAND_VOICE.md 6a, 11 Nov) is no visible 18+ copy, with eligibility enforced when the buyer accepts the Terms at Whop checkout, so none of these drafts carries it. If you want a short line on the Story or in the email, say so and I will add it.
+
+**Hard rules kept:** no income claims, no price predictions, no fake scarcity, no disclaimers in the copy, existing prices and the existing plan link only. Current personal finances are not mentioned.
+
+---
+
 # PART 1 — REVIEW REQUESTS
 
 ## Why this is worth doing before anything else
