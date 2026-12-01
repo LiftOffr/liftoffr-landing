@@ -66,7 +66,7 @@
 .lo-dial-track{fill:none;stroke:#393939;stroke-width:12}
 .lo-dial-band{fill:none;stroke:var(--lo-red);stroke-width:12;stroke-dasharray:.4 2.6}
 .lo-dial-inner{fill:none;stroke:#454545;stroke-width:1;stroke-dasharray:1 10}
-.lo-score-dial text{fill:var(--lo-text_muted);font:10px var(--lo-mono)}
+.lo-score-dial text{fill:var(--lo-text_muted);font:12px var(--lo-mono)}
 #home-score-needle{transform-origin:160px 160px;transform:rotate(var(--score-angle,0deg));transition:transform 1s cubic-bezier(.2,.7,.2,1)}
 #home-score-needle[hidden]{display:none}
 #home-score-needle path{stroke:var(--lo-text);stroke-width:2}

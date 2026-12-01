@@ -1,8 +1,8 @@
 /* Public site system. Primitives generated from ~/liftoffr-brand/tokens.json. */
 /* Self-hosted (SIL OFL, licences in /fonts). No third-party request before first paint. */
-@font-face{font-family:'Archivo Black';font-style:normal;font-weight:400 900;font-display:swap;src:url(/fonts/archivo-black-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/inter-latin-var.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:100 800;font-display:swap;src:url(/fonts/jetbrains-mono-latin-var.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Archivo Black';font-style:normal;font-weight:400 900;font-display:swap;src:url(/fonts/archivo-black-latin.woff2) format('woff2');unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027,U+2030-203A,U+20AC,U+2122,U+2191,U+2193,U+2212}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 900;font-display:swap;src:url(/fonts/inter-latin-var.woff2) format('woff2');unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027,U+2030-203A,U+20AC,U+2122,U+2191,U+2193,U+2212}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 700;font-display:swap;src:url(/fonts/jetbrains-mono-latin-var.woff2) format('woff2');unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027,U+2030-203A,U+20AC,U+2122,U+2191,U+2193,U+2212}
 /* Size-matched fallbacks, so the swap does not move the page. */
 @font-face{font-family:'Archivo Black Fallback';font-weight:400 900;src:local('Arial Bold'),local('Arial-BoldMT');size-adjust:115.1%;ascent-override:76.4%;descent-override:18.2%;line-gap-override:0%}
 @font-face{font-family:'Inter Fallback';font-weight:100 599;src:local('Arial'),local('ArialMT');size-adjust:106.6%;ascent-override:91.0%;descent-override:22.5%;line-gap-override:0%}
