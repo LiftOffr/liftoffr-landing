@@ -94,6 +94,16 @@ Per release: note date and change here, compare per-page visit -> CTA click -> c
 ## 5. Release log
 (newest first)
 
+### 2026-11-30 speed and accessibility (branch `site/speed-a11y-v2-2026-11-30`, not promoted)
+Self-hosted subset fonts (65 KB, licences in `/fonts`) with size-matched fallbacks; red buttons at 19px bold so
+`#e63946` passes contrast as large text; header button outlined; consent "Allow" outlined, same size as "Decline";
+44px targets; 12px type floor; 2x2 proof menu on phones.
+
+Lighthouse mobile, local compressed server, median of 3, main -> branch (main content, seconds): `/plan` 2.71 -> 2.10,
+`/links` 2.66 -> 1.81, `/map` 2.69 -> 1.96, `/map/thanks` 2.29 -> 1.96, `/free` 2.37 -> 1.80, `/cycle` 2.52 -> 2.22,
+`/system` 2.03 -> 1.95, `/receipts` 1.38 -> 1.38, `/` 2.49 -> 2.40 (later sets: main 2.03-2.20, branch 2.40-2.41).
+Contrast failures on `/`, `/links`, `/receipts`: 6, 14, 78 -> 0. Targets under 44px (90 renders): 127 -> 0.
+
 ### 2026-11-30 device pass (branch `site/responsive-sales-2026-11-30`)
 Changed: banner timing and desktop position; headline plus button above the fold on `/`, `/plan`, `/system`;
 shorter product headers; shared header on `/receipts`; 44px targets; reserved space on `/cycle`;
