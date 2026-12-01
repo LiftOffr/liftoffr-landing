@@ -166,7 +166,7 @@
     row.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;';
 
     row.appendChild(button('Decline', false, '#161616', '#2a2a2a', '#ddd'));
-    row.appendChild(button('Allow analytics', true, '#e63946', '#e63946', '#fff'));
+    row.appendChild(button('Allow analytics', true, '#161616', '#e63946', '#fff'));
 
     wrap.appendChild(scroller);
     wrap.appendChild(more);

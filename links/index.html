@@ -70,6 +70,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preload" href="/fonts/archivo-black-latin.woff2" as="font" type="font/woff2" crossorigin>
 <title>Torin Christianson — LiftOffr</title>
 <meta name="description" content="My $29 Bitcoin buy plan, an actual document preview, the free public Score and the model record. LiftOffr by Torin Christianson.">
 <meta name="robots" content="noindex, follow">
@@ -87,9 +88,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta name="twitter:description" content="The LiftOffr Score reads the Bitcoin cycle every week. Free, forever.">
 <meta name="twitter:image" content="https://liftoffr.com/og-image.png">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
@@ -111,7 +109,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       var(--bg);
     background-attachment: fixed;
     color: var(--text);
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter','Inter Fallback',sans-serif;
     line-height: 1.5;
     min-height: 100vh;
     padding: 34px 20px;
@@ -166,7 +164,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .lh-score-eyebrow {
     font-size: 12px; font-weight: 800;
     letter-spacing: 1.8px; text-transform: uppercase;
-    color: #777;
+    color: #9ca3af;
     margin-bottom: 10px;
   }
   .lh-score-eyebrow .pulse {
@@ -235,8 +233,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   /* PRIMARY CTA */
   .link-join {
     display: flex; align-items: center; gap: 14px;
-    background: linear-gradient(135deg, var(--red) 0%, #c12838 100%);
-    border: 1px solid rgba(255,255,255,0.14);
+    background: #8f1d28;
+    border: 1px solid var(--red);
     color: #fff;
     padding: 18px 20px;
     border-radius: 16px;
@@ -247,9 +245,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   }
   .link-join:hover { transform: translateY(-1px); box-shadow: 0 12px 34px rgba(230,57,70,0.45); }
   .link-join .lj-text { flex: 1; }
-  .link-join .lj-stock { font-size: 12px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; opacity: 0.9; margin-bottom: 5px; }
+  .link-join .lj-stock { font-size: 12px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 5px; }
   .link-join .lj-title { font-weight: 900; font-size: 17px; letter-spacing: -0.2px; }
-  .link-join .lj-sub { font-size: 12px; opacity: 0.88; margin-top: 4px; }
+  .link-join .lj-sub { font-size: 14px; margin-top: 4px; }
   .link-join .lj-arrow { font-size: 22px; font-weight: 800; }
   .lj-reassure { text-align: center; font-size: 12px; color: #8a8a8a; margin: 0 0 16px; }
 
@@ -293,7 +291,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   }
   .lh-calls-label {
     text-align: center;
-    font-size: 12px; color: #777;
+    font-size: 12px; color: #9ca3af;
     letter-spacing: 1.8px; text-transform: uppercase;
     font-weight: 800;
     margin-bottom: 12px;
@@ -338,7 +336,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     text-decoration: none;
   }
   .lh-call.locked .lh-call-cta .lock { color: var(--red); margin-right: 4px; }
-  .lh-calls-note { margin-top: 10px; font-size: 12px; color: #555; text-align: center; line-height: 1.5; }
+  .lh-calls-note { margin-top: 10px; font-size: 12px; color: #9ca3af; text-align: center; line-height: 1.5; }
   .lh-calls-note a { color: #999; }
 
   /* ANCHOR + FINAL CTA */
@@ -393,13 +391,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
   /* FOOTER — demoted socials + escape hatch */
   .lh-socials-row { display: flex; justify-content: center; gap: 14px; margin-bottom: 14px; }
-  .lh-social { font-size: 12px; font-weight: 700; color: #777; text-decoration: none; }
+  .lh-social { font-size: 12px; font-weight: 700; color: #9ca3af; text-decoration: none; }
   .lh-social:hover { color: #fff; }
-  footer { text-align: center; margin-top: 26px; font-size: 12px; color: #444; }
-  footer a { color: #666; text-decoration: none; }
+  footer { text-align: center; margin-top: 26px; font-size: 12px; color: #9ca3af; }
+  footer a { color: #9ca3af; text-decoration: none; }
   .lh-escape {
     display: block; text-align: center;
-    font-size: 12px; color: #777;
+    font-size: 12px; color: #9ca3af;
     margin-bottom: 16px;
     text-decoration: none;
   }
@@ -443,6 +441,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .lh-social{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}
   .lh-locked-pill,.lh-call-cta{display:inline-flex;align-items:center;min-height:44px}
   a[href="/terms"],a[href="/privacy"]{padding-block:13px}
+  footer a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
+  .lh-sticky-sub{color:#9ca3af}
 </style>
 <!-- Microsoft Clarity -->
 <!-- Clarity is started by the consent snippet above, only after the visitor allows
@@ -465,16 +465,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 })();
 </script>
 
-<link rel="stylesheet" href="/css/brand.css">
+<link rel="stylesheet" href="/css/brand.css?v=20261203">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <script>if (window.innerWidth < 1200) window.__loConsentDefer = 'late'; /* 2026-11-30: banner covered the hero button; undecided visitors stay consent-denied */</script>
-<script defer src="/js/consent.js?v=20261202"></script>
+<script defer src="/js/consent.js?v=20261203"></script>
   <script src="/js/attribution.js?v=20260825" defer></script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
-<link rel="stylesheet" href="/css/site.css?v=20261202">
+<link rel="stylesheet" href="/css/site.css?v=20261204">
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body class="lo-public">
@@ -661,6 +660,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </script>
 
 
-<div style="max-width:680px;margin:0 auto;padding:20px 22px 28px;font-size:12px;text-align:center;"><a href="/terms" style="color:#5a5a5a;text-decoration:none;">Terms</a></div>
+<div style="max-width:680px;margin:0 auto;padding:20px 22px 28px;font-size:12px;text-align:center;"><a href="/terms" style="color:#9ca3af;text-decoration:none;">Terms</a></div>
 </body>
 </html>
