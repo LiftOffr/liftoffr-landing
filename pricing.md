@@ -35,7 +35,7 @@ Done-with-you: everything in Pro, plus proximity.
 A live, small-group cohort to build your exact buy + sell plan for this cycle. Includes 3 months of LiftOffr Pro. Details: https://liftoffr.com/playbook
 
 ## Refund Policy
-30-day money-back guarantee, no questions asked. Email support@liftoffr.com.
+30-day money-back guarantee, no questions asked. Email contact.liftoffr@gmail.com.
 
 ## Currency / Region
 USD only. Available worldwide where Whop checkout is supported.
