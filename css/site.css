@@ -5,9 +5,11 @@
 @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:100 800;font-display:swap;src:url(/fonts/jetbrains-mono-latin-var.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* Size-matched fallbacks, so the swap does not move the page. */
 @font-face{font-family:'Archivo Black Fallback';font-weight:400 900;src:local('Arial Bold'),local('Arial-BoldMT');size-adjust:115.1%;ascent-override:76.4%;descent-override:18.2%;line-gap-override:0%}
-@font-face{font-family:'Inter Fallback';font-weight:100 900;src:local('Arial'),local('ArialMT');size-adjust:107%;ascent-override:90.7%;descent-override:22.4%;line-gap-override:0%}
+@font-face{font-family:'Inter Fallback';font-weight:100 599;src:local('Arial'),local('ArialMT');size-adjust:106.6%;ascent-override:91.0%;descent-override:22.5%;line-gap-override:0%}
+@font-face{font-family:'Inter Fallback';font-weight:600 900;src:local('Arial Bold'),local('Arial-BoldMT');size-adjust:102.1%;ascent-override:95.0%;descent-override:23.5%;line-gap-override:0%}
+@font-face{font-family:'JetBrains Mono Fallback';font-weight:100 800;src:local('Courier New'),local('CourierNewPSMT');size-adjust:100%;ascent-override:102%;descent-override:30%;line-gap-override:0%}
 :root {--lo-red:#e63946;--lo-green:#22c55e;--lo-green_alt:#26d07c;--lo-amber:#d9a441;--lo-bg:#080808;--lo-card:#111111;--lo-border:#1e1e1e;--lo-text:#ffffff;--lo-text_muted:#9ca3af;--lo-blue:#4d8df0;
---lo-body:'Inter','Inter Fallback',sans-serif;--lo-display:'Archivo Black','Archivo Black Fallback',sans-serif;--lo-mono:'JetBrains Mono',monospace;
+--lo-body:'Inter','Inter Fallback',sans-serif;--lo-display:'Archivo Black','Archivo Black Fallback',sans-serif;--lo-mono:'JetBrains Mono','JetBrains Mono Fallback',monospace;
 --lo-radius:12px;--lo-content:1120px;}
 body.lo-public{--bg:var(--lo-bg);--card:var(--lo-card);--red:var(--lo-red);--green:var(--lo-green);--muted:var(--lo-text_muted);--ink:var(--lo-text);--border:var(--lo-border);--glass:var(--lo-card);background:var(--lo-bg);color:var(--lo-text);font-family:var(--lo-body)!important;margin:0;padding:0 0 48px;line-height:1.65;}
 .lo-public *{box-sizing:border-box}
@@ -112,3 +114,4 @@ html{scroll-padding-top:110px}
 @media(max-width:700px){.lo-proofnav{padding-top:12px}.lo-proofnav-grid{grid-template-columns:1fr 1fr}}
 /* Footer and utility links: full touch targets. */
 .lo-public :is(footer a,.footer-row a,a[href="/terms"],a[href="/privacy"]):not(p a){display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
+@media(max-width:400px){.lo-public :is(.lo-button,.cta-btn,.mp-btn){padding-inline:16px}.lo-homepage .lo-button{gap:10px}.lo-homepage .lo-hero-copy>.lo-kicker{letter-spacing:0!important;font-size:12px}}
