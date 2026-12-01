@@ -28,6 +28,11 @@ const CLICKS = [
   ['/system', '#stickyBuy a'],
 ];
 
+// Pages on which a direct Whop button must also send exactly one begin_checkout.
+const CHECKOUT = new Set(['/map/thanks [data-cta-slot=map_thanks_checkout]', '/plan .hero-cta .cta-btn', '/plan #stickyBuy a', '/system [data-cta-slot=price_block]']);
+let bad = 0;
+const fail = why => { bad++; return ` FAIL: ${why}`; };
+
 let browser;
 try { browser = await chromium.launch(); } catch { browser = await chromium.launch({ channel: 'chrome' }); }
 async function open(route) {
@@ -50,7 +55,7 @@ const events = page => page.evaluate(() => (window.dataLayer || []).map(a => a &
 for (const [route, selector] of CLICKS) {
   const { ctx, page } = await open(route);
   let line = `${route.padEnd(12)} ${selector.padEnd(40)}`;
-  if (!(await page.$(selector))) { console.log(line, 'absent'); await ctx.close(); continue; }
+  if (!(await page.$(selector))) { console.log(line, 'absent', fail('element missing')); await ctx.close(); continue; }
   const before = (await events(page)).length;
   let sticky = '';
   if (selector.startsWith('#stickyBuy')) {
@@ -65,7 +70,13 @@ for (const [route, selector] of CLICKS) {
   await page.$eval(selector, el => el.click());
   await page.waitForTimeout(300);
   const fired = (await events(page)).slice(before).filter(e => !/^(scroll_depth|section_viewed|plan_preview)/.test(e));
-  console.log(line, fired.join(', ') || 'NO EVENT', sticky);
+  const n = e => fired.filter(x => x.startsWith(e)).length;
+  let verdict = '';
+  if (n('cta_clicked') !== 1) verdict += fail(`cta_clicked x${n('cta_clicked')}`);
+  const want = CHECKOUT.has(`${route} ${selector}`) ? 1 : 0;
+  if (n('begin_checkout') !== want) verdict += fail(`begin_checkout x${n('begin_checkout')}, want ${want}`);
+  if (/SHOWN|NEVER/.test(sticky)) verdict += fail('sticky bar');
+  console.log(line, fired.join(', ') || 'NO EVENT', sticky, verdict);
   await ctx.close();
 }
 
@@ -77,7 +88,9 @@ for (const [route, selector] of CLICKS) {
   await page.waitForTimeout(250);
   let after = [];
   try { after = (await events(page)).slice(before); } catch { /* page already moved to /map/thanks */ }
-  console.log('/map         email sign-up (stubbed)'.padEnd(54), after.join(', ') || `navigated to ${new URL(page.url()).pathname}`);
+  console.log('/map         email sign-up (stubbed)'.padEnd(54), after.join(', ') || `navigated to ${new URL(page.url()).pathname}`, new URL(page.url()).pathname === '/map/thanks' || after.length ? '' : fail('no sign-up event or redirect'));
   await ctx.close();
 }
 await browser.close();
+console.log(bad ? `EVENTS: ${bad} FAILED` : 'EVENTS: PASS');
+process.exit(bad ? 1 : 0);
