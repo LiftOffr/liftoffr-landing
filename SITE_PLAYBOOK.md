@@ -94,6 +94,13 @@ Per release: note date and change here, compare per-page visit -> CTA click -> c
 ## 5. Release log
 (newest first)
 
+### 2026-11-30 tablet pass (after `cce9a1c`)
+Home portrait: stacked layouts (up to 760px) anchored too low and cut the head; now anchored near the top, taller at 600-760px.
+Icons are inline SVG; no emoji-capable glyph on public pages (Apple draws them as colour emoji). Header Plan link is a quiet
+text link on the home page up to 1180px. Head whole at 29/29 sizes (15/29 before the change). Audit now covers 744x1133 and 820x1180.
+Rule: check photo crops at several widths either side of each breakpoint, and never use arrow or symbol characters as icons.
+Not tested in Safari/WebKit.
+
 ### 2026-11-30 speed and accessibility (branch `site/speed-a11y-v2-2026-11-30`, not promoted)
 Self-hosted subset fonts (65 KB, licences in `/fonts`) with size-matched fallbacks; red buttons at 19px bold so
 `#e63946` passes contrast as large text; header button outlined; consent "Allow" outlined, same size as "Decline";
