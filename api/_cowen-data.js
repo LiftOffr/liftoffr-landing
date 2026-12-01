@@ -3,6 +3,35 @@
 // Updated by youtube_intel.py LaunchAgent on torin's Mac.
 export default [
   {
+    "video_id": "kSEUoL-VPI4",
+    "channel_name": "Benjamin Cowen",
+    "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
+    "title": "Bitcoin and Thematic ETFs",
+    "published": "2026-12-01T20:24:01+00:00",
+    "processed_at": "2026-12-01T21:12:33.263294+00:00",
+    "url": "https://www.youtube.com/watch?v=kSEUoL-VPI4",
+    "outlook": "mixed",
+    "confidence": "medium",
+    "timeframe": "months",
+    "key_levels": [
+      60000
+    ],
+    "indicators_mentioned": [
+      "ETF flows",
+      "Bitcoin total holdings by governments, companies, and ETFs",
+      "Bitcoin/S&P 500 ratio",
+      "four-year cycle"
+    ],
+    "key_points": [
+      "Thematic ETFs typically launch near the end of a long outperformance cycle, followed by a multi-year period of underperformance, as seen historically with the QQQ versus the S&P 500",
+      "Bitcoin outperformed the S&P in the year the spot ETF launched but has now underperformed for two consecutive years, mirroring the QQQ's pattern after its 1999 launch",
+      "ETF flows that previously acted as a tailwind for Bitcoin's outperformance have now turned into a headwind, with holdings trending lower since October 2025",
+      "Capital rotation into major AI-related IPOs (SpaceX, Anthropic, and the upcoming OpenAI IPO) appears to be drawing flows away from Bitcoin, a pattern that could repeat and contribute to a third consecutive year of underperformance versus the S&P",
+      "An ETF's existence does not prevent a bear market or guarantee outperformance against the index; underperformance could persist until flows recover, potentially aligning with the next phase of the four-year cycle around 2027-2028"
+    ],
+    "summary": "Bitcoin's ETF flows have shifted from a tailwind into a headwind, mirroring the pattern seen with thematic ETFs like QQQ, which outperformed briefly after launch before several years of underperformance against the broader index. Capital appears to be rotating out of Bitcoin and into major AI-related IPOs, a dynamic that could extend Bitcoin's underperformance against the S&P 500 for a third consecutive year, though this does not preclude Bitcoin from still rising in absolute terms."
+  },
+  {
     "video_id": "Kx7sy1Evczk",
     "channel_name": "Benjamin Cowen",
     "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
@@ -1566,31 +1595,5 @@ export default [
       "A rate hike, while painful for long-duration risk assets in the short term, reflects economic strength and is necessary to prevent a renewed inflationary spiral"
     ],
     "summary": "Rising long-end yields, driven by the Fed's refusal to hike despite resurgent inflation signals and a tightening labor market, are creating headwinds for risk assets including Bitcoin. Elevated uncertainty into the near-term Fed decision raises the odds of a sharp market reaction once resolved, with continued Fed inaction likely to keep pressuring yields higher and weighing on Bitcoin's price in the interim."
-  },
-  {
-    "video_id": "sQHlGfz7A24",
-    "channel_name": "Benjamin Cowen",
-    "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
-    "title": "DXY to Move Higher?",
-    "published": "2026-09-14T00:36:31+00:00",
-    "processed_at": "2026-09-14T14:09:28.517045+00:00",
-    "url": "https://www.youtube.com/watch?v=sQHlGfz7A24",
-    "outlook": "neutral",
-    "confidence": "low",
-    "timeframe": "months",
-    "key_levels": [],
-    "indicators_mentioned": [
-      "Fed funds rate",
-      "US Dollar Currency Index",
-      "Bitcoin dominance"
-    ],
-    "key_points": [
-      "The Fed is expected to raise rates again before year-end, possibly as early as September, which should support a dollar bounce",
-      "Historical pattern shows the dollar setting a low, rallying, pulling back, then moving higher in repeated cycles",
-      "The 1990s rate hike following a hiking-pause-cutting cycle is a more accurate analog than 2018, and in that case the dollar surged sharply around the hike",
-      "Comparing to Trump's first term, the dollar followed a similar path of declining, consolidating, then rising later in the year",
-      "Excluding stablecoins from Bitcoin dominance reveals a higher-low pattern rather than a lower low, paralleling the expected dollar structure, while gold weakness may already be reflecting anticipated dollar strength"
-    ],
-    "summary": "The dollar is expected to find a low soon and then climb into and beyond an anticipated Fed rate hike, mirroring both the 1990s hike-after-pause cycle and the pattern seen during the prior presidential term. This upward path is projected to continue until the Fed eventually cuts rates again, with the dollar potentially tagging a longer-term trend line near 104-105 by 2027-2028, while gold's recent weakness may be foreshadowing this dollar strength."
   }
 ];
