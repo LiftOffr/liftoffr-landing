@@ -25,7 +25,7 @@ Split the single DM button 50/50 if ManyChat has a random-split step (not checke
 - Per arm: DM link clicks (ManyChat button stats), then sign-ups (Resend contacts, tag `utm_campaign`; for B also GA4 `lead_captured` with `source=quiz`), then Plan-link clicks from each arm's emails.
 - Primary metric: email sign-ups per DM link click.
 - Volume reality: DM sign-ups run at about 1 a day (17 in 15 days). Split in two, that is roughly 13 per arm in a month. The result will be directional only; a zero-sale list cannot rank the arms on purchases.
-- Judge date: 10 Jan 2026 (four weeks). Rule set now so it is not bent later: keep /map unless B has clearly more sign-ups per click (about double) AND at least one Plan-link click from its emails. A tie keeps /map, because it is simpler and already measured.
+- Judge date: 10 Jan 2027 (four weeks from a 13 Dec 2026 start). Rule set now so it is not bent later: keep /map unless B has clearly more sign-ups per click (about double) AND at least one Plan-link click from its emails. A tie keeps /map, because it is simpler and already measured.
 
 ## Known limits
 
