@@ -115,3 +115,6 @@ html{scroll-padding-top:110px}
 /* Footer and utility links: full touch targets. */
 .lo-public :is(footer a,.footer-row a,a[href="/terms"],a[href="/privacy"]):not(p a){display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
 @media(max-width:400px){.lo-public :is(.lo-button,.cta-btn,.mp-btn){padding-inline:16px}.lo-homepage .lo-button{gap:10px}.lo-homepage .lo-hero-copy>.lo-kicker{letter-spacing:0!important;font-size:12px}}
+/* 2026-11-30: icons are inline SVG. Apple devices drew the arrow characters as colour emoji. */
+.lo-ico{display:inline-block;width:1em;height:1em;vertical-align:-.12em;flex-shrink:0}
+.case-outcome-icon .lo-ico,.check .lo-ico{width:1.2em;height:1.2em}
