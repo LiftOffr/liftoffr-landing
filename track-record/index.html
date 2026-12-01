@@ -4,6 +4,7 @@
 <script src="/js/qa.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" href="/fonts/archivo-black-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#e63946">
 <title>LiftOffr — The Full Method, Open For Inspection</title>
 <meta name="description" content="The complete LiftOffr method: every input, every weight, every assumption, and every losing signal — published so you can recompute it from free public data.">
@@ -137,11 +138,11 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSy
 .hero h1{font-size:clamp(28px,5vw,46px);font-weight:900;letter-spacing:-1px;line-height:1.1;margin-bottom:14px}
 .hero h1 em{color:var(--red);font-style:normal}
 .hero p.sub{color:#b8b8b8;font-size:17px;max-width:680px;margin:0 auto;line-height:1.5}
-.hero .tag{display:inline-block;color:var(--red);font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:14px}
+.hero .tag{display:inline-block;color:var(--red);font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:14px}
 
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:48px}
 .stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px}
-.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;font-weight:700}
+.stat-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;font-weight:700}
 .stat-value{font-size:28px;font-weight:900;letter-spacing:-0.5px}
 .stat-value.green{color:var(--green)}
 .stat-value.red{color:var(--red)}
@@ -161,7 +162,7 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSy
 
 .tier-table{display:flex;flex-direction:column;gap:0;margin-top:4px}
 .tier-row{display:grid;grid-template-columns:90px 1fr 130px 140px;gap:14px;padding:13px 14px;border-radius:8px;font-size:14px;align-items:center}
-.tier-row.tier-head{background:transparent;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:700;padding-bottom:8px}
+.tier-row.tier-head{background:transparent;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:1px;font-weight:700;padding-bottom:8px}
 .tier-row:not(.tier-head):nth-child(even){background:var(--card2)}
 .tier-row.tier-highlight{background:rgba(230,57,70,0.10);border:1px solid rgba(230,57,70,0.30)}
 .tier-row .r{text-align:right;font-family:monospace}
@@ -187,7 +188,7 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSy
 .legend-item{display:flex;align-items:center;gap:6px}
 .legend-sw{width:14px;height:14px;border-radius:3px;display:inline-block}
 .cal-year{display:flex;gap:6px;margin-bottom:8px;align-items:center}
-.cal-year-label{font-size:11px;font-weight:700;color:var(--muted);width:46px;font-family:monospace}
+.cal-year-label{font-size:12px;font-weight:700;color:var(--muted);width:46px;font-family:monospace}
 .cal-cells{display:grid;grid-template-columns:repeat(52,1fr);gap:2px;flex:1}
 .cell{aspect-ratio:1;border-radius:2px;background:#171717}
 .cell.dca{background:rgba(34,197,94,0.20)}
@@ -200,7 +201,7 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSy
 .cta-btn{display:inline-block;background:var(--red);color:#fff;padding:13px 30px;border-radius:8px;font-weight:800;text-decoration:none;font-size:15px}
 .cta-btn:hover{opacity:0.9}
 
-.disclaimer{font-size:11px;color:#555;text-align:center;margin-top:30px;line-height:1.5;max-width:760px;margin-left:auto;margin-right:auto}
+.disclaimer{font-size:12px;color:#555;text-align:center;margin-top:30px;line-height:1.5;max-width:760px;margin-left:auto;margin-right:auto}
 
 @media(max-width:720px){
   .wrap{padding:18px 14px 60px}
@@ -216,10 +217,10 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSy
   .trade-row .trade-price{display:none}
   .chart-wrap{height:280px}
   .chart-card,.compare,.trades,.calendar-card{padding:16px}
-  .cal-year-label{width:34px;font-size:10px}
+  .cal-year-label{width:34px;font-size:12px}
   .cal-cells{gap:1.5px}
   .cell{border-radius:1px}
-  .legend{font-size:11px;gap:10px}
+  .legend{font-size:12px;gap:10px}
   .cta{padding:24px 16px;margin-top:32px}
   .cta h2{font-size:19px}
   .cta p{font-size:14px}
@@ -228,21 +229,18 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSy
 @media(max-width:420px){
   .stats{grid-template-columns:1fr}
   .hero h1{font-size:22px}
-  .trade-row{grid-template-columns:70px 1fr 80px;font-size:11px}
+  .trade-row{grid-template-columns:70px 1fr 80px;font-size:12px}
   .nav{padding:10px 14px}
 }
 </style>
-<link rel="stylesheet" href="/css/brand.css">
+<link rel="stylesheet" href="/css/brand.css?v=20261206">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<script defer src="/js/consent.js?v=20261202"></script>
+<script defer src="/js/consent.js?v=20261203"></script>
   <script src="/js/attribution.js?v=20260825" defer></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
-<link rel="stylesheet" href="/css/site.css?v=20261202">
+<link rel="stylesheet" href="/css/site.css?v=20261207">
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body class="lo-public">
@@ -257,13 +255,13 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSy
 <!-- shared-site-header:end -->
 <!-- PROOF NAV (action #15) — four pages, one record. /receipts is canonical;
      the others are views onto it. Keep this block identical across all four. -->
-<div style="max-width:900px;margin:0 auto;padding:18px 20px 0;">
-  <div style="font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#777;margin-bottom:9px;text-align:center;">The proof, four ways &mdash; <span style="color:#bdbdbd;">/receipts is the complete one</span></div>
-  <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;">
-    <a href="/receipts" style="display:inline-block;padding:8px 14px;border-radius:8px;background:#0d0d0d;border:1px solid #1e1e1e;color:#bdbdbd;font-size:12.5px;font-weight:800;text-decoration:none;">The full record<span style="display:block;font-size:11px;font-weight:600;color:#777;margin-top:1px;">all 64 zone changes</span></a>
-    <a href="/proof" style="display:inline-block;padding:8px 14px;border-radius:8px;background:#0d0d0d;border:1px solid #1e1e1e;color:#bdbdbd;font-size:12.5px;font-weight:800;text-decoration:none;">Cycle by cycle<span style="display:block;font-size:11px;font-weight:600;color:#777;margin-top:1px;">2013 · 17 · 21 · 25</span></a>
-    <span style="display:inline-block;padding:8px 14px;border-radius:8px;background:rgba(230,57,70,0.12);border:1px solid rgba(230,57,70,0.45);color:#fff;font-size:12.5px;font-weight:800;">The methodology<span style="display:block;font-size:11px;font-weight:600;color:#9a9a9a;margin-top:1px;">what the backtest assumes · you are here</span></span>
-    <a href="/indicator-history" style="display:inline-block;padding:8px 14px;border-radius:8px;background:#0d0d0d;border:1px solid #1e1e1e;color:#bdbdbd;font-size:12.5px;font-weight:800;text-decoration:none;">Indicator by indicator<span style="display:block;font-size:11px;font-weight:600;color:#777;margin-top:1px;">every reading</span></a>
+<div class="lo-proofnav">
+  <div class="lo-proofnav-h">The proof, four ways &mdash; /receipts is the complete one</div>
+  <div class="lo-proofnav-grid">
+    <a href="/receipts">The full record<small>all 64 zone changes</small></a>
+    <a href="/proof">Cycle by cycle<small>2013 · 17 · 21 · 25</small></a>
+    <span aria-current="page">The methodology<small>what the backtest assumes · you are here</small></span>
+    <a href="/indicator-history">Indicator by indicator<small>every reading</small></a>
   </div>
 </div>
 

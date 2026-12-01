@@ -94,6 +94,23 @@ Per release: note date and change here, compare per-page visit -> CTA click -> c
 ## 5. Release log
 (newest first)
 
+### 2026-11-30 tablet pass (after `cce9a1c`)
+Home portrait: stacked layouts (up to 760px) anchored too low and cut the head; now anchored near the top, taller at 600-760px.
+Icons are inline SVG; no emoji-capable glyph on public pages (Apple draws them as colour emoji). Header Plan link is a quiet
+text link on the home page up to 1180px. Head whole at 29/29 sizes (15/29 before the change). Audit now covers 744x1133 and 820x1180.
+Rule: check photo crops at several widths either side of each breakpoint, and never use arrow or symbol characters as icons.
+Not tested in Safari/WebKit.
+
+### 2026-11-30 speed and accessibility (branch `site/speed-a11y-v2-2026-11-30`, not promoted)
+Self-hosted subset fonts (65 KB, licences in `/fonts`) with size-matched fallbacks; red buttons at 19px bold so
+`#e63946` passes contrast as large text; header button outlined; consent "Allow" outlined, same size as "Decline";
+44px targets; 12px type floor; 2x2 proof menu on phones.
+
+Lighthouse mobile, local compressed server, median of 3, main -> branch (main content, seconds): `/plan` 2.71 -> 2.10,
+`/links` 2.66 -> 1.81, `/map` 2.69 -> 1.96, `/map/thanks` 2.29 -> 1.96, `/free` 2.37 -> 1.80, `/cycle` 2.52 -> 2.22,
+`/system` 2.03 -> 1.95, `/receipts` 1.38 -> 1.38, `/` 2.49 -> 2.40 (later sets: main 2.03-2.20, branch 2.40-2.41).
+Contrast failures on `/`, `/links`, `/receipts`: 6, 14, 78 -> 0. Targets under 44px (90 renders): 127 -> 0.
+
 ### 2026-11-30 device pass (branch `site/responsive-sales-2026-11-30`)
 Changed: banner timing and desktop position; headline plus button above the fold on `/`, `/plan`, `/system`;
 shorter product headers; shared header on `/receipts`; 44px targets; reserved space on `/cycle`;

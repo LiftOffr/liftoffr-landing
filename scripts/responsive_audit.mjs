@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Renders every funnel page at ten viewports and reports layout, tap-target,
+// Renders every funnel page at twelve viewports and reports layout, tap-target,
 // speed and link problems. Analytics and all non-GET requests are blocked, so a
 // run never pollutes GA4/Clarity/Vercel numbers or creates leads.
 //
@@ -23,7 +23,7 @@ const OUT = path.resolve(arg('--out', '/tmp/lo-audit'));
 const PAGES = arg('--pages', '/,/map,/map/thanks,/plan,/links,/receipts,/free,/cycle,/system').split(',');
 const VIEWPORTS = [
   [375, 667, 'phone SE', true], [393, 852, 'phone 15', true], [430, 932, 'phone max', true],
-  [344, 882, 'fold closed', true], [884, 1104, 'fold open', true], [768, 1024, 'iPad port', true],
+  [344, 882, 'fold closed', true], [884, 1104, 'fold open', true], [744, 1133, 'iPad mini', true], [768, 1024, 'iPad port', true], [820, 1180, 'iPad Air', true],
   [1024, 1366, 'iPad Pro', true], [1180, 820, 'iPad land', true],
   [1440, 900, 'laptop', false], [1920, 1080, 'wide', false],
 ];

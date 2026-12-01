@@ -1,7 +1,15 @@
 /* Public site system. Primitives generated from ~/liftoffr-brand/tokens.json. */
-/* Web fonts are linked from each page head (parallel load; no CSS-in-CSS chain). */
+/* Self-hosted (SIL OFL, licences in /fonts). No third-party request before first paint. */
+@font-face{font-family:'Archivo Black';font-style:normal;font-weight:400 900;font-display:swap;src:url(/fonts/archivo-black-latin.woff2) format('woff2');unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027,U+2030-203A,U+20AC,U+2122,U+2191,U+2193,U+2212}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 900;font-display:swap;src:url(/fonts/inter-latin-var.woff2) format('woff2');unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027,U+2030-203A,U+20AC,U+2122,U+2191,U+2193,U+2212}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 700;font-display:swap;src:url(/fonts/jetbrains-mono-latin-var.woff2) format('woff2');unicode-range:U+0020-007E,U+00A0-00FF,U+2010-2027,U+2030-203A,U+20AC,U+2122,U+2191,U+2193,U+2212}
+/* Size-matched fallbacks, so the swap does not move the page. */
+@font-face{font-family:'Archivo Black Fallback';font-weight:400 900;src:local('Arial Bold'),local('Arial-BoldMT');size-adjust:115.1%;ascent-override:76.4%;descent-override:18.2%;line-gap-override:0%}
+@font-face{font-family:'Inter Fallback';font-weight:100 599;src:local('Arial'),local('ArialMT');size-adjust:106.6%;ascent-override:91.0%;descent-override:22.5%;line-gap-override:0%}
+@font-face{font-family:'Inter Fallback';font-weight:600 900;src:local('Arial Bold'),local('Arial-BoldMT');size-adjust:102.1%;ascent-override:95.0%;descent-override:23.5%;line-gap-override:0%}
+@font-face{font-family:'JetBrains Mono Fallback';font-weight:100 800;src:local('Courier New'),local('CourierNewPSMT');size-adjust:100%;ascent-override:102%;descent-override:30%;line-gap-override:0%}
 :root {--lo-red:#e63946;--lo-green:#22c55e;--lo-green_alt:#26d07c;--lo-amber:#d9a441;--lo-bg:#080808;--lo-card:#111111;--lo-border:#1e1e1e;--lo-text:#ffffff;--lo-text_muted:#9ca3af;--lo-blue:#4d8df0;
---lo-body:'Inter',sans-serif;--lo-display:'Archivo Black',sans-serif;--lo-mono:'JetBrains Mono',monospace;
+--lo-body:'Inter','Inter Fallback',sans-serif;--lo-display:'Archivo Black','Archivo Black Fallback',sans-serif;--lo-mono:'JetBrains Mono','JetBrains Mono Fallback',monospace;
 --lo-radius:12px;--lo-content:1120px;}
 body.lo-public{--bg:var(--lo-bg);--card:var(--lo-card);--red:var(--lo-red);--green:var(--lo-green);--muted:var(--lo-text_muted);--ink:var(--lo-text);--border:var(--lo-border);--glass:var(--lo-card);background:var(--lo-bg);color:var(--lo-text);font-family:var(--lo-body)!important;margin:0;padding:0 0 48px;line-height:1.65;}
 .lo-public *{box-sizing:border-box}
@@ -37,10 +45,10 @@ body.lo-public{--bg:var(--lo-bg);--card:var(--lo-card);--red:var(--lo-red);--gre
 @media print{.lo-site-header{display:none}}
 /* The same founder identity follows readers between products and research. */
 .lo-brand-lockup{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
-.lo-site-header .lo-brand-name{font:9px/1.2 var(--lo-body);letter-spacing:.015em;color:var(--lo-text_muted)}
+.lo-site-header .lo-brand-name{font:12px/1.2 var(--lo-body);letter-spacing:.015em;color:var(--lo-text_muted)}
 .lo-public .lo-product-author{display:inline-flex;align-items:center;gap:12px;margin:0 0 26px;text-align:left;text-decoration:none;font:12px/1.5 var(--lo-body);color:var(--lo-text_muted)}
 .lo-product-author img{border-radius:50%;object-fit:cover;object-position:50% 22%;flex-shrink:0}
-.lo-product-author strong{color:var(--lo-text)}.lo-product-author small{display:block;font-size:11px}
+.lo-product-author strong{color:var(--lo-text)}.lo-product-author small{display:block;font-size:12px}
 
 .lo-author-photo{display:block;width:48px;height:48px;overflow:hidden;border-radius:50%;flex-shrink:0}.lo-author-photo img{transform:scale(1.65);transform-origin:50% 20%}
 
@@ -65,7 +73,7 @@ html{scroll-padding-top:110px}
 .lo-life-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .lo-life-grid figure{margin:0;min-width:0}
 .lo-life-grid img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;display:block;border-radius:4px}
-.lo-life-grid figcaption{font:11px/1.6 var(--lo-mono);padding:12px 0;color:var(--lo-text_muted);border-bottom:1px solid var(--lo-border)}
+.lo-life-grid figcaption{font:12px/1.6 var(--lo-mono);padding:12px 0;color:var(--lo-text_muted);border-bottom:1px solid var(--lo-border)}
 .lo-fit{margin:32px 0;padding:26px;border:1px solid var(--lo-border);border-radius:12px;background:var(--lo-card);text-align:left}
 .lo-fit h2{margin:10px 0 24px;font-size:clamp(23px,3vw,30px);line-height:1.25}
 .lo-fit-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
@@ -73,8 +81,8 @@ html{scroll-padding-top:110px}
 .lo-fit a{color:var(--lo-text);text-decoration:underline;text-underline-offset:4px}
 .lo-fit .lo-fit-note{font-size:12px;margin-top:24px;padding-top:16px;border-top:1px solid var(--lo-border)}
 @media(max-width:600px){.lo-life-heading{display:block}.lo-life-grid{grid-template-columns:1fr;gap:24px}.lo-life-grid img{max-height:460px;object-position:center}.lo-fit{padding:22px}.lo-fit-grid{grid-template-columns:1fr;gap:22px}}
-@media(max-width:600px){.lo-life-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.lo-life-grid figure:first-child{grid-column:1/-1}.lo-life-grid figure:first-child img{aspect-ratio:1/1;max-height:380px;object-position:50% 45%}.lo-life-grid figcaption{font-size:10px}}
-.lo-fit>.lo-kicker,.lo-life .lo-kicker{font:500 11px/1.6 var(--lo-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--lo-red)}
+@media(max-width:600px){.lo-life-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.lo-life-grid figure:first-child{grid-column:1/-1}.lo-life-grid figure:first-child img{aspect-ratio:1/1;max-height:380px;object-position:50% 45%}.lo-life-grid figcaption{font-size:12px}}
+.lo-fit>.lo-kicker,.lo-life .lo-kicker{font:500 12px/1.6 var(--lo-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--lo-red)}
 
 /* 2026-11-30 device pass: 44px touch targets and the mobile buy bar. */
 .lo-site-header .lo-nav-cta{display:inline-flex;align-items:center;min-height:44px}
@@ -88,3 +96,25 @@ html{scroll-padding-top:110px}
 @media(max-width:760px){.lo-sticky.on{display:flex}body.lo-public.lo-has-sticky{padding-bottom:96px}}
 .lo-desktop-links a{display:inline-flex;align-items:center;min-height:44px}.lo-desktop-links a::after{bottom:6px}
 .lo-public .lo-fit a,.lo-public .wrap p>a[data-dest]:not(.btn):not(.cta-btn),.lo-public footer p a{padding-block:13px}
+
+/* 2026-11-30 contrast pass. Brand red stays #e63946: white on it is 4.16:1, which passes only
+   as large bold text (18.66px+). Red buttons are 19px bold; the header button is an outline. */
+.lo-site-header .lo-logo{font-weight:700;font-size:22px}
+.lo-site-header .lo-nav-cta{background:transparent;border:1px solid var(--lo-red);color:var(--lo-text)}
+.lo-site-header .lo-nav-cta:hover{background:#e6394626}
+.lo-public :is(.lo-button,.cta-btn,.btn-red,.btn-red-xl,a.btn,.mp-btn,.mp-form button,.lh-final-btn,.lh-sticky a,.lo-sticky-btn):not(.lo-secondary):not(.ghost){font-size:19px;font-weight:800}
+.lo-public .lo-sticky a.lo-sticky-btn{font-size:19px;font-weight:800}
+/* Four-way proof menu: one row on wide screens, 2x2 on phones. */
+.lo-proofnav{max-width:900px;margin:0 auto;padding:18px 20px 0}
+.lo-proofnav-h{font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--lo-text_muted);margin-bottom:9px;text-align:center}
+.lo-proofnav-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.lo-proofnav-grid>*{display:flex;flex-direction:column;justify-content:center;min-height:52px;padding:8px 12px;border-radius:8px;background:#0d0d0d;border:1px solid var(--lo-border);color:#d0d0d0;font-size:13px;font-weight:800;line-height:1.35;text-decoration:none}
+.lo-proofnav-grid small{font-size:12px;font-weight:600;color:var(--lo-text_muted);margin-top:2px}
+.lo-proofnav-grid [aria-current]{background:#e639461f;border-color:#e6394673;color:#fff}
+@media(max-width:700px){.lo-proofnav{padding-top:12px}.lo-proofnav-grid{grid-template-columns:1fr 1fr}}
+/* Footer and utility links: full touch targets. */
+.lo-public :is(footer a,.footer-row a,a[href="/terms"],a[href="/privacy"]):not(p a){display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
+@media(max-width:400px){.lo-public :is(.lo-button,.cta-btn,.mp-btn){padding-inline:16px}.lo-homepage .lo-button{gap:10px}.lo-homepage .lo-hero-copy>.lo-kicker{letter-spacing:0!important;font-size:12px}}
+/* 2026-11-30: icons are inline SVG. Apple devices drew the arrow characters as colour emoji. */
+.lo-ico{display:inline-block;width:1em;height:1em;vertical-align:-.12em;flex-shrink:0}
+.case-outcome-icon .lo-ico,.check .lo-ico{width:1.2em;height:1.2em}

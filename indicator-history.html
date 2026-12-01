@@ -70,6 +70,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preload" href="/fonts/archivo-black-latin.woff2" as="font" type="font/woff2" crossorigin>
 <title>Bitcoin Cycle Top Indicator History — LiftOffr</title>
 <meta name="description" content="What all nine weighted components read at every Bitcoin cycle top and bottom since 2013 — the full historical table, free and checkable.">
 <meta name="robots" content="index, follow">
@@ -121,8 +122,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 }
 </script>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
 <!-- Google Analytics 4 -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-015PKWM24J"></script>
@@ -164,7 +163,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     --border: #1e1e1e;
     --text: #ffffff;
     --muted: #777777;
-    --font: 'Inter', sans-serif;
+    --font: 'Inter','Inter Fallback',sans-serif;
     --green: #22c55e;
     --amber: #f59e0b;
     --blue: #3b82f6;
@@ -199,7 +198,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   }
   .label {
     display: inline-block;
-    font-size: 11px; font-weight: 800;
+    font-size: 12px; font-weight: 800;
     letter-spacing: 1.8px; text-transform: uppercase;
     color: var(--red);
     margin-bottom: 16px;
@@ -290,7 +289,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .ind-table thead th {
     background: #111;
     color: #888;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 1px;
     text-transform: uppercase;
@@ -419,16 +418,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     footer { flex-direction: column; text-align: center; padding: 20px; }
   }
 </style>
-<link rel="stylesheet" href="/css/brand.css">
+<link rel="stylesheet" href="/css/brand.css?v=20261206">
 <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<script defer src="/js/consent.js?v=20261202"></script>
+<script defer src="/js/consent.js?v=20261203"></script>
   <script src="/js/attribution.js?v=20260825" defer></script>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
-<link rel="stylesheet" href="/css/site.css?v=20261202">
+<link rel="stylesheet" href="/css/site.css?v=20261207">
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body class="lo-public">
@@ -443,13 +440,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <!-- shared-site-header:end -->
 <!-- PROOF NAV (action #15) — four pages, one record. /receipts is canonical;
      the others are views onto it. Keep this block identical across all four. -->
-<div style="max-width:900px;margin:0 auto;padding:18px 20px 0;">
-  <div style="font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#777;margin-bottom:9px;text-align:center;">The proof, four ways &mdash; <span style="color:#bdbdbd;">/receipts is the complete one</span></div>
-  <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;">
-    <a href="/receipts" style="display:inline-block;padding:8px 14px;border-radius:8px;background:#0d0d0d;border:1px solid #1e1e1e;color:#bdbdbd;font-size:12.5px;font-weight:800;text-decoration:none;">The full record<span style="display:block;font-size:11px;font-weight:600;color:#777;margin-top:1px;">all 64 zone changes</span></a>
-    <a href="/proof" style="display:inline-block;padding:8px 14px;border-radius:8px;background:#0d0d0d;border:1px solid #1e1e1e;color:#bdbdbd;font-size:12.5px;font-weight:800;text-decoration:none;">Cycle by cycle<span style="display:block;font-size:11px;font-weight:600;color:#777;margin-top:1px;">2013 · 17 · 21 · 25</span></a>
-    <a href="/track-record" style="display:inline-block;padding:8px 14px;border-radius:8px;background:#0d0d0d;border:1px solid #1e1e1e;color:#bdbdbd;font-size:12.5px;font-weight:800;text-decoration:none;">The methodology<span style="display:block;font-size:11px;font-weight:600;color:#777;margin-top:1px;">what the backtest assumes</span></a>
-    <span style="display:inline-block;padding:8px 14px;border-radius:8px;background:rgba(230,57,70,0.12);border:1px solid rgba(230,57,70,0.45);color:#fff;font-size:12.5px;font-weight:800;">Indicator by indicator<span style="display:block;font-size:11px;font-weight:600;color:#9a9a9a;margin-top:1px;">every reading · you are here</span></span>
+<div class="lo-proofnav">
+  <div class="lo-proofnav-h">The proof, four ways &mdash; /receipts is the complete one</div>
+  <div class="lo-proofnav-grid">
+    <a href="/receipts">The full record<small>all 64 zone changes</small></a>
+    <a href="/proof">Cycle by cycle<small>2013 · 17 · 21 · 25</small></a>
+    <a href="/track-record">The methodology<small>what the backtest assumes</small></a>
+    <span aria-current="page">Indicator by indicator<small>every reading · you are here</small></span>
   </div>
 </div>
 
@@ -673,7 +670,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <td><div class="ind-name">Pi Cycle Top</div><div class="ind-threshold">111-MA crosses 2× 350-MA</div></td>
           <td><span class="ind-reading" style="color:var(--red);">Fired Apr 12</span><div class="ind-detail">2 days before April peak</div></td>
           <td><span class="ind-reading" style="color:#666;">Did not fire</span><div class="ind-detail">MAs did not re-cross</div></td>
-          <td><span class="status status-early">⚠ Early (April)</span></td>
+          <td><span class="status status-early">⚠︎ Early (April)</span></td>
         </tr>
         <tr>
           <td><div class="ind-name">MVRV Z-Score</div><div class="ind-threshold">≥ 7 = exit zone</div></td>
@@ -685,13 +682,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <td><div class="ind-name">Puell Multiple</div><div class="ind-threshold">≥ 4 = miners overpaid</div></td>
           <td><span class="ind-reading" style="color:var(--red);">~5–6</span><div class="ind-detail">Above top signal threshold</div></td>
           <td><span class="ind-reading" style="color:var(--amber);">~3–3.5</span><div class="ind-detail">Below top threshold</div></td>
-          <td><span class="status status-early">⚠ April only</span></td>
+          <td><span class="status status-early">⚠︎ April only</span></td>
         </tr>
         <tr>
           <td><div class="ind-name">Rainbow Chart</div><div class="ind-threshold">Red / dark-red band</div></td>
           <td><span class="ind-reading" style="color:var(--red);">Dark orange / red</span><div class="ind-detail">Near maximum bubble band</div></td>
           <td><span class="ind-reading" style="color:var(--amber);">Orange band</span><div class="ind-detail">Elevated but below red</div></td>
-          <td><span class="status status-early">⚠ Partial</span></td>
+          <td><span class="status status-early">⚠︎ Partial</span></td>
         </tr>
         <tr>
           <td><div class="ind-name">2Y MA Multiplier</div><div class="ind-threshold">≥ 5× the 2-year MA</div></td>
@@ -703,7 +700,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <td><div class="ind-name">Fear &amp; Greed Index</div><div class="ind-threshold">≥ 90 = extreme greed</div></td>
           <td><span class="ind-reading" style="color:var(--red);">~90</span><div class="ind-detail">Extreme greed at April peak</div></td>
           <td><span class="ind-reading" style="color:var(--amber);">~75–80</span><div class="ind-detail">High, but not extreme greed</div></td>
-          <td><span class="status status-early">⚠ April fired</span></td>
+          <td><span class="status status-early">⚠︎ April fired</span></td>
         </tr>
         <tr>
           <td><div class="ind-name">Google Trends</div><div class="ind-threshold">≥ 80 = peak retail interest</div></td>
@@ -763,7 +760,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <td><div class="ind-name">Rainbow Chart</div><div class="ind-threshold">Red / dark-red band</div></td>
           <td><span class="ind-reading" style="color:var(--amber);">Orange band</span></td>
           <td><span class="ind-detail">CBBI-normalized 0.86; elevated but below maximum bubble</span></td>
-          <td><span class="status status-early">⚠ Partial</span></td>
+          <td><span class="status status-early">⚠︎ Partial</span></td>
         </tr>
         <tr>
           <td><div class="ind-name">2Y MA Multiplier</div><div class="ind-threshold">≥ 5× the 2-year MA</div></td>
@@ -814,67 +811,67 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <tbody>
       <tr>
         <td><strong>CBBI</strong></td>
-        <td style="text-align:center;"><span class="status status-fired" style="font-size:11px;">✓</span></td>
-        <td style="text-align:center;"><span class="status status-fired" style="font-size:11px;">✓</span></td>
-        <td style="text-align:center;"><span class="status status-fired" style="font-size:11px;">✓</span></td>
-        <td style="text-align:center;"><span class="status status-fired" style="font-size:11px;">✓</span></td>
-        <td style="text-align:center;"><span class="status status-fired" style="font-size:11px;">✓</span></td>
+        <td style="text-align:center;"><span class="status status-fired" style="font-size:12px;">✓</span></td>
+        <td style="text-align:center;"><span class="status status-fired" style="font-size:12px;">✓</span></td>
+        <td style="text-align:center;"><span class="status status-fired" style="font-size:12px;">✓</span></td>
+        <td style="text-align:center;"><span class="status status-fired" style="font-size:12px;">✓</span></td>
+        <td style="text-align:center;"><span class="status status-fired" style="font-size:12px;">✓</span></td>
       </tr>
       <tr>
         <td><strong>Pi Cycle Top</strong></td>
-        <td style="text-align:center;"><span class="status status-fired" style="font-size:11px;">✓</span></td>
-        <td style="text-align:center;"><span class="status status-fired" style="font-size:11px;">✓ Exact</span></td>
-        <td style="text-align:center;"><span class="status status-early" style="font-size:11px;">⚠ 2 days early</span></td>
-        <td style="text-align:center;"><span class="status status-miss" style="font-size:11px;">✗ Missed</span></td>
-        <td style="text-align:center;"><span class="status status-miss" style="font-size:11px;">✗ Missed</span></td>
+        <td style="text-align:center;"><span class="status status-fired" style="font-size:12px;">✓</span></td>
+        <td style="text-align:center;"><span class="status status-fired" style="font-size:12px;">✓ Exact</span></td>
+        <td style="text-align:center;"><span class="status status-early" style="font-size:12px;">⚠︎ 2 days early</span></td>
+        <td style="text-align:center;"><span class="status status-miss" style="font-size:12px;">✗ Missed</span></td>
+        <td style="text-align:center;"><span class="status status-miss" style="font-size:12px;">✗ Missed</span></td>
       </tr>
       <tr>
         <td><strong>MVRV Z-Score</strong></td>
-        <td style="text-align:center;"><span class="status status-fired" style="font-size:11px;">✓</span></td>
-        <td style="text-align:center;"><span class="status status-fired" style="font-size:11px;">✓</span></td>
-        <td style="text-align:center;"><span class="status status-fired" style="font-size:11px;">✓</span></td>
-        <td style="text-align:center;"><span class="status status-early" style="font-size:11px;">⚠ Partial</span></td>
-        <td style="text-align:center;"><span class="status status-fired" style="font-size:11px;">✓</span></td>
+        <td style="text-align:center;"><span class="status status-fired" style="font-size:12px;">✓</span></td>
+        <td style="text-align:center;"><span class="status status-fired" style="font-size:12px;">✓</span></td>
+        <td style="text-align:center;"><span class="status status-fired" style="font-size:12px;">✓</span></td>
+        <td style="text-align:center;"><span class="status status-early" style="font-size:12px;">⚠︎ Partial</span></td>
+        <td style="text-align:center;"><span class="status status-fired" style="font-size:12px;">✓</span></td>
       </tr>
       <tr>
         <td><strong>Puell Multiple</strong></td>
-        <td style="text-align:center;"><span class="status status-fired" style="font-size:11px;">✓</span></td>
-        <td style="text-align:center;"><span class="status status-fired" style="font-size:11px;">✓</span></td>
-        <td style="text-align:center;"><span class="status status-fired" style="font-size:11px;">✓</span></td>
-        <td style="text-align:center;"><span class="status status-miss" style="font-size:11px;">✗ Below threshold</span></td>
-        <td style="text-align:center;"><span class="status status-fired" style="font-size:11px;">✓</span></td>
+        <td style="text-align:center;"><span class="status status-fired" style="font-size:12px;">✓</span></td>
+        <td style="text-align:center;"><span class="status status-fired" style="font-size:12px;">✓</span></td>
+        <td style="text-align:center;"><span class="status status-fired" style="font-size:12px;">✓</span></td>
+        <td style="text-align:center;"><span class="status status-miss" style="font-size:12px;">✗ Below threshold</span></td>
+        <td style="text-align:center;"><span class="status status-fired" style="font-size:12px;">✓</span></td>
       </tr>
       <tr>
         <td><strong>Rainbow Chart</strong></td>
-        <td style="text-align:center;"><span class="status status-fired" style="font-size:11px;">✓</span></td>
-        <td style="text-align:center;"><span class="status status-fired" style="font-size:11px;">✓</span></td>
-        <td style="text-align:center;"><span class="status status-early" style="font-size:11px;">⚠ Partial</span></td>
-        <td style="text-align:center;"><span class="status status-early" style="font-size:11px;">⚠ Partial</span></td>
-        <td style="text-align:center;"><span class="status status-early" style="font-size:11px;">⚠ Partial</span></td>
+        <td style="text-align:center;"><span class="status status-fired" style="font-size:12px;">✓</span></td>
+        <td style="text-align:center;"><span class="status status-fired" style="font-size:12px;">✓</span></td>
+        <td style="text-align:center;"><span class="status status-early" style="font-size:12px;">⚠︎ Partial</span></td>
+        <td style="text-align:center;"><span class="status status-early" style="font-size:12px;">⚠︎ Partial</span></td>
+        <td style="text-align:center;"><span class="status status-early" style="font-size:12px;">⚠︎ Partial</span></td>
       </tr>
       <tr>
         <td><strong>2Y MA Multiplier</strong></td>
-        <td style="text-align:center;"><span class="status status-fired" style="font-size:11px;">✓</span></td>
-        <td style="text-align:center;"><span class="status status-fired" style="font-size:11px;">✓</span></td>
-        <td style="text-align:center;"><span class="status status-miss" style="font-size:11px;">✗ Did not reach 5×</span></td>
-        <td style="text-align:center;"><span class="status status-miss" style="font-size:11px;">✗ Did not reach 5×</span></td>
-        <td style="text-align:center;"><span class="status status-fired" style="font-size:11px;">✓ Top zone</span></td>
+        <td style="text-align:center;"><span class="status status-fired" style="font-size:12px;">✓</span></td>
+        <td style="text-align:center;"><span class="status status-fired" style="font-size:12px;">✓</span></td>
+        <td style="text-align:center;"><span class="status status-miss" style="font-size:12px;">✗ Did not reach 5×</span></td>
+        <td style="text-align:center;"><span class="status status-miss" style="font-size:12px;">✗ Did not reach 5×</span></td>
+        <td style="text-align:center;"><span class="status status-fired" style="font-size:12px;">✓ Top zone</span></td>
       </tr>
       <tr>
-        <td><strong>Fear &amp; Greed</strong> <span style="font-size:10px;color:#777;font-weight:600;">0% weight</span></td>
-        <td style="text-align:center;"><span class="status status-na" style="font-size:11px;">— N/A</span></td>
-        <td style="text-align:center;"><span class="status status-na" style="font-size:11px;">— N/A</span></td>
-        <td style="text-align:center;"><span class="status status-fired" style="font-size:11px;">✓</span></td>
-        <td style="text-align:center;"><span class="status status-early" style="font-size:11px;">⚠ Partial</span></td>
-        <td style="text-align:center;"><span class="status status-miss" style="font-size:11px;">✗ Only 71</span></td>
+        <td><strong>Fear &amp; Greed</strong> <span style="font-size:12px;color:#777;font-weight:600;">0% weight</span></td>
+        <td style="text-align:center;"><span class="status status-na" style="font-size:12px;">— N/A</span></td>
+        <td style="text-align:center;"><span class="status status-na" style="font-size:12px;">— N/A</span></td>
+        <td style="text-align:center;"><span class="status status-fired" style="font-size:12px;">✓</span></td>
+        <td style="text-align:center;"><span class="status status-early" style="font-size:12px;">⚠︎ Partial</span></td>
+        <td style="text-align:center;"><span class="status status-miss" style="font-size:12px;">✗ Only 71</span></td>
       </tr>
       <tr>
-        <td><strong>Google Trends</strong> <span style="font-size:10px;color:#777;font-weight:600;">0% weight</span></td>
-        <td style="text-align:center;"><span class="status status-early" style="font-size:11px;">⚠ Partial</span></td>
-        <td style="text-align:center;"><span class="status status-fired" style="font-size:11px;">✓</span></td>
-        <td style="text-align:center;"><span class="status status-early" style="font-size:11px;">⚠ Partial</span></td>
-        <td style="text-align:center;"><span class="status status-fired" style="font-size:11px;">✓</span></td>
-        <td style="text-align:center;"><span class="status status-miss" style="font-size:11px;">✗ Below 2021</span></td>
+        <td><strong>Google Trends</strong> <span style="font-size:12px;color:#777;font-weight:600;">0% weight</span></td>
+        <td style="text-align:center;"><span class="status status-early" style="font-size:12px;">⚠︎ Partial</span></td>
+        <td style="text-align:center;"><span class="status status-fired" style="font-size:12px;">✓</span></td>
+        <td style="text-align:center;"><span class="status status-early" style="font-size:12px;">⚠︎ Partial</span></td>
+        <td style="text-align:center;"><span class="status status-fired" style="font-size:12px;">✓</span></td>
+        <td style="text-align:center;"><span class="status status-miss" style="font-size:12px;">✗ Below 2021</span></td>
       </tr>
     </tbody>
   </table>
@@ -888,7 +885,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <p>The daily brief tells you what each indicator is reading right now, what the confluence verdict is, and what it means for your position — in 3 minutes at 8am MT.</p>
   <a href="/plan" rel="noopener" class="btn-red-xl">Get the plan — $29 once →</a>
   <div class="trust-row">
-    <span>🛡️ 30-day refund</span><span class="dot">·</span>
+    <span><svg class="lo-ico" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><path d="M8 2 13 4v4c0 3-2.2 5-5 6-2.8-1-5-3-5-6V4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> 30-day refund</span><span class="dot">·</span>
     <span>Instant Discord access</span>
   </div>
 </div>
@@ -897,7 +894,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <footer>
   <a href="/" aria-label="LiftOffr home" style="text-decoration:none;"><span class="lo-logo" style="font-size:20px;"><span class="lo-lift">lift</span><span class="lo-offr">offr</span></span></a>
   <div>© 2026 LiftOffr</div>
-  <div style="display:flex;gap:14px;font-size:11px;flex-wrap:wrap;">
+  <div style="display:flex;gap:14px;font-size:12px;flex-wrap:wrap;">
     <a href="/blog" style="color:#555;">Blog</a>
     <span style="color:#333;">·</span>
     <a href="/indicator-history" style="color:#555;">Indicator History</a>
