@@ -66,6 +66,11 @@
       "permanent": false
     },
     {
+      "source": "/lo",
+      "destination": "/map?utm_source=instagram&utm_medium=bio&utm_campaign=cycle_map&utm_content=liftoffr_bio",
+      "permanent": false
+    },
+    {
       "source": "/yt",
       "destination": "/links?utm_source=youtube&utm_medium=bio&utm_campaign=links&utm_content=yt_bio",
       "permanent": false
