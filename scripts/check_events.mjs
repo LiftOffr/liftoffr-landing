@@ -17,7 +17,8 @@ const CLICKS = [
   ['/map/thanks', '[data-cta-slot=map_thanks_pdf]'],
   ['/links', '[data-cta=hub_map]'],
   ['/cycle', '[data-cta-slot=cycle_map]'],
-  ['/receipts', '[data-cta-slot=receipts_map]'],
+  ['/receipts', '[data-cta-slot=receipts_map]', 'receipts_map'],
+  ...['/', '/map', '/map/thanks', '/plan', '/links', '/receipts', '/free', '/cycle', '/system'].map(p => [p, '.lo-menu [data-cta-slot=menu_map]', 'menu_map']),
   ['/plan', '.hero-cta .cta-btn'],
   ['/plan', '#stickyBuy a'],
   ['/links', '.lh-final-btn'],
@@ -52,7 +53,7 @@ async function open(route) {
 // dataLayer holds gtag() argument objects: ['event', name, params]
 const events = page => page.evaluate(() => (window.dataLayer || []).map(a => a && a[0] === 'event' ? `${a[1]}${a[2] && a[2].cta_position ? '[' + a[2].cta_position + ']' : ''}` : null).filter(Boolean));
 
-for (const [route, selector] of CLICKS) {
+for (const [route, selector, position] of CLICKS) {
   const { ctx, page } = await open(route);
   let line = `${route.padEnd(12)} ${selector.padEnd(40)}`;
   if (!(await page.$(selector))) { console.log(line, 'absent', fail('element missing')); await ctx.close(); continue; }
@@ -73,6 +74,7 @@ for (const [route, selector] of CLICKS) {
   const n = e => fired.filter(x => x.startsWith(e)).length;
   let verdict = '';
   if (n('cta_clicked') !== 1) verdict += fail(`cta_clicked x${n('cta_clicked')}`);
+  if (position && !fired.includes(`cta_clicked[${position}]`)) verdict += fail(`want position ${position}`);
   const want = CHECKOUT.has(`${route} ${selector}`) ? 1 : 0;
   if (n('begin_checkout') !== want) verdict += fail(`begin_checkout x${n('begin_checkout')}, want ${want}`);
   if (/SHOWN|NEVER/.test(sticky)) verdict += fail('sticky bar');
@@ -80,15 +82,17 @@ for (const [route, selector] of CLICKS) {
   await ctx.close();
 }
 
-{ // email capture on /map
+{ // email capture on /map: needs the capture event AND the redirect
   const { ctx, page } = await open('/map');
-  const before = (await events(page)).length;
+  const seen = [];
+  await page.exposeFunction('__seen', e => { seen.push(e); });
+  await page.evaluate(() => { const push = window.dataLayer.push; window.dataLayer.push = function (a) { if (a && a[0] === 'event') window.__seen(a[1]); return push.apply(this, arguments); }; });
   await page.fill('input[type=email]', 'audit@example.com');
   await page.click('.mp-form button');
-  await page.waitForTimeout(250);
-  let after = [];
-  try { after = (await events(page)).slice(before); } catch { /* page already moved to /map/thanks */ }
-  console.log('/map         email sign-up (stubbed)'.padEnd(54), after.join(', ') || `navigated to ${new URL(page.url()).pathname}`, new URL(page.url()).pathname === '/map/thanks' || after.length ? '' : fail('no sign-up event or redirect'));
+  await page.waitForURL('**/map/thanks*', { timeout: 5000 }).catch(() => {});
+  const landed = new URL(page.url()).pathname;
+  const verdict = (seen.filter(e => e === 'lead_captured').length === 1 ? '' : fail('lead_captured not sent once')) + (landed === '/map/thanks' ? '' : fail(`stayed on ${landed}`));
+  console.log('/map         email sign-up (stubbed)'.padEnd(54), seen.join(', '), '->', landed, verdict);
   await ctx.close();
 }
 await browser.close();
