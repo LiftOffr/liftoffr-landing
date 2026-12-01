@@ -85,3 +85,18 @@ Merged current `main` (33a56bf) first. Rule set before the run: no Lighthouse me
 
 On `/map/thanks` the largest element is now the offer paragraph instead of the cover image; two of three runs painted later.
 Run-to-run noise is possible but not shown. The map PDF preview was refreshed separately (33a56bf).
+
+## Re-check 2026-12-01 (run 3523c8515836): gates pass, held on the review rule
+Merged `main` (b54af3d); `vercel.json`, `api/`, `.well-known`, `middleware.js` identical to main.
+The `/map/thanks` dip is gone: main's self-hosted fonts fixed it, no page change needed.
+
+| Check | Result |
+|---|---|
+| Lighthouse median of 5, local compressed, main -> branch | `/map/thanks` 99 -> 99 (2.03s both), `/plan` 99 -> 99 (2.10s both), `/cycle` 96 -> 96 (2.35s -> 2.48s, ranges overlap). Last code change re-measured on the first two only |
+| Tests | 25 files pass (attribution 42 + 25); `verify_attribution_links.py` fails the same on main (expects the retired `/checklist` redirect) |
+| 108-render audit (before the last script change) | 0 overflow, 0 small targets, 0 covered buttons, 0 errors, no broken links, max shift 0.021 |
+| Events | pass, and the check now fails on missing, duplicate or misnamed events; menu map link counted once on 48/48 pages (real clicks) |
+| India price on `/map/thanks` | INR plan and 799 rupees in Asia/Kolkata, $29 in Denver |
+| Review (OpenAI, 3 rounds) | fail, fail, fail. Round 3: one medium (menu map click uncounted on 19 pages) and one low. Both addressed after round 3; that fix is not reviewed |
+
+Not done: live Lighthouse, Vercel events on the live site (need promotion). Rollback target: `dpl_9H5xtokCvdCm1hHGsDDHHNntjC8o` (b54af3d).

@@ -55,3 +55,22 @@
     if (typeof window.track === 'function') window.track('product_path_selected', {path_choice: choice, page: location.pathname});
   });
 })();
+
+/* Shared-menu Cycle Map link: count it on pages whose own listener does not cover /map.
+ * Runs after the page listeners and stays silent if one already sent cta_clicked. */
+(function () {
+  if (window.__loMenuMapStarted) return;
+  window.__loMenuMapStarted = true;
+  var seen = 0;
+  function count() {
+    return (window.dataLayer || []).filter(function (a) { return a && a[0] === 'event' && a[1] === 'cta_clicked'; }).length;
+  }
+  function link(e) { return e.target && e.target.closest && e.target.closest('.lo-menu a[data-cta="menu_map"]'); }
+  window.addEventListener('click', function (e) { if (link(e)) seen = count(); }, true);
+  window.addEventListener('click', function (e) {
+    var a = link(e);
+    if (!a || count() !== seen) return;
+    var send = window.track || (window.gtag && function (n, p) { window.gtag('event', n, p); });
+    if (send) send('cta_clicked', { cta_text: (a.textContent || '').trim().slice(0, 80), cta_position: 'menu_map', destination: 'map', page: location.pathname });
+  });
+})();
