@@ -3,6 +3,30 @@
 // Updated by youtube_intel.py LaunchAgent on torin's Mac.
 export default [
   {
+    "video_id": "QJqi3K_V_Os",
+    "channel_name": "Benjamin Cowen",
+    "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
+    "title": "Investing Through the Cycles | Inaugural Conference \u2013 Miami 2026",
+    "published": "2026-12-02T19:22:01+00:00",
+    "processed_at": "2026-12-02T20:25:53.170237+00:00",
+    "url": "https://www.youtube.com/watch?v=QJqi3K_V_Os",
+    "outlook": "mixed",
+    "confidence": "low",
+    "timeframe": "cycle",
+    "key_levels": [],
+    "indicators_mentioned": [
+      "onchain data"
+    ],
+    "key_points": [
+      "Market direction is driven primarily by human emotion and cycles of social mood (greed, euphoria, pessimism) rather than news or fundamentals",
+      "Macroeconomic cycles must be understood in context to anticipate upcoming market turns and collapses",
+      "Historical precedent shows major market collapses are often preceded by speculative manias, with some markets taking decades to recover",
+      "On-chain data provides insight into underlying market structure beneath price action",
+      "Preparedness and flexibility of conviction are necessary since major financial disruptions can happen suddenly and unexpectedly"
+    ],
+    "summary": "The discussion frames markets as driven less by fundamentals and more by recurring cycles of human emotion, optimism, and fear, with historical examples showing how speculative peaks can be followed by prolonged drawdowns. The emphasis is on maintaining preparedness and flexible conviction for a potential major market collapse, while using on-chain data to understand the structural layer beneath price movements rather than making specific near-term price predictions."
+  },
+  {
     "video_id": "kSEUoL-VPI4",
     "channel_name": "Benjamin Cowen",
     "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
@@ -1564,36 +1588,5 @@ export default [
       "The comparison to 2014 is reinforced by the prior correct call that rising ISM would coincide with falling Bitcoin, mirroring 2014 conditions"
     ],
     "summary": "Bitcoin's recent golden cross historically precedes a correction, with 10-15% pullbacks common even in ongoing bull markets, pointing to a likely drop into the 70-75K range. The critical distinction going forward is whether the subsequent bounce establishes a higher high, supporting the bull case, or a lower high, which would echo the 2014-2015 bear market pattern and suggest the cycle low is still ahead."
-  },
-  {
-    "video_id": "3BL-YrZxTZI",
-    "channel_name": "Benjamin Cowen",
-    "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
-    "title": "Has the Fed Been Making A Mistake?",
-    "published": "2026-09-11T19:22:54+00:00",
-    "processed_at": "2026-09-14T14:09:51.147810+00:00",
-    "url": "https://www.youtube.com/watch?v=3BL-YrZxTZI",
-    "outlook": "bearish",
-    "confidence": "medium",
-    "timeframe": "weeks",
-    "key_levels": [
-      78000
-    ],
-    "indicators_mentioned": [
-      "Golden Cross",
-      "10-year yield",
-      "2-year yield",
-      "Fed funds rate",
-      "30-year yield"
-    ],
-    "key_points": [
-      "The Fed has refused to raise rates despite the 2-year yield rising since February, and historically the Fed funds rate follows the 2-year yield, creating a growing disconnect",
-      "Rising oil prices and a declining unemployment rate suggest inflation risk is building, yet the Fed is holding rates due to political pressure rather than data",
-      "Because the Fed refuses to act, the long end of the yield curve (10-year, 30-year) is being pushed higher by bond market vigilantes, which pressures risk assets like Bitcoin",
-      "Treasury intervention via bond buybacks is being tested and overwhelmed by the market, showing artificial suppression of long yields is not working while yields keep climbing",
-      "Extremely elevated uncertainty around the September rate decision (near 50/50 odds just over a week out) historically leads to more violent market reactions once resolved",
-      "A rate hike, while painful for long-duration risk assets in the short term, reflects economic strength and is necessary to prevent a renewed inflationary spiral"
-    ],
-    "summary": "Rising long-end yields, driven by the Fed's refusal to hike despite resurgent inflation signals and a tightening labor market, are creating headwinds for risk assets including Bitcoin. Elevated uncertainty into the near-term Fed decision raises the odds of a sharp market reaction once resolved, with continued Fed inaction likely to keep pressuring yields higher and weighing on Bitcoin's price in the interim."
   }
 ];
