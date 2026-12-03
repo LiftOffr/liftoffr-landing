@@ -201,12 +201,23 @@ html[data-v="b"] .vb{display:block}
     var top = Date.UTC(2025,9,6), d = Math.floor((Date.now()-top)/86400000);
     var el = document.getElementById('mpDays'); if (el) el.textContent = d;
     Array.prototype.forEach.call(document.querySelectorAll('.mpDaysB'), function(x){ x.textContent = d; });
+    // The box stays hidden until the live Score arrives, so a stale number never shows.
+    // If it has not arrived in 4 s (or fails), show a link to the live page instead.
+    var box = document.getElementById('mpScoreBox'), done = false;
+    function unavailable(){
+      if (done || !box) return; done = true;
+      box.innerHTML = '<div><small>Today\'s LiftOffr Score is on the <a href="/cycle" data-cta-slot="map_score_fallback" style="color:#fff;text-decoration:underline">live Score page</a> · day ' + d + ' after the October 2025 top</small></div>';
+      box.style.visibility = 'visible';
+    }
+    var timer = setTimeout(unavailable, 4000);
     fetch('/api/cycle-score').then(function(r){return r.ok?r.json():null}).then(function(j){
-      if (!j || typeof j.score !== 'number') return;
+      if (done) return;
+      if (!j || typeof j.score !== 'number') return unavailable();
+      done = true; clearTimeout(timer);
       var s=document.getElementById('mpScore'), z=document.getElementById('mpZone');
       if (s) s.textContent = j.score.toFixed(1); if (z && j.zone) z.textContent = j.zone;
-      var box = document.getElementById('mpScoreBox'); if (box) box.style.visibility = 'visible';
-    }).catch(function(){});
+      if (box) box.style.visibility = 'visible';
+    }).catch(unavailable);
   })();
 </script>
 <script>
