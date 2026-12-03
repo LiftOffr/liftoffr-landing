@@ -76,6 +76,28 @@ export function ownOrigin(headers = {}) {
   return OWN_ORIGINS.has(String(headers.origin || "").toLowerCase());
 }
 
+// Best-effort flood limit for arrival pings, per server instance and in memory
+// only: the connection address is hashed with a per-instance random salt, kept
+// for at most WINDOW_MS, never sent anywhere and never written down. It cannot
+// stop a determined forger (instances do not share memory); it stops one
+// browser or script from filling the counts.
+const SALT = crypto.randomBytes(16);
+const WINDOW_MS = 10 * 60 * 1000, MAX_PER_WINDOW = 12, MAX_KEYS = 5000;
+const recent = new Map();
+export function arrivalAllowed(headers = {}, now = Date.now()) {
+  const ip = String(headers["x-real-ip"] || String(headers["x-forwarded-for"] || "").split(",")[0] || "").trim();
+  if (!ip) return false;
+  const key = crypto.createHash("sha256").update(SALT).update(ip).digest("base64").slice(0, 16);
+  const e = recent.get(key);
+  if (!e || now - e.t > WINDOW_MS) {
+    if (recent.size >= MAX_KEYS) for (const [k, v] of recent) if (now - v.t > WINDOW_MS || recent.size >= MAX_KEYS) recent.delete(k);
+    recent.set(key, { t: now, n: 1 });
+    return true;
+  }
+  e.n += 1;
+  return e.n <= MAX_PER_WINDOW;
+}
+
 export function entryTag({ source, medium, content, referrer } = {}) {
   const low = (v) => (typeof v === "string" ? v.toLowerCase().trim() : "");
   const s = low(source), m = low(medium), c = low(content), r = low(referrer);

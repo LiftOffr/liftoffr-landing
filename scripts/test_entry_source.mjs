@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { entryTag, ENTRY_TAGS, funnelEventName, pageFrom, mediumFrom } from '../api/_funnel.js';
+import { entryTag, ENTRY_TAGS, funnelEventName, pageFrom, mediumFrom, arrivalAllowed } from '../api/_funnel.js';
 import subscribe from '../api/subscribe.js';
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const cfg = JSON.parse(read('vercel.json'));
@@ -45,7 +45,7 @@ test('entry ping forwards only the tag, page and country; bots are ignored', asy
   process.env = { ...oldEnv, GA4_MEASUREMENT_ID: 'G-TEST', GA4_API_SECRET: 'x' };
   global.fetch = async (u, o) => { calls.push(JSON.parse(o.body)); return { ok: true, status: 204 }; };
   const run = async (ua, origin = 'https://liftoffr.com') => { const r = { status(n) { this.code = n; return this; }, end() { return this; }, setHeader() {} };
-    await subscribe({ method: 'POST', url: '/api/subscribe', headers: { 'user-agent': ua, 'x-vercel-ip-country': 'US', ...(origin ? { origin } : {}) }, body: { ping: 'entry', s: 'instagram', m: 'bio', c: 'bio_link', r: 'secret.example', p: '/map' } }, r); return r; };
+    await subscribe({ method: 'POST', url: '/api/subscribe', headers: { 'user-agent': ua, 'x-vercel-ip-country': 'US', 'x-real-ip': '203.0.113.7', ...(origin ? { origin } : {}) }, body: { ping: 'entry', s: 'instagram', m: 'bio', c: 'bio_link', r: 'secret.example', p: '/map' } }, r); return r; };
   try {
     assert.equal((await run('Mozilla/5.0 (iPhone) Instagram 300')).code, 204);
     assert.equal(calls.length, 1); assert.equal(calls[0].events[0].name, 'fp_entry_igbio');
@@ -73,6 +73,7 @@ test('entry.js counts outside arrivals once and nothing else', () => {
   assert.equal(run({ url, type: 'reload' }).length, 0);
   assert.equal(run({ url, type: 'back_forward' }).length, 0);
   assert.equal(run({ url, qa: '1' }).length, 0);
+  assert.equal(run({ url: url + '&qa=1' }).length, 0, 'qa in the URL when storage is blocked');
   assert.doesNotMatch(read('js/entry.js'), /localStorage|cookie\s*=|setItem/);
 });
 
@@ -85,6 +86,16 @@ test('map sign-ups are unchanged: one fp_map_signup count, no source event', asy
     await subscribe({ method: 'POST', url: '/api/subscribe', headers: { host: 'x.test', 'user-agent': 'Mozilla/5.0' }, body: { email: 'a@example.test', magnet: 'map', v: 'a', utm_source: 'instagram', utm_medium: 'bio' } }, r);
     assert.deepEqual(names, ['fp_map_signup_a']);
   } finally { process.env = oldEnv; global.fetch = oldFetch; }
+});
+
+test('arrival flood limit: per connection, in memory, resets after the window', () => {
+  const h = (ip) => ({ 'x-forwarded-for': ip + ', 10.0.0.1' }), t0 = 1e12;
+  let ok = 0; for (let i = 0; i < 20; i++) ok += arrivalAllowed(h('198.51.100.1'), t0 + i);
+  assert.equal(ok, 12);
+  assert.ok(arrivalAllowed(h('198.51.100.2'), t0 + 30), 'another connection is not affected');
+  assert.ok(arrivalAllowed(h('198.51.100.1'), t0 + 11 * 60 * 1000), 'window resets');
+  assert.equal(arrivalAllowed({}, t0), false, 'no address, no count');
+  assert.doesNotMatch(readFileSync(new URL('../api/_funnel.js', import.meta.url), 'utf8').split('export async function sendFunnelEvent')[1], /ip|forwarded/i, 'the address never reaches GA4');
 });
 
 test('every reel landing page loads entry.js once', () => {

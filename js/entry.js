@@ -11,6 +11,7 @@
   try {
     if (window.__loEntry) return;
     window.__loEntry = true;
+    if (new URL(location.href).searchParams.get('qa') === '1') return; // js/qa.js falls back to the URL when storage is blocked
     try { if (sessionStorage.getItem('liftoffr_qa') === '1') return; } catch (e) {}
     var bare = function (h) { return String(h || '').replace(/^www\./, '').toLowerCase(); };
     var ref = '';
