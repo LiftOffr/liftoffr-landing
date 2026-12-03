@@ -22,7 +22,7 @@ test('each reel path gets its own tag', () => {
   assert.equal(entryTag({ referrer: 'l.instagram.com' }), 'refinstagram');
   assert.equal(entryTag({ referrer: 'www.google.co.in' }), 'refsearch');
   assert.equal(entryTag({ referrer: 'netflix.com' }), 'refother', 'not matched as x.com');
-  assert.equal(entryTag({ source: 'google.com', medium: 'referral' }), 'refsearch', 'attribution.js stores untagged arrivals as hostnames');
+  assert.equal(entryTag({ source: 'instagram', medium: 'referral', referrer: 'l.instagram.com' }), 'igother', 'a referral medium keeps its source');
   assert.equal(entryTag({ source: { toString: 1 }, medium: 3, referrer: [] }), 'direct', 'non-string input cannot throw');
   assert.equal(entryTag({ referrer: 'notgoogle.com' }), 'refother');
   assert.equal(entryTag({ source: 'liftoffr', medium: 'map_page' }), 'site');
@@ -90,8 +90,8 @@ test('map sign-ups are unchanged: one fp_map_signup count, no source event', asy
 
 test('arrival flood limit: per connection, in memory, resets after the window', () => {
   const h = (ip) => ({ 'x-forwarded-for': ip + ', 10.0.0.1' }), t0 = 1e12;
-  let ok = 0; for (let i = 0; i < 20; i++) ok += arrivalAllowed(h('198.51.100.1'), t0 + i);
-  assert.equal(ok, 12);
+  let ok = 0; for (let i = 0; i < 80; i++) ok += arrivalAllowed(h('198.51.100.1'), t0 + i);
+  assert.equal(ok, 60);
   assert.ok(arrivalAllowed(h('198.51.100.2'), t0 + 30), 'another connection is not affected');
   assert.ok(arrivalAllowed(h('198.51.100.1'), t0 + 11 * 60 * 1000), 'window resets');
   assert.equal(arrivalAllowed({}, t0), false, 'no address, no count');

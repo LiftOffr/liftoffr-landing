@@ -78,15 +78,16 @@ export function ownOrigin(headers = {}) {
 
 // Best-effort flood limit for arrival pings, per server instance and in memory
 // only: the connection address is hashed with a per-instance random salt, kept
-// for at most WINDOW_MS plus one minute, never sent anywhere and never written down. It cannot
+// only in this instance's working memory (expired ones are swept on the next ping,
+// and all of it goes when the instance shuts down), never sent anywhere, never written down. It cannot
 // stop a determined forger (instances do not share memory); it stops one
 // browser or script from filling the counts.
 const SALT = crypto.randomBytes(16);
-const WINDOW_MS = 10 * 60 * 1000, MAX_PER_WINDOW = 12, MAX_KEYS = 5000;
+const WINDOW_MS = 10 * 60 * 1000, MAX_PER_WINDOW = 60, MAX_KEYS = 5000; // 60: phone carriers share addresses
 const recent = new Map();
 let lastSweep = 0;
 export function arrivalAllowed(headers = {}, now = Date.now()) {
-  if (now - lastSweep > 60 * 1000) { // nothing outlives its window by more than a minute
+  if (now - lastSweep > 60 * 1000) {
     lastSweep = now;
     for (const [k, v] of recent) if (now - v.t > WINDOW_MS) recent.delete(k);
   }
@@ -106,7 +107,6 @@ export function arrivalAllowed(headers = {}, now = Date.now()) {
 export function entryTag({ source, medium, content, referrer } = {}) {
   const low = (v) => (typeof v === "string" ? v.toLowerCase().trim() : "");
   const s = low(source), m = low(medium), c = low(content), r = low(referrer);
-  if (m === "referral") return entryTag({ referrer: s }); // attribution.js stores an untagged arrival as its hostname
   if (s === "liftoffr" || s === "cycle") return "site";
   if (s === "instagram" || s === "ig") {
     if (m === "bio") return c === "liftoffr_bio" ? "lobio" : "igbio";
