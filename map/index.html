@@ -214,10 +214,10 @@ html[data-v="b"] .vb{display:block}
       if (done) return;
       var zones = ['deep-accumulation','accumulation','re-accumulation','mid-cycle','warning','exit'];
       if (!j || typeof j.score !== 'number' || !isFinite(j.score) || j.score < 0 || j.score > 100
-          || typeof j.zone !== 'string' || zones.indexOf(j.zone.toLowerCase()) < 0) return unavailable();
+          || typeof j.zone !== 'string' || zones.indexOf(j.zone) < 0) return unavailable();
       done = true; clearTimeout(timer);
       var s=document.getElementById('mpScore'), z=document.getElementById('mpZone');
-      if (s) s.textContent = j.score.toFixed(1); if (z) z.textContent = j.zone.toLowerCase().replace('deep-', 'deep ');
+      if (s) s.textContent = j.score.toFixed(1); if (z) z.textContent = j.zone.replace('deep-', 'deep ');
       if (box) box.style.visibility = 'visible';
     }).catch(unavailable);
   })();
