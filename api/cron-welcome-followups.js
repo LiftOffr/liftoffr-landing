@@ -1,4 +1,4 @@
-import { listAudienceContacts, quizBuckets, quizEligible, emailKey, resendRequest } from "./_email-routing.js";
+import { listAudienceContacts, quizBuckets, quizEligible, emailKey, resendRequest, parseResendTime } from "./_email-routing.js";
 import { planAccessEmail } from "./_plan-fulfillment.js";
 import { PLAN_EDITIONS } from "./_plan-credit.js";
 import { unsubscribeHeaders } from "./_email-preferences.js";
@@ -986,7 +986,7 @@ export function mapFollowupOn(env, made) {
 }
 export function mapStepsFor(createdAt, env = process.env) {
   const from = Date.parse(env.MAP_SEQUENCE_V2_FROM || MAP_V2_DEFAULT_FROM);
-  const made = new Date(String(createdAt || "").replace(" ", "T")).getTime();
+  const made = parseResendTime(createdAt);
   if (!(Number.isFinite(from) && Number.isFinite(made) && made >= from)) return MAP_STEPS_V1;
   return mapFollowupOn(env, made) ? MAP_STEPS_FOLLOWUP : MAP_STEPS_V2;
 }
@@ -1213,7 +1213,7 @@ const QUIZ_SEGMENTS = ["ROUNDTRIPPED", "ACCUMULATING", "SITTING", "NEW"];
 
 async function fetchScoreSafe() {
   try {
-    const r = await fetch("https://liftoffr.com/api/cycle-score");
+    const r = await fetch("https://liftoffr.com/api/cycle-score", { signal: AbortSignal.timeout(10000) });
     if (!r.ok) return null;
     return await r.json();
   } catch { return null; }
@@ -1260,9 +1260,27 @@ async function sendResend({ to, subject, text, html, idempotencyKey, tag, campai
   return data.id;
 }
 
-function ageDays(createdAt) {
-  const t = new Date(createdAt.replace(" ", "T")).getTime();
-  return (Date.now() - t) / 86400000;
+// Age bands of the generic free sequence (must match the if-chain in the handler).
+const GENERIC_BANDS = [[1, 2], [3, 4], [5, 6], [7, 8], [9, 10], [12, 13], [18, 19]];
+// True when some free-list email (map or generic) could be due at this age. Used to
+// skip the per-contact property lookup for everyone with nothing due today.
+function freeStepDue(createdAt, age) {
+  return GENERIC_BANDS.some(([lo, hi]) => age >= lo && age < hi) ||
+    mapStepsFor(createdAt).some((st) => age >= st.lo && age < st.hi);
+}
+// Wall-clock budget per run, measured from handler start. The function limit is 300 s
+// (fluid, Hobby); no new contact is started after the budget, so a large cohort is
+// logged as deferred rather than cut mid-send. Deferred emails are NOT carried over:
+// the next run sends only what is due then (the no-backlog rule). Plan buyers and the
+// quiz list are processed before the free list so paying customers go first.
+const RUN_BUDGET_MS = 170000; // worst case per contact (lookup + send, 3 x 15 s timeouts each) is ~100 s
+// NaN when created_at cannot be read. Callers count that as bad_date (logged loudly),
+// never as an ordinary skip: a silent NaN is what hid the 10 Nov - 3 Dec outage.
+// Backlog rule: each step owns one 24-hour age band and a contact matches at most one
+// step per run, so missed emails are never replayed; a contact gets only the step
+// whose band they are in today. Idempotency-Key <step>-<contact> covers cron retries.
+export function ageDays(createdAt, now = Date.now()) {
+  return (now - parseResendTime(createdAt)) / 86400000;
 }
 
 // ── DCA absence watchdog ─────────────────────────────────────────────────────
@@ -1287,6 +1305,7 @@ async function dcaWatchdog(baseUrl) {
   let trades;
   try {
     const r = await fetch(`${baseUrl}/api/coinbase-sync`, {
+      signal: AbortSignal.timeout(20000),
       headers: { Authorization: `Basic ${Buffer.from(`cron:${pw}`).toString("base64")}` },
     });
     const d = await r.json().catch(() => ({}));
@@ -1333,6 +1352,9 @@ export default async function handler(req, res) {
   const expected = process.env.CRON_SECRET;
   const got = req.headers["authorization"] || "";
   const authed = Boolean(expected) && got === `Bearer ${expected}`;
+  // One clock per run: every age below is measured from this instant, so the dry run
+  // and the live run select exactly the same steps, and slow sends cannot shift bands.
+  const runStart = Date.now();
 
   // Preview mode — render any email as HTML (no send). For QA/review.
   // Was unauthenticated, which published every template — including the retired
@@ -1412,12 +1434,19 @@ export default async function handler(req, res) {
       return res.status(200).json({dry_run:true, sends:0, free_contacts:allContacts.length,
         generic_eligible:contacts.length, quiz_contacts:routingBuckets.reduce((n,b)=>n+b.people.length,0),
         quiz_eligible:routingBuckets.reduce((n,b)=>n+b.people.filter(c=>quizEligible(c,process.env,buyerEmails)).length,0),
-        buyer_contacts:buyerContacts.length, duplicate_generic_suppressed:allContacts.length-contacts.length});
+        buyer_contacts:buyerContacts.length, duplicate_generic_suppressed:allContacts.length-contacts.length,
+        unreadable_dates:[...allContacts, ...buyerContacts, ...routingBuckets.flatMap(b=>b.people)].filter(c=>!Number.isFinite(parseResendTime(c.created_at))).length,
+        // Upper bounds on today's sends (each contact gets at most one email per run).
+        max_free_sends:contacts.filter(c=>{const a=ageDays(c.created_at, runStart);return Number.isFinite(a)&&freeStepDue(c.created_at,a);}).length,
+        max_plan_sends:buyerContacts.filter(c=>{const a=ageDays(c.created_at, runStart);return !c.unsubscribed&&c.email&&[[1,2],[3,4],[7,8],[14,15],[21,22]].some(([lo,hi])=>a>=lo&&a<hi);}).length,
+        max_quiz_sends:routingBuckets.reduce((n,b)=>n+b.people.filter(c=>{const a=ageDays(c.created_at, runStart);return quizEligible(c,process.env,buyerEmails)&&[[1,2],[3,4],[5,6],[7,8],[10,11],[14,15]].some(([lo,hi])=>a>=lo&&a<hi);}).length,0)});
     }
     // One fetch for the whole run. reengageHTML/Text are the only templates that
     // reference the live number; they render without the band claim if this is null.
+    const overBudget = () => Date.now() - runStart > RUN_BUDGET_MS;
+    let deferred = 0;
     const liveScore = await fetchScoreSafe();
-    const results = { qw_sent: 0, e2_sent: 0, proof_sent: 0, e3_sent: 0, stack_sent: 0, course_sent: 0, reengage_sent: 0, qw_failed: 0, e2_failed: 0, proof_failed: 0, e3_failed: 0, stack_failed: 0, course_failed: 0, reengage_failed: 0, map_sent: 0, map_failed: 0, map_lookup_failed: 0, skipped: 0, errors: [] };
+    const results = { qw_sent: 0, e2_sent: 0, proof_sent: 0, e3_sent: 0, stack_sent: 0, course_sent: 0, reengage_sent: 0, qw_failed: 0, e2_failed: 0, proof_failed: 0, e3_failed: 0, stack_failed: 0, course_failed: 0, reengage_failed: 0, map_sent: 0, map_failed: 0, map_lookup_failed: 0, map_held_no_address: 0, bad_date: 0, skipped: 0, errors: [] };
     // Map emails are commercial (they offer the Course), so they follow the same
     // mailing-address rule as the quiz sequence.
     const mapReady = Boolean(process.env.LIFTOFFR_MAILING_ADDRESS?.trim());
@@ -1434,49 +1463,15 @@ export default async function handler(req, res) {
       await new Promise((r) => setTimeout(r, 600));
     };
 
-    for (const c of contacts) {
-      const age = ageDays(c.created_at);
-      // Map sign-ups (lead_magnet=map) get map emails 1-3 instead of the generic
-      // sequence. Only contacts inside a sending window are looked up. A failed
-      // lookup skips the contact this run rather than risk the wrong sequence.
-      let country = null;
-      if (age >= 1.0 && age < 19.0) {
-        let mc;
-        try { mc = await mapContactOf(c.id); }
-        catch (e) { results.map_lookup_failed++; results.errors.push({ id: c.id, step: "lead_magnet", err: String(e).slice(0, 200) }); continue; }
-        country = mc.country;
-        if (mc.leadMagnet === "map") {
-          const step = mapStepsFor(c.created_at).find((st) => age >= st.lo && age < st.hi);
-          if (!step || !mapReady) { results.skipped++; continue; }
-          const ed = mapEdition(mc.country);
-          await fire(c, step.subj, step.text(liveScore, ed), step.html(liveScore, ed), `map-${step.dedupe || step.key}`, step.key, "map_sent", "map_failed");
-          continue;
-        }
-      }
-      // Day 1 — quick win (1.0–2.0)
-      if (age >= 1.0 && age < 2.0) { await fire(c, SUBJECT_QW, quickWinText(), quickWinHTML(), "welcome-qw", "day1", "qw_sent", "qw_failed"); continue; }
-      // Day 3 — how to use the Score (3.0–4.0)
-      if (age >= 3.0 && age < 4.0) { await fire(c, SUBJECT_E2, email2Text(), email2HTML(), "welcome-e2", "day3", "e2_sent", "e2_failed"); continue; }
-      // Day 5 — proof / backtest (5.0–6.0)
-      if (age >= 5.0 && age < 6.0) { await fire(c, SUBJECT_PROOF, proofText(), proofHTML(), "welcome-proof", "day5", "proof_sent", "proof_failed"); continue; }
-      // Day 7 — conversion / founder pitch (7.0–8.0)
-      if (age >= 7.0 && age < 8.0) { await fire(c, SUBJECT_E3, email3Text(), email3HTML(), "welcome-e3", "day7", "e3_sent", "e3_failed"); continue; }
-      // Day 9 — the stack (goodwill + affiliate layer) (9.0–10.0)
-      if (age >= 9.0 && age < 10.0) { await fire(c, SUBJECT_STACK, stackText(), stackHTML(), "welcome-stack", "day9", "stack_sent", "stack_failed"); continue; }
-      // Day 12 — the Course, plainly (12.0–13.0)
-      if (age >= 12.0 && age < 13.0) { const ed = mapEdition(country); await fire(c, SUBJECT_COURSE, courseText(liveScore, ed), courseHTML(liveScore, ed), "welcome-course", "day12", "course_sent", "course_failed"); continue; }
-      // Day 18 — re-engagement (18.0–19.0)
-      if (age >= 18.0 && age < 19.0) { await fire(c, reengageSubject(liveScore), reengageText(liveScore), reengageHTML(liveScore), "welcome-reengage", "day18", "reengage_sent", "reengage_failed"); continue; }
-      results.skipped++;
-    }
 
     // ── Plan-buyer sequence (master plan §5). LIVE -- the audience id is set in
     // Production. Age-banded and idempotent; see the note at the top of the file.
     const planAud = process.env.RESEND_PLAN_AUDIENCE_ID || null;
     let planSeq = null;
     if (planAud) {
-      planSeq = { p0_sent: 0, p1_sent: 0, p3_sent: 0, p7_sent: 0, p14_sent: 0, p21_sent: 0, failed: 0, skipped: 0, total: 0, errors: [] };
-      const buyers = await fetchAudience(planAud);
+      planSeq = { p0_sent: 0, p1_sent: 0, p3_sent: 0, p7_sent: 0, p14_sent: 0, p21_sent: 0, failed: 0, bad_date: 0, skipped: 0, total: 0, errors: [] };
+      // Same snapshot the free-list suppression used: one read, no second chance to fail.
+      const buyers = buyerContacts.filter((c) => c.email && !c.unsubscribed);
       planSeq.total = buyers.length;
       const steps = [
         // Purchased access is delivered by the durable payment worker, normally
@@ -1488,9 +1483,11 @@ export default async function handler(req, res) {
         { lo: 21.0, hi: 22.0, subj: PSUBJECT_21, html: plan21HTML, text: plan21Text, key: "p21", k: "p21_sent" },
       ];
       for (const c of buyers) {
-        const age = ageDays(c.created_at);
+        const age = ageDays(c.created_at, runStart);
+        if (!Number.isFinite(age)) { planSeq.bad_date++; continue; }
         const step = steps.find((s) => age >= s.lo && age < s.hi);
         if (!step) { planSeq.skipped++; continue; }
+        if (overBudget()) { deferred++; continue; }
         // Only the credit emails need the edition. A failed lookup falls back to
         // the both-editions line, which is true for every buyer.
         let ed = planEdition();
@@ -1529,8 +1526,8 @@ export default async function handler(req, res) {
       .map((s) => ({ seg: s, aud: process.env[`RESEND_QUIZ_AUDIENCE_${s}`] || null }))
       .filter((x) => x.aud);
     if ((quizPooled || quizPerSeg.length) && process.env.LIFTOFFR_MAILING_ADDRESS?.trim() && Number.isFinite(Date.parse(process.env.QUIZ_SEQUENCE_START_AT || ""))) {
-      quizSeq = { q2_sent: 0, q3_sent: 0, q4_sent: 0, q5_sent: 0, q6_sent: 0, q7_sent: 0, failed: 0, skipped: 0, total: 0, errors: [] };
-      const sc = await fetchScoreSafe();
+      quizSeq = { q2_sent: 0, q3_sent: 0, q4_sent: 0, q5_sent: 0, q6_sent: 0, q7_sent: 0, failed: 0, bad_date: 0, skipped: 0, total: 0, errors: [] };
+      const sc = liveScore;
       const steps = [
         { lo: 1.0,  hi: 2.0,  subj: QSUBJECT_2, html: quiz2HTML, text: quiz2Text, key: "q2", k: "q2_sent" },
         { lo: 3.0,  hi: 4.0,  subj: QSUBJECT_3, html: quiz3HTML, text: quiz3Text, key: "q3", k: "q3_sent" },
@@ -1547,12 +1544,18 @@ export default async function handler(req, res) {
 
       const seenQuizEmails = new Set();
       for (const b of buckets) {
-        const people = routingBuckets.find(x=>x.aud===b.aud).people.filter(c=>quizEligible(c,process.env,buyerEmails));
+        const bucketPeople = routingBuckets.find(x=>x.aud===b.aud).people;
+        // Count unreadable dates before quizEligible() drops them, so a quiz-only date
+        // problem is as loud as one on the free list.
+        quizSeq.bad_date += bucketPeople.filter(c=>emailKey(c)&&!c.unsubscribed&&!Number.isFinite(parseResendTime(c.created_at))).length;
+        const people = bucketPeople.filter(c=>quizEligible(c,process.env,buyerEmails));
         quizSeq.total += people.length;
         for (const c of people) {
-          const age = ageDays(c.created_at);
+          const age = ageDays(c.created_at, runStart);
+          if (!Number.isFinite(age)) { quizSeq.bad_date++; continue; }
           const step = steps.find((s) => age >= s.lo && age < s.hi);
           if (!step || seenQuizEmails.has(emailKey(c))) { quizSeq.skipped++; continue; }
+          if (overBudget()) { deferred++; continue; }
           seenQuizEmails.add(emailKey(c));
           try {
             await sendResend({
@@ -1574,14 +1577,45 @@ export default async function handler(req, res) {
       }
     }
 
-    // Independent DCA absence check (read-only). Never let it break the email run.
-    let dcaWatch = null;
-    try {
-      const host = req.headers["x-forwarded-host"] || req.headers["host"];
-      const proto = req.headers["x-forwarded-proto"] || "https";
-      dcaWatch = await dcaWatchdog(`${proto}://${host}`);
-    } catch (e) {
-      dcaWatch = { error: String(e).slice(0, 200) };
+    // ── Free list (map + generic). Runs after Plan and quiz so buyers go first.
+    for (const c of contacts) {
+      const age = ageDays(c.created_at, runStart);
+      if (!Number.isFinite(age)) { results.bad_date++; continue; }
+      if (!freeStepDue(c.created_at, age)) { results.skipped++; continue; }
+      if (overBudget()) { deferred++; continue; }
+      // Map sign-ups (lead_magnet=map) get map emails 1-3 instead of the generic
+      // sequence. Only contacts inside a sending window are looked up. A failed
+      // lookup skips the contact this run rather than risk the wrong sequence.
+      let country = null;
+      if (age >= 1.0 && age < 19.0) {
+        let mc;
+        try { mc = await mapContactOf(c.id); }
+        catch (e) { results.map_lookup_failed++; results.errors.push({ id: c.id, step: "lead_magnet", err: String(e).slice(0, 200) }); continue; }
+        country = mc.country;
+        if (mc.leadMagnet === "map") {
+          const step = mapStepsFor(c.created_at).find((st) => age >= st.lo && age < st.hi);
+          if (!step) { results.skipped++; continue; }
+          if (!mapReady) { results.map_held_no_address++; continue; }
+          const ed = mapEdition(mc.country);
+          await fire(c, step.subj, step.text(liveScore, ed), step.html(liveScore, ed), `map-${step.dedupe || step.key}`, step.key, "map_sent", "map_failed");
+          continue;
+        }
+      }
+      // Day 1 — quick win (1.0–2.0)
+      if (age >= 1.0 && age < 2.0) { await fire(c, SUBJECT_QW, quickWinText(), quickWinHTML(), "welcome-qw", "day1", "qw_sent", "qw_failed"); continue; }
+      // Day 3 — how to use the Score (3.0–4.0)
+      if (age >= 3.0 && age < 4.0) { await fire(c, SUBJECT_E2, email2Text(), email2HTML(), "welcome-e2", "day3", "e2_sent", "e2_failed"); continue; }
+      // Day 5 — proof / backtest (5.0–6.0)
+      if (age >= 5.0 && age < 6.0) { await fire(c, SUBJECT_PROOF, proofText(), proofHTML(), "welcome-proof", "day5", "proof_sent", "proof_failed"); continue; }
+      // Day 7 — conversion / founder pitch (7.0–8.0)
+      if (age >= 7.0 && age < 8.0) { await fire(c, SUBJECT_E3, email3Text(), email3HTML(), "welcome-e3", "day7", "e3_sent", "e3_failed"); continue; }
+      // Day 9 — the stack (goodwill + affiliate layer) (9.0–10.0)
+      if (age >= 9.0 && age < 10.0) { await fire(c, SUBJECT_STACK, stackText(), stackHTML(), "welcome-stack", "day9", "stack_sent", "stack_failed"); continue; }
+      // Day 12 — the Course, plainly (12.0–13.0)
+      if (age >= 12.0 && age < 13.0) { const ed = mapEdition(country); await fire(c, SUBJECT_COURSE, courseText(liveScore, ed), courseHTML(liveScore, ed), "welcome-course", "day12", "course_sent", "course_failed"); continue; }
+      // Day 18 — re-engagement (18.0–19.0)
+      if (age >= 18.0 && age < 19.0) { await fire(c, reengageSubject(liveScore), reengageText(liveScore), reengageHTML(liveScore), "welcome-reengage", "day18", "reengage_sent", "reengage_failed"); continue; }
+      results.skipped++;
     }
 
     // One line a day in the function log, so a run can be checked afterwards without
@@ -1591,9 +1625,26 @@ export default async function handler(req, res) {
         free_contacts: allContacts.length, eligible: contacts.length,
         map_sent: results.map_sent, map_failed: results.map_failed, map_lookup_failed: results.map_lookup_failed,
         generic_sent: results.qw_sent + results.e2_sent + results.proof_sent + results.e3_sent + results.stack_sent + results.course_sent + results.reengage_sent,
-        skipped: results.skipped, errors: results.errors.length,
+        skipped: results.skipped, deferred, secs: Math.round((Date.now() - runStart) / 1000), map_held_no_address: results.map_held_no_address, bad_date: results.bad_date, errors: results.errors.length,
+        plan_sent: planSeq ? planSeq.p1_sent + planSeq.p3_sent + planSeq.p7_sent + planSeq.p14_sent + planSeq.p21_sent : null,
+        plan_bad_date: planSeq ? planSeq.bad_date : null,
       }));
+      const bad = results.bad_date + (planSeq?.bad_date || 0) + (quizSeq?.bad_date || 0);
+      if (results.map_held_no_address) console.error(`cron-welcome-followups HELD: ${results.map_held_no_address} map email(s) not sent, LIFTOFFR_MAILING_ADDRESS is empty`);
+      if (deferred) console.error(`cron-welcome-followups BUDGET: ${deferred} due email(s) not attempted, run hit ${RUN_BUDGET_MS / 1000} s`);
+      if (bad) console.error(`cron-welcome-followups BAD_DATE: ${bad} contact(s) have an unreadable created_at and were not emailed`);
     } catch { /* logging must never fail the run */ }
+
+    // Independent DCA absence check (read-only). Never let it break the email run.
+    let dcaWatch = null;
+    try {
+      // Fixed origin: this request carries DASHBOARD_PASSWORD, so its destination must
+      // never come from request headers.
+      dcaWatch = await dcaWatchdog("https://liftoffr.com");
+    } catch (e) {
+      dcaWatch = { error: String(e).slice(0, 200) };
+    }
+
 
     return res.status(200).json({
       ts: new Date().toISOString(),
@@ -1601,6 +1652,7 @@ export default async function handler(req, res) {
       results,
       plan: planSeq,
       quiz: quizSeq,
+      deferred,
       dca_watchdog: dcaWatch,
     });
   } catch (err) {
