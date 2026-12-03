@@ -18,6 +18,8 @@
 import crypto from "node:crypto";
 
 export const FUNNEL_STEPS = new Set(["map_view", "map_signup", "thanks_view", "plan_click", "checkout_click"]);
+// Sign-up counts are sent by the server after an enrolment, never by a page ping.
+export const PING_STEPS = new Set(["entry", "map_view", "thanks_view", "plan_click", "checkout_click"]);
 const VARIANTS = new Set(["a", "b"]);
 const BOT_RE = /bot|crawl|spider|slurp|preview|facebookexternalhit|meta-externalagent|headless|lighthouse|curl|wget|python|node-fetch|axios/i;
 
@@ -26,6 +28,7 @@ export function isBot(userAgent) {
 }
 
 export function funnelEventName(step, variant) {
+  if (step === "entry") return ENTRY_TAGS.has(variant) ? `fp_entry_${variant}` : null;
   if (!FUNNEL_STEPS.has(step)) return null;
   return `fp_${step}_${VARIANTS.has(variant) ? variant : "x"}`;
 }
@@ -35,10 +38,69 @@ export function countryFrom(req) {
   return /^[A-Z]{2}$/.test(c) ? c : "";
 }
 
+// Pages are forwarded from a fixed list too, so a forged ping cannot carry free text.
+const PAGES = new Set(["/", "/links", "/checklist", "/receipts", "/cycle", "/free", "/system", "/score", "/ledger", "/map", "/map/thanks", "/plan"]);
+export function pageFrom(value) {
+  if (typeof value !== "string" || !value) return "";
+  const p = value.replace(/(\/index)?\.html$/, "").replace(/(.)\/$/, "$1") || "/";
+  return PAGES.has(p) ? p : "other";
+}
+
 export function mediumFrom(value) {
-  const m = String(value || "").toLowerCase();
+  const m = typeof value === "string" ? value.toLowerCase() : "";
   if (m === "bio" || m === "dm" || m === "email" || m === "thanks" || m === "reel") return m;
   return m ? "other" : "none";
+}
+
+// Where an arrival or a sign-up came from, as one word from this fixed list. The
+// word goes in the event NAME (fp_entry_<tag>), where the daily
+// report's by_variant already reads it. Never contains "_": the report splits on
+// the last one. A new link only needs a row here if no existing word fits.
+export const ENTRY_TAGS = new Set([
+  "igbio", "lobio", "igdm", "igreel", "igother", "ttbio", "ttdm", "ttother", "ytchannel", "ytbio", "ytother",
+  "xbio", "xother", "metapaid", "paidother", "email", "discord", "clip", "shortlink", "dmuntagged", "othertag",
+  "refinstagram", "reftiktok", "refyoutube", "reffacebook", "refx", "refsearch", "refother", "direct", "site",
+]);
+const hostIs = (h, d) => h === d || h.endsWith("." + d);
+const REFS = [
+  ["refinstagram", ["instagram.com"]], ["reftiktok", ["tiktok.com"]], ["refyoutube", ["youtube.com", "youtu.be"]],
+  ["reffacebook", ["facebook.com"]], ["refx", ["x.com", "twitter.com", "t.co"]],
+  ["refsearch", ["bing.com", "duckduckgo.com", "search.yahoo.com", "ecosia.org"]],
+];
+
+// Arrival pings must come from our own pages. This stops another site from
+// pointing visitors' browsers at the counter; a hand-made request can still lie,
+// which is true of every anonymous count here (see /privacy).
+const OWN_ORIGINS = new Set(["https://liftoffr.com", "https://www.liftoffr.com"]);
+export function ownOrigin(headers = {}) {
+  return OWN_ORIGINS.has(String(headers.origin || "").toLowerCase());
+}
+
+export function entryTag({ source, medium, content, referrer } = {}) {
+  const low = (v) => (typeof v === "string" ? v.toLowerCase().trim() : "");
+  const s = low(source), m = low(medium), c = low(content), r = low(referrer);
+  if (m === "referral") return entryTag({ referrer: s }); // attribution.js stores an untagged arrival as its hostname
+  if (s === "liftoffr" || s === "cycle") return "site";
+  if (s === "instagram" || s === "ig") {
+    if (m === "bio") return c === "liftoffr_bio" ? "lobio" : "igbio";
+    return m === "dm" ? "igdm" : m === "reel" ? "igreel" : "igother";
+  }
+  if (s === "tiktok") return m === "bio" ? "ttbio" : m === "dm" ? "ttdm" : "ttother";
+  if (s === "youtube") return m === "channel" ? "ytchannel" : m === "bio" ? "ytbio" : "ytother";
+  if (s === "x" || s === "twitter") return m === "bio" ? "xbio" : "xother";
+  if (s === "meta" || s === "facebook") return m === "paid" ? "metapaid" : "othertag";
+  if (s === "resend" || s === "email" || s === "beehiiv" || m === "email") return "email";
+  if (s === "discord") return "discord";
+  if (s === "clippers") return "clip";
+  if (s === "shortlink") return "shortlink";
+  if (m === "paid") return "paidother";
+  if (m === "dm") return "dmuntagged"; // the ManyChat CYCLE button carries no utm_source
+  if (s === "direct") return "direct";
+  if (s || m) return "othertag";
+  if (!r) return "direct";
+  if (/(^|\.)google\.[a-z.]+$/.test(r)) return "refsearch";
+  for (const [tag, hosts] of REFS) if (hosts.some((h) => hostIs(r, h))) return tag;
+  return "refother";
 }
 
 // Fire-and-forget by design: a GA4 hiccup must never break a sign-up.
@@ -49,7 +111,7 @@ export async function sendFunnelEvent({ step, variant, medium, page, country }, 
   const body = {
     client_id: `${crypto.randomInt(1e9)}.${Math.floor(Date.now() / 1000)}`,
     non_personalized_ads: true,
-    events: [{ name, params: { medium: mediumFrom(medium), page: String(page || "").slice(0, 60), engagement_time_msec: 1 } }],
+    events: [{ name, params: { medium: mediumFrom(medium), page: pageFrom(page), engagement_time_msec: 1 } }],
   };
   if (country) body.user_location = { country_id: country };
   try {

@@ -15,7 +15,7 @@ import { enrollAudience, resendRequest } from "./_email-routing.js";
 import crypto from "node:crypto";
 import { validUnsubscribeToken, unsubscribeFromAudiences, unsubscribeHeaders } from "./_email-preferences.js";
 import { disclosureHTML, disclosureText } from "./_disclosure.js";
-import { sendFunnelEvent, isBot, countryFrom, mediumFrom } from "./_funnel.js";
+import { sendFunnelEvent, isBot, countryFrom, mediumFrom, entryTag, PING_STEPS, ownOrigin } from "./_funnel.js";
 
 export const config = { runtime: "nodejs" };
 
@@ -436,8 +436,9 @@ export default async function handler(req, res) {
   // Anonymous funnel count (api/_funnel.js). Lives here because the project is
   // at Vercel's 12-function cap. Always 204, never an error the page could see.
   if (typeof body.ping === "string") {
-    if (!isBot(req.headers["user-agent"])) {
-      await sendFunnelEvent({ step: body.ping, variant: body.v, medium: body.m, page: body.p, country: countryFrom(req) });
+    if (PING_STEPS.has(body.ping) && !isBot(req.headers["user-agent"]) && (body.ping !== "entry" || ownOrigin(req.headers))) {
+      const variant = body.ping === "entry" ? entryTag({ source: body.s, medium: body.m, content: body.c, referrer: body.r }) : body.v;
+      await sendFunnelEvent({ step: body.ping, variant, medium: body.m, page: body.p, country: countryFrom(req) });
     }
     return res.status(204).end();
   }
