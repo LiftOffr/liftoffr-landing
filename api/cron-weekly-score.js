@@ -31,6 +31,12 @@ export const config = { runtime: "nodejs" };
 const FROM_ADDRESS = "Torin from LiftOffr <torin@liftoffr.com>";
 const REPLY_TO     = "contact.liftoffr@gmail.com";
 const SUBJECT_BASE = "The LiftOffr Score this week";
+// Public, read-only data (Score, BTC price) is always fetched from the apex.
+// Vercel calls this cron on the deployment URL (*-liftoffrs-projects.vercel.app),
+// which sits behind deployment protection and answers with a login page. Building
+// URLs from the request Host made the Score, briefing and zone-change reads fail
+// on every run, so no Sunday Score went out on 15, 22 or 29 Nov 2026.
+export const PUBLIC_ORIGIN = "https://liftoffr.com";
 // OWNER_DISCORD_ID env var — Torin's Discord user ID, kept out of source since
 // this repo may be public. Tier-watch DMs go straight to him, not a channel.
 
@@ -41,6 +47,7 @@ async function sendOwnerDM(content) {
   if (!ownerId) return { ok: false, reason: "no OWNER_DISCORD_ID env var set" };
   const dmRes = await fetch("https://discord.com/api/v10/users/@me/channels", {
     method: "POST",
+    signal: AbortSignal.timeout(10000),
     headers: { "Authorization": `Bot ${botToken}`, "Content-Type": "application/json" },
     body: JSON.stringify({ recipient_id: ownerId }),
   });
@@ -48,6 +55,7 @@ async function sendOwnerDM(content) {
   const dm = await dmRes.json();
   const sendRes = await fetch(`https://discord.com/api/v10/channels/${dm.id}/messages`, {
     method: "POST",
+    signal: AbortSignal.timeout(10000),
     headers: { "Authorization": `Bot ${botToken}`, "Content-Type": "application/json" },
     body: JSON.stringify({ content }),
   });
@@ -205,14 +213,21 @@ export function emailText({ score, zone, trend, trendDelta7d, commentary, compon
   ].filter(Boolean).join("\n");
 }
 
-async function fetchResendAudienceContacts() {
-  const key = process.env.RESEND_API_KEY;
-  const aud = process.env.RESEND_AUDIENCE_ID;
-  const r = await fetch(`https://api.resend.com/audiences/${aud}/contacts`, {
-    headers: { Authorization: `Bearer ${key}`, Accept: "application/json" },
-  });
-  const data = await r.json();
-  return (data.data || []).filter((c) => c.email && !c.unsubscribed);
+// Subscribed contacts of the free list, one per address. Paginated through the
+// shared helper; a failed read throws instead of quietly returning nobody.
+export function freeListRecipients(rows) {
+  const seen = new Set(), out = [];
+  for (const c of rows || []) {
+    const k = emailKey(c);
+    if (!k || c.unsubscribed || seen.has(k)) continue;
+    seen.add(k); out.push(c);
+  }
+  return out;
+}
+
+async function fetchResendAudienceContacts(env = process.env, request) {
+  const rows = await listAudienceContacts(env.RESEND_AUDIENCE_ID, env.RESEND_API_KEY, request);
+  return freeListRecipients(rows);
 }
 
 // One read of the Plan Buyers audience per run. Unsubscribed records count too:
@@ -222,8 +237,8 @@ export async function fetchPlanBuyerEmails(env = process.env, request) {
   return new Set(rows.map(emailKey).filter(Boolean));
 }
 
-async function fetchScore(baseUrl) {
-  const r = await fetch(`${baseUrl}/api/cycle-score`);
+async function fetchScore(origin = PUBLIC_ORIGIN) {
+  const r = await fetch(`${origin}/api/cycle-score`, { signal: AbortSignal.timeout(15000) });
   if (!r.ok) throw new Error(`cycle-score upstream ${r.status}`);
   return r.json();
 }
@@ -237,6 +252,7 @@ async function aiWeeklyRead(score) {
     const facts = `LiftOffr Score ${score.score.toFixed(1)}/100, zone "${score.zone}", trend ${score.trend} (${score.trendDelta7d >= 0 ? "+" : ""}${score.trendDelta7d} over 7d). Components: ${Object.entries(score.components || {}).map(([k, v]) => `${k}=${v.value}`).join(", ")}. Score semantics (these are the ONLY bands; they match api/cycle-score.js zone() and commentary(), and the badge on the email): 85+ exit zone, 70-85 warning, 50-70 mid-cycle, 30-50 re-accumulation, 15-30 accumulation, below 15 deep accumulation. Use the band name for the score you are given and no other. Describe what the band has done historically; never tell the reader to buy, sell, reduce, take profits, scale out or DCA.`;
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
+      signal: AbortSignal.timeout(25000),
       headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "Content-Type": "application/json" },
       body: JSON.stringify({
         model: "claude-sonnet-5", max_tokens: 260,
@@ -372,7 +388,7 @@ function validateWeeklyRead(text, score) {
   return { ok: true };
 }
 
-async function sendResend(to, subject, text, html, idempotencyKey) {
+async function sendResend(to, subject, text, html, idempotencyKey, campaign = "zone_change") {
   const uu = unsubUrl(to);
   html = (html || "").replace(/\{\{\{RESEND_UNSUBSCRIBE_URL\}\}\}/g, uu);
   text = (text || "") + `\n\nUnsubscribe: ${uu}`;
@@ -384,6 +400,7 @@ async function sendResend(to, subject, text, html, idempotencyKey) {
   if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
+    signal: AbortSignal.timeout(15000),
     headers,
     body: JSON.stringify({
       from: FROM_ADDRESS,
@@ -394,7 +411,7 @@ async function sendResend(to, subject, text, html, idempotencyKey) {
       text,
       html,
       tags: [
-        { name: "campaign", value: idempotencyKey ? "zone_change" : "weekly_score" },
+        { name: "campaign", value: campaign },
       ],
     }),
   });
@@ -450,7 +467,7 @@ function zoneChangeHTML(p) {
   </div>`;
 }
 
-async function runZoneChangeCheck(baseUrl) {
+async function runZoneChangeCheck(origin = PUBLIC_ORIGIN, { emailAllowed = true } = {}) {
   // HOLD is the same rule /receipts publishes for the 64-signal log: "a crossing
   // counts only after the score holds the new zone for 7 straight days — the date
   // shown is the first day of that hold". This check used to compare today against
@@ -459,7 +476,7 @@ async function runZoneChangeCheck(baseUrl) {
   // log. That matters more now: the band split at 50 sits in the middle of the
   // range the Score normally occupies.
   const HOLD = 7;
-  const r = await fetch(`${baseUrl}/api/cycle-score?history=${HOLD + 7}`);
+  const r = await fetch(`${origin}/api/cycle-score?history=${HOLD + 7}`, { signal: AbortSignal.timeout(15000) });
   if (!r.ok) throw new Error(`history fetch ${r.status}`);
   const { history } = await r.json();
   if (!history || history.length < HOLD + 1) return { skipped: true, reason: "insufficient history" };
@@ -484,22 +501,30 @@ async function runZoneChangeCheck(baseUrl) {
   const subject = `${ZONE_HEADLINES[today.zone] || "LiftOffr Score zone change"} — ${today.score.toFixed(1)}`;
   const text = zoneChangeText(payload);
   const html = zoneChangeHTML(payload);
-  const subs = await fetchResendAudienceContacts();
+  // On a Sunday Score day the Score email is the only list email; its subject
+  // carries the zone. Discord and the owner DM still fire. If the Score send then
+  // fails, the handler DMs the owner to send this alert by hand.
+  const email = { subject, text, html, keyPrefix: `zonechg-${crossedOn}-${today.zone}` };
+  const results = emailAllowed ? await sendZoneChangeEmails(email) : { deferred: true, carriedBy: "weekly_score" };
+  const discord = await postZoneChangeToDiscord(payload).catch((e) => ({ error: String(e).slice(0, 120) }));
+  await sendOwnerDM(`🚨 Zone change: ${zoneLabel(payload.from)} → ${zoneLabel(payload.to)} at ${payload.score.toFixed(1)}. ${results.deferred ? "No separate alert email: the Sunday Score email carries it." : `Alert emailed to ${results.sent}/${results.total} free subscribers.`}`).catch(() => {});
+  return { changed: true, ...payload, results, discord };
+}
 
+async function sendZoneChangeEmails({ subject, text, html, keyPrefix }) {
+  const subs = await fetchResendAudienceContacts();
   const results = { sent: 0, failed: 0, total: subs.length };
   for (const s of subs) {
     try {
       // Idempotency: one send per contact per crossing, even if the cron re-runs.
-      await sendResend(s.email, subject, text, html, `zonechg-${crossedOn}-${today.zone}-${s.id || s.email}`);
+      await sendResend(s.email, subject, text, html, `${keyPrefix}-${s.id || s.email}`);
       results.sent++;
     } catch (e) {
       results.failed++;
     }
     await new Promise((rr) => setTimeout(rr, 600));
   }
-  const discord = await postZoneChangeToDiscord(payload).catch((e) => ({ error: String(e).slice(0, 120) }));
-  await sendOwnerDM(`🚨 Zone change: ${zoneLabel(payload.from)} → ${zoneLabel(payload.to)} at ${payload.score.toFixed(1)}. Alert emailed to ${results.sent}/${results.total} free subscribers.`).catch(() => {});
-  return { changed: true, ...payload, results, discord };
+  return results;
 }
 
 // ── The only alert this business can honestly push ───────────────────────────
@@ -550,6 +575,7 @@ async function postZoneChangeToDiscord({ from, to, score, date }) {
   ].join("\n");
   const r = await fetch(url, {
     method: "POST",
+    signal: AbortSignal.timeout(10000),
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ content, allowed_mentions: { parse: [] } }),
   });
@@ -568,7 +594,7 @@ async function postZoneChangeToDiscord({ from, to, score, date }) {
 // names that no longer existed.
 
 async function fetchBtcAnd200wMA(baseUrl) {
-  const r = await fetch(`${baseUrl}/api/btc-price?ma200w=1`);
+  const r = await fetch(`${baseUrl}/api/btc-price?ma200w=1`, { signal: AbortSignal.timeout(15000) });
   if (!r.ok) throw new Error(`btc-price ${r.status}`);
   return r.json();
 }
@@ -718,6 +744,7 @@ async function sendDiscordBriefing(payload) {
   }
   const r = await fetch(url, {
     method: "POST",
+    signal: AbortSignal.timeout(10000),
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
@@ -1653,6 +1680,7 @@ export default async function handler(req, res) {
   const baseUrl = `${proto}://${host}`;
 
   const out = { ts: now.toISOString(), day, hour, tasks: {} };
+  const handlerStart = Date.now();
 
   // The cron now runs hourly. Some tasks fire every hour, others gate on
   // the specific UTC hour to behave as if they were daily-only.
@@ -1719,7 +1747,7 @@ export default async function handler(req, res) {
   const runBriefing = (!tasksParam || tasksParam.includes("briefing")) && isDailySendHour;
   if (runBriefing) {
     try {
-      out.tasks.briefing = await runDailyBriefing(baseUrl, day);
+      out.tasks.briefing = await runDailyBriefing(PUBLIC_ORIGIN, day);
     } catch (err) {
       console.error("briefing error", err);
       out.tasks.briefing = { error: err.message };
@@ -1729,9 +1757,12 @@ export default async function handler(req, res) {
   // TASK 3.5 — Zone-change alert. Daily check at the send hour; emails the
   // free audience only when the Score crosses into a new zone (rare, high-signal).
   const runZoneCheck = (!tasksParam || tasksParam.includes("zonecheck")) && isDailySendHour;
+  const runScore = (!tasksParam || tasksParam.includes("score")) && (day === 0) && isDailySendHour;
   if (runZoneCheck) {
     try {
-      out.tasks.zoneChange = await runZoneChangeCheck(baseUrl);
+      // Sunday's send hour belongs to the Score email whatever the task filter,
+      // so a manual zonecheck run on a Sunday cannot email the list separately.
+      out.tasks.zoneChange = await runZoneChangeCheck(PUBLIC_ORIGIN, { emailAllowed: !(day === 0 && isDailySendHour) });
     } catch (err) {
       console.error("zone-change check error", err);
       out.tasks.zoneChange = { error: err.message };
@@ -1739,13 +1770,13 @@ export default async function handler(req, res) {
   }
 
   // TASK 4 — Weekly LiftOffr Score email. Sundays at 15:00 UTC only.
-  const runScore = (!tasksParam || tasksParam.includes("score")) && (day === 0) && isDailySendHour;
   if (runScore) {
     try {
       const [score, subs] = await Promise.all([
-        fetchScore(baseUrl),
+        fetchScore(PUBLIC_ORIGIN),
         fetchResendAudienceContacts(),
       ]);
+      if (!Number.isFinite(score?.score) || !score.zone) throw new Error("cycle-score returned no usable score");
       const subject = `${SUBJECT_BASE}: ${score.score.toFixed(1)} (${score.zone})`;
       score.commentary = await aiWeeklyRead(score);
       const variants = {
@@ -1759,12 +1790,24 @@ export default async function handler(req, res) {
       catch (e) { buyerListError = String(e.message || e).slice(0, 120); }
 
       const results = { sent: 0, failed: 0, total: subs.length, buyers: 0, buyerListError, errors: [] };
+      // One email per address per Sunday, even if Vercel fires the cron twice
+      // or someone re-runs it within Resend's 24 h idempotency window.
+      const sendDay = now.toISOString().slice(0, 10);
+      // Stop well inside the 300 s function limit so the summary and the alert
+      // below always run. Anyone left is counted; re-running the same day sends
+      // only to them (the idempotency key covers everyone already sent).
+      // The clock is the whole invocation (started at the top of the handler),
+      // and the cutoff leaves room for one 15 s send plus the summary and alert.
+      const SEND_DEADLINE = handlerStart + 240000;
+      results.deferred = 0;
       for (const s of subs) {
+        if (Date.now() > SEND_DEADLINE) { results.deferred++; continue; }
         const isBuyer = buyers.has(emailKey(s));
         const { text, html } = isBuyer ? variants.buyer : variants.free;
         if (isBuyer) results.buyers++;
         try {
-          await sendResend(s.email, subject, text, html);
+          await sendResend(s.email, subject, text, html,
+            `score-${sendDay}-${crypto.createHash("sha256").update(emailKey(s)).digest("hex").slice(0, 24)}`, "weekly_score");
           results.sent++;
         } catch (e) {
           results.failed++;
@@ -1773,12 +1816,28 @@ export default async function handler(req, res) {
         await new Promise((r) => setTimeout(r, 600));
       }
       out.tasks.score = { score: score.score, zone: score.zone, results };
+      const line = `weekly-score summary sent=${results.sent} failed=${results.failed} deferred=${results.deferred} total=${results.total} buyers=${results.buyers}${buyerListError ? ` buyerListError=${buyerListError}` : ""}`;
+      (results.failed || results.deferred ? console.error : console.log)(line);
+      if (results.failed || results.deferred) await sendOwnerDM(`Sunday Score incomplete: ${line}. A same-day re-run (tasks=score&force=1) cannot double-send: Resend idempotency covers everyone already sent.`).catch(() => {});
     } catch (err) {
       console.error("score send error", err);
+      await sendOwnerDM(`Sunday Score did NOT send: ${String(err.message || err).slice(0, 200)}`).catch(() => {});
       out.tasks.score = { error: err.message };
     }
   } else if (!runScore && !tasksParam) {
     out.tasks.score = { skipped: true, reason: `day=${day} (only Sunday=0)` };
+  }
+
+  // A zone change held back for the Sunday Score is never re-sent automatically
+  // (that path could double-email people the Score did reach). If the Score did
+  // not complete, the owner is told to send the alert by hand.
+  const zc = out.tasks.zoneChange;
+  if (runScore && zc?.changed && zc.results?.deferred) {
+    const r = out.tasks.score?.results;
+    if (!r || r.failed || r.deferred || !(r.sent > 0)) {
+      console.error("zone-change alert held for the Sunday Score, which did not complete");
+      await sendOwnerDM(`Zone change ${zoneLabel(zc.from)} → ${zoneLabel(zc.to)} was held for the Sunday Score, which did not reach everyone (${JSON.stringify(r ? { sent: r.sent, failed: r.failed, deferred: r.deferred, total: r.total } : out.tasks.score)}). Send the alert by hand.`).catch(() => {});
+    }
   }
 
   return res.status(200).json(out);
