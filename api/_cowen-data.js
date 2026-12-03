@@ -3,6 +3,50 @@
 // Updated by youtube_intel.py LaunchAgent on torin's Mac.
 export default [
   {
+    "video_id": "HqfuQ7TZhDM",
+    "channel_name": "Benjamin Cowen",
+    "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
+    "title": "Bitcoin: The Blueprint for a Crash",
+    "published": "2026-12-03T09:39:35+00:00",
+    "processed_at": "2026-12-03T10:26:19.956933+00:00",
+    "url": "https://www.youtube.com/watch?v=HqfuQ7TZhDM",
+    "outlook": "bearish",
+    "confidence": "medium",
+    "timeframe": "weeks",
+    "key_levels": [
+      57700,
+      60000,
+      83000,
+      30000,
+      40000,
+      37000,
+      53000,
+      105000,
+      106000
+    ],
+    "indicators_mentioned": [
+      "MVRV Z-Score",
+      "onchain risk model",
+      "realized price",
+      "balance price",
+      "Bitcoin/gold ratio",
+      "Bitcoin/silver ratio",
+      "whale watching dashboard",
+      "stablecoin market cap",
+      "risk levels model",
+      "Bitcoin vs NASDAQ ratio",
+      "ETF flows"
+    ],
+    "key_points": [
+      "Historical precedent shows Bitcoin often crashes 30-60% in a short window at the end of bear markets following a February low, summer low, and Q4 breakdown pattern, which is currently repeating",
+      "A weekly close below roughly 57,700 would break the range lows and likely trigger a fast capitulation move toward the balance price zone of 30,000-40,000",
+      "ETF outflows remain persistent and show no sign of seller exhaustion, increasing the risk of a breakdown below the 60K psychological floor",
+      "On-chain metrics (MVRV Z-Score near 0.96, onchain risk at 0.149) have not yet reached historical bottom thresholds, suggesting more downside is needed before a cycle low",
+      "A strengthening dollar nearing its 105-106 target and a possible peak in hawkish Fed policy around the upcoming meeting mirror the 2018 setup where Bitcoin bottomed on peak hawkishness, aligning with a potential capitulation low into Q1"
+    ],
+    "summary": "The market structure mirrors prior bear-market blueprints (2014, 2018, 2019, 2022) where a February low, summer low, and Q4 breakdown precede a sharp final capitulation toward the realized/balance price zone, estimated near 30,000-40,000. Persistent ETF outflows, weak on-chain metrics not yet at historical bottom levels, dollar strength approaching its cycle target, and a weakening Bitcoin/NASDAQ relationship all support the case for one final leg down before a durable four-year cycle low can form, though the outcome remains uncertain and sensitive to upcoming Fed policy and broader equity market behavior."
+  },
+  {
     "video_id": "QJqi3K_V_Os",
     "channel_name": "Benjamin Cowen",
     "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
@@ -1556,37 +1600,5 @@ export default [
       "Any future Bitcoin weakness would likely need to coincide with a significant stock market correction (more than 10%), since past cycle lows were driven by broader equity selloffs"
     ],
     "summary": "The prior bearish framework tying rising energy prices, higher yields, and a Fed rate hike to a Bitcoin selloff has been invalidated, as Bitcoin instead broke out to a higher high alongside dollar strength. Market structure now favors the bulls, with historical precedent suggesting any future weakness would likely be a higher low occurring after the midterms rather than a new low, contingent on a larger stock market correction."
-  },
-  {
-    "video_id": "gc93viz0-7c",
-    "channel_name": "Benjamin Cowen",
-    "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
-    "title": "Bitcoin Dubious Speculation",
-    "published": "2026-09-16T09:37:09+00:00",
-    "processed_at": "2026-09-16T10:20:50.535256+00:00",
-    "url": "https://www.youtube.com/watch?v=gc93viz0-7c",
-    "outlook": "mixed",
-    "confidence": "low",
-    "timeframe": "weeks",
-    "key_levels": [
-      79000,
-      74000,
-      73000,
-      70000
-    ],
-    "indicators_mentioned": [
-      "Golden Cross",
-      "Death Cross",
-      "Bull Market Support Band",
-      "ISM"
-    ],
-    "key_points": [
-      "Golden crosses historically precede corrections of 10-15% even when the cycle low is already in, as seen in 2019 and 2023",
-      "In bear-market continuation cases like 2014 and 2015, golden crosses marked local tops followed by 50-60% declines",
-      "A drop to the 70-75K range would be consistent with a healthy bull market correction similar to 2019 and 2023",
-      "The key signal is whether a bounce from the 70-75K zone forms a higher high (bullish, similar to 2019/2023) or a lower high (bearish, similar to 2014/2015)",
-      "The comparison to 2014 is reinforced by the prior correct call that rising ISM would coincide with falling Bitcoin, mirroring 2014 conditions"
-    ],
-    "summary": "Bitcoin's recent golden cross historically precedes a correction, with 10-15% pullbacks common even in ongoing bull markets, pointing to a likely drop into the 70-75K range. The critical distinction going forward is whether the subsequent bounce establishes a higher high, supporting the bull case, or a lower high, which would echo the 2014-2015 bear market pattern and suggest the cycle low is still ahead."
   }
 ];
