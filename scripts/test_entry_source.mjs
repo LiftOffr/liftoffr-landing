@@ -64,7 +64,7 @@ test('entry.js counts outside arrivals once and nothing else', () => {
   const run = ({ url, ref = '', type = 'navigate', qa = null }) => {
     const sent = [], u = new URL(url);
     const ctx = { URL, location: u, document: { referrer: ref }, sessionStorage: { getItem: () => qa },
-      performance: { getEntriesByType: () => [{ type }] }, fetch: async (_, o) => { assert.equal(o.credentials, 'omit'); assert.equal(o.referrerPolicy, 'no-referrer'); sent.push(JSON.parse(o.body)); } };
+      performance: { getEntriesByType: () => [{ type }] }, fetch: async (_, o) => { assert.equal(o.credentials, 'omit'); assert.equal(o.referrerPolicy, 'origin', "'no-referrer' would send Origin: null"); sent.push(JSON.parse(o.body)); } };
     ctx.window = ctx; vm.createContext(ctx); vm.runInContext(read('js/entry.js'), ctx); vm.runInContext(read('js/entry.js'), ctx); return sent;
   };
   const url = 'https://liftoffr.com/links?utm_source=tiktok&utm_medium=bio';

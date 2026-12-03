@@ -23,6 +23,6 @@
     var nav = window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
     if (nav && (nav.type === 'reload' || nav.type === 'back_forward')) return;
     var body = JSON.stringify({ ping: 'entry', s: arr.s, m: arr.m, c: arr.c, r: arr.r, p: location.pathname });
-    fetch('/api/subscribe', { method: 'POST', body: body, keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'text/plain' } }).catch(function () {});
+    fetch('/api/subscribe', { method: 'POST', body: body, keepalive: true, credentials: 'omit', referrerPolicy: 'origin', /* not 'no-referrer': that sends Origin: null and the server drops the ping */ headers: { 'Content-Type': 'text/plain' } }).catch(function () {});
   } catch (e) {}
 })();

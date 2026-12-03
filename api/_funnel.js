@@ -78,13 +78,18 @@ export function ownOrigin(headers = {}) {
 
 // Best-effort flood limit for arrival pings, per server instance and in memory
 // only: the connection address is hashed with a per-instance random salt, kept
-// for at most WINDOW_MS, never sent anywhere and never written down. It cannot
+// for at most WINDOW_MS plus one minute, never sent anywhere and never written down. It cannot
 // stop a determined forger (instances do not share memory); it stops one
 // browser or script from filling the counts.
 const SALT = crypto.randomBytes(16);
 const WINDOW_MS = 10 * 60 * 1000, MAX_PER_WINDOW = 12, MAX_KEYS = 5000;
 const recent = new Map();
+let lastSweep = 0;
 export function arrivalAllowed(headers = {}, now = Date.now()) {
+  if (now - lastSweep > 60 * 1000) { // nothing outlives its window by more than a minute
+    lastSweep = now;
+    for (const [k, v] of recent) if (now - v.t > WINDOW_MS) recent.delete(k);
+  }
   const ip = String(headers["x-real-ip"] || String(headers["x-forwarded-for"] || "").split(",")[0] || "").trim();
   if (!ip) return false;
   const key = crypto.createHash("sha256").update(SALT).update(ip).digest("base64").slice(0, 16);
