@@ -126,12 +126,18 @@ body.lo-public{background:var(--bg);color:var(--text);font-family:Inter,'Helveti
 .mp-proof li{margin:0;position:relative;padding-left:13px}
 .mp-proof li:before{content:"";position:absolute;left:0;top:.5em;width:6px;height:6px;border-radius:50%;background:var(--green)}
 .mp-proof a{color:#fff}
+.mp-zone[hidden]{display:none}
+.mp-peek{display:none}
+.mp-cap{color:var(--muted);font-size:13px;margin:8px 0 0}
 .vb{display:none}
 html[data-v="b"] .va{display:none}
 html[data-v="b"] .vb{display:block}
 @media(max-width:820px){.mp-grid{grid-template-columns:1fr;gap:26px}.mp{padding-top:14px}.mp-prevwrap{order:2}
 .mp h1{font-size:34px;margin:8px 0 10px}.mp-lede{font-size:15.5px;line-height:1.5;margin:0 0 14px}
-.mp-form button{flex:1 1 100%}.mp-score{padding:12px 14px}.mp-score b{font-size:28px}}
+.mp-form button{flex:1 1 100%}.mp-score{padding:12px 14px}.mp-score b{font-size:28px}
+.mp-prevwrap{display:none}.mp-peek{display:block;margin:0 0 18px;color:var(--muted);font-size:13px;line-height:1.45;text-decoration:none}
+.mp-peek img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#fff;margin:0 0 6px}
+.mp-peek span{text-decoration:underline;text-underline-offset:3px}}
   a[href="/terms"]{padding:15px 6px}
 </style>
 <script>window.__loConsentDefer = true; /* banner shows on /map/thanks instead: on a phone it covered the sign-up box */</script>
@@ -159,7 +165,7 @@ html[data-v="b"] .vb{display:block}
 <div>
 <div class="mp-kick">Free · one page · PDF</div>
 <h1 class="va">The Bitcoin Cycle Map</h1>
-<h1 class="vb">Day <span class="mpDaysB">423</span> after the top.</h1>
+<h1 class="vb">Day <span class="mpDaysB">400+</span> after the top.</h1>
 <p class="mp-lede va">All four halving cycles on one page, plus where the live LiftOffr Score reads today.</p>
 <p class="mp-lede vb">Every past Bitcoin cycle on one page, so you can see where each one was at this point, and where the live Score reads today.</p>
 <form class="mp-form" id="mapForm" onsubmit="return submitMapForm(this);" novalidate>
@@ -169,15 +175,16 @@ html[data-v="b"] .vb{display:block}
 </form>
 <div class="mp-err" id="mapError">That didn't go through. Check the address and try again.</div>
 <p class="mp-micro">Free PDF in your inbox in about a minute, plus the Score every Sunday. Unsubscribe in one click.</p>
+<a class="mp-peek" href="/img/cycle-map-full.webp" target="_blank" rel="noopener" data-dest="map_preview_zoom" data-cta-slot="map_preview_phone"><img src="/img/cycle-map-top.webp" width="900" height="599" decoding="async" alt="Top of the Bitcoin Cycle Map: the cycle shape and the table of measured cycles, data as of 28 Nov 2026"><span>The map's top half, data as of 28 Nov 2026. Tap to see the whole page.</span></a>
 <ul class="mp-proof">
 <li>10,000+ follow Torin on Instagram</li>
 <li>Built from Coinbase daily closes and the halving schedule</li>
 <li>Every dated Score reading on the <a href="/receipts" data-cta-slot="map_proof_receipts">public record</a></li>
 </ul>
-<div class="mp-score" id="mpScoreBox" aria-live="polite" style="visibility:hidden"><b id="mpScore">27.2</b><div><span class="mp-zone" id="mpZone">accumulation</span><small>Today's LiftOffr Score · day <span id="mpDays">423</span> after the October 2025 top</small></div></div>
+<div class="mp-score" id="mpScoreBox" aria-live="polite" style="visibility:hidden"><b id="mpScore">27.2</b><div><span class="mp-zone" id="mpZone">accumulation</span><small><span id="mpAsOf">Today's LiftOffr Score</span> · day <span id="mpDays">400+</span> after the October 2025 top</small></div></div>
 <p class="score-scale" style="color:#9ca3af;font-size:14px;line-height:1.55;margin:-8px 0 18px;max-width:560px">The Score runs from 0 to 100: low readings come early in a cycle, high readings late. In the backtest, every cycle top since 2013 scored between 85 and 100, but the number shows where the cycle stands, not where price goes next.</p>
 </div>
-<div class="mp-prevwrap"><img class="mp-prev" src="/img/cycle-map-preview.webp?v=20261128" width="640" height="828" loading="lazy" decoding="async" alt="Preview of the one-page Bitcoin Cycle Map: a cycle diagram, a table of the four halving cycles, and the current LiftOffr Score"></div>
+<div class="mp-prevwrap"><a href="/img/cycle-map-full.webp" target="_blank" rel="noopener" data-dest="map_preview_zoom" data-cta-slot="map_preview_desktop"><img class="mp-prev" src="/img/cycle-map-preview.webp?v=20261128" width="640" height="828" loading="lazy" decoding="async" alt="Preview of the one-page Bitcoin Cycle Map: a cycle diagram, a table of the four halving cycles, and the LiftOffr Score as of 28 Nov 2026"></a><p class="mp-cap">The map as sent, data as of 28 Nov 2026. Click to open it full size.</p></div>
 </div>
 
 <h2>What's on the page</h2>
@@ -188,7 +195,7 @@ html[data-v="b"] .vb{display:block}
 <li>The six Score bands, what each has meant historically, and today's reading.</li>
 <li>Three questions to answer in writing before the market makes you answer them.</li>
 </ul>
-<div class="mp-note"><b>Why it helps.</b> When the market gets loud, one look shows where this cycle sits against the four before it.</div>
+<div class="mp-note"><b>Why it helps.</b> When the market gets loud, one look shows where this cycle sits against the three before it.</div>
 </main>
 <script>
   // CTA click tracking (same schema as /free).
@@ -220,6 +227,11 @@ html[data-v="b"] .vb{display:block}
       done = true; clearTimeout(timer);
       var s=document.getElementById('mpScore'), z=document.getElementById('mpZone');
       if (s) s.textContent = j.score.toFixed(1); if (z) z.textContent = j.zone.replace('deep-', 'deep ');
+      var a = document.getElementById('mpAsOf'), t = Date.parse(j.asOf || ''), el = document.getElementById('mpDays');
+      if (a && t) {  // the day count in this label belongs to the reading's own date, not today's
+        a.textContent = 'LiftOffr Score, reading of ' + new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+        if (el) el.textContent = Math.floor((t - top) / 86400000);
+      }
       if (box) box.style.visibility = 'visible';
     }).catch(unavailable);
   })();
