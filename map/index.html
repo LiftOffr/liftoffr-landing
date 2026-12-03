@@ -214,7 +214,10 @@ html[data-v="b"] .vb{display:block}
       var s=document.getElementById('mpScore'), z=document.getElementById('mpZone');
       if (s) s.textContent = j.score.toFixed(1); if (z && j.zone) { z.textContent = j.zone; z.hidden = false; }
       var a = document.getElementById('mpAsOf'), t = Date.parse(j.asOf || '');
-      if (a && t) a.textContent = 'LiftOffr Score, reading of ' + new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+      if (a && t) {  // the day count in this label belongs to the reading's own date, not today's
+        a.textContent = 'LiftOffr Score, reading of ' + new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+        if (el) el.textContent = Math.floor((t - top) / 86400000);
+      }
     }).catch(function(){});
   })();
 </script>
