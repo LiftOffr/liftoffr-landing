@@ -158,7 +158,7 @@ html[data-v="b"] .vb{display:block}
 <div>
 <div class="mp-kick">Free · one page · PDF</div>
 <h1 class="va">The Bitcoin Cycle Map</h1>
-<h1 class="vb">Day <span class="mpDaysB">401</span> after the top.</h1>
+<h1 class="vb">Day <span class="mpDaysB">423</span> after the top.</h1>
 <p class="mp-lede va">All four halving cycles on one page, plus where the live LiftOffr Score reads today.</p>
 <p class="mp-lede vb">Every past Bitcoin cycle on one page, so you can see where each one was at this point, and where the live Score reads today.</p>
 <form class="mp-form" id="mapForm" onsubmit="return submitMapForm(this);" novalidate>
@@ -173,7 +173,7 @@ html[data-v="b"] .vb{display:block}
 <li>Built from Coinbase daily closes and the halving schedule</li>
 <li>Every dated Score reading on the <a href="/receipts" data-cta-slot="map_proof_receipts">public record</a></li>
 </ul>
-<div class="mp-score" aria-live="polite"><b id="mpScore">47.1</b><div><span class="mp-zone" id="mpZone">re-accumulation</span><small>Today's LiftOffr Score · day <span id="mpDays">400</span> after the October 2025 top</small></div></div>
+<div class="mp-score" id="mpScoreBox" aria-live="polite" style="visibility:hidden"><b id="mpScore">27.2</b><div><span class="mp-zone" id="mpZone">accumulation</span><small>Today's LiftOffr Score · day <span id="mpDays">423</span> after the October 2025 top</small></div></div>
 </div>
 <div class="mp-prevwrap"><img class="mp-prev" src="/img/cycle-map-preview.webp?v=20261128" width="640" height="828" loading="lazy" decoding="async" alt="Preview of the one-page Bitcoin Cycle Map: a cycle diagram, a table of the four halving cycles, and the current LiftOffr Score"></div>
 </div>
@@ -205,6 +205,7 @@ html[data-v="b"] .vb{display:block}
       if (!j || typeof j.score !== 'number') return;
       var s=document.getElementById('mpScore'), z=document.getElementById('mpZone');
       if (s) s.textContent = j.score.toFixed(1); if (z && j.zone) z.textContent = j.zone;
+      var box = document.getElementById('mpScoreBox'); if (box) box.style.visibility = 'visible';
     }).catch(function(){});
   })();
 </script>
