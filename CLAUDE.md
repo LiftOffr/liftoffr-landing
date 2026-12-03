@@ -83,7 +83,8 @@ CRO/UX sweep in progress — read `AUDIT_NOTES.md`, `COMPETITOR_INTEL.md`, `OPTI
   discrepancy between Torin's test and those records is unexplained. Evidence:
   `~/jarvis/os/artifacts/checkout-apple-pay-2026-09-14.md`.
 - **$29 plan pricing is fee-adjusted.** Whop adds a 5% buyer service fee, so the Whop price is 27.62 and
-  checkout totals $29.00 before tax. Site copy says "$29 at checkout, plus tax where it applies". Changing
+  checkout totals $29.00. Whop's tax type is inclusive since 2026-11-30 (760e6cf; a US checkout shows $29.00),
+  so site copy says "$29 at checkout, tax included". Changing
   the Whop price means changing that copy and the `api/whop-webhook.js` fallback value in the same deploy.
   The `.well-known` file and its `vercel.json` headers block are kept regardless, so
   restoring embedded checkout is a one-commit change if Whop ever fixes their side.
