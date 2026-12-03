@@ -209,8 +209,9 @@ html[data-v="b"] .vb{display:block}
     var top = Date.UTC(2025,9,6), d = Math.floor((Date.now()-top)/86400000);
     var el = document.getElementById('mpDays'); if (el) el.textContent = d;
     Array.prototype.forEach.call(document.querySelectorAll('.mpDaysB'), function(x){ x.textContent = d; });
+    var none = function(){ var a = document.getElementById('mpAsOf'); if (a) a.innerHTML = 'Live reading unavailable right now: see <a href="/cycle">liftoffr.com/cycle</a>'; };
     fetch('/api/cycle-score').then(function(r){return r.ok?r.json():null}).then(function(j){
-      if (!j || typeof j.score !== 'number') return;
+      if (!j || typeof j.score !== 'number') return none();
       var s=document.getElementById('mpScore'), z=document.getElementById('mpZone');
       if (s) s.textContent = j.score.toFixed(1); if (z && j.zone) { z.textContent = j.zone; z.hidden = false; }
       var a = document.getElementById('mpAsOf'), t = Date.parse(j.asOf || '');
@@ -218,7 +219,7 @@ html[data-v="b"] .vb{display:block}
         a.textContent = 'LiftOffr Score, reading of ' + new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
         if (el) el.textContent = Math.floor((t - top) / 86400000);
       }
-    }).catch(function(){});
+    }).catch(none);
   })();
 </script>
 <script>
