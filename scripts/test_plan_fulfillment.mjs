@@ -7,7 +7,7 @@ import {planCreditCode,CREDIT_COMPANY,CREDIT_PLAN,CREDIT_PLAN_PRODUCT,CREDIT_SYS
 import webhook from '../api/whop-webhook.js';
 import {createCheckoutMetadata} from '../api/_checkout-attribution.js';
 
-const config={CRON_SECRET:'test-only-unsub-secret',WHOP_API_KEY:'test-whop',PLAN_CREDIT_SECRET:'fixture-stable-credit-secret-at-least-32chars',RESEND_API_KEY:'test-resend',WHOP_WEBHOOK_SECRET:'test-signature-secret',GA4_MEASUREMENT_ID:'G-TEST',GA4_API_SECRET:'test-ga',CHECKOUT_ATTRIBUTION_SECRET:'fixture-checkout-attribution-key-at-least-32',RESEND_PLAN_AUDIENCE_ID:'test-audience'};
+const config={WHOP_API_KEY:'test-whop',PLAN_CREDIT_SECRET:'fixture-stable-credit-secret-at-least-32chars',RESEND_API_KEY:'test-resend',WHOP_WEBHOOK_SECRET:'test-signature-secret',GA4_MEASUREMENT_ID:'G-TEST',GA4_API_SECRET:'test-ga',CHECKOUT_ATTRIBUTION_SECRET:'fixture-checkout-attribution-key-at-least-32',RESEND_PLAN_AUDIENCE_ID:'test-audience'};
 const member={id:'mem_fixture',status:'completed',user:{id:'user_fixture',email:'buyer@example.test'},company:{id:CREDIT_COMPANY},plan:{id:CREDIT_PLAN},product:{id:CREDIT_PLAN_PRODUCT}};
 const now=Math.floor(Date.now()/1000);
 const checkoutMetadata=createCheckoutMetadata({planId:CREDIT_PLAN,consent:'granted',clientId:'123456789.1234567890',sessionId:String(now-60),utm:{utm_source:'instagram',utm_content:'garage_01'},position:'hero'},config.CHECKOUT_ATTRIBUTION_SECRET);
@@ -32,7 +32,7 @@ async function fixture(options,run){
  try{await run({request,calls});}finally{process.env=oldEnv;globalThis.fetch=oldFetch;}
 }
 const emails=calls=>calls.filter(c=>c.url==='https://api.resend.com/emails');
-test('without CRON_SECRET (the local worker) the credit still goes out with a mailto List-Unsubscribe',async()=>fixture({env:{CRON_SECRET:''}},async({request,calls})=>{
+test('with or without CRON_SECRET the credit goes out with the same mailto List-Unsubscribe',async()=>fixture({env:{CRON_SECRET:''}},async({request,calls})=>{
  assert.equal((await fulfillPlanPayment('pay_fixture',request)).status,'access_and_credit_sent');
  const sent=emails(calls);assert.equal(sent.length,2);assert.equal(sent[0].body.headers,undefined);
  assert.equal(sent[1].body.headers['List-Unsubscribe'],'<mailto:contact.liftoffr@gmail.com?subject=unsubscribe>');
@@ -44,8 +44,8 @@ test('verified buyer receives access first and a separate private credit',async(
  assert.equal(sent[1].headers['Idempotency-Key'],'plan-credit-v1-pay_fixture');
  // 2026-12-04: the credit email (it links System checkout) carries one-click unsubscribe; the access email does not
  assert.equal(sent[0].body.headers,undefined);
- assert.equal(sent[1].body.headers['List-Unsubscribe-Post'],'List-Unsubscribe=One-Click');
- assert.match(sent[1].body.headers['List-Unsubscribe'],/^<https:\/\/liftoffr\.com\/api\/subscribe\?u=1&e=buyer%40example\.test&t=[a-f0-9]{16}>, <mailto:contact\.liftoffr@gmail\.com\?subject=unsubscribe>$/);
+ assert.equal(sent[1].body.headers['List-Unsubscribe-Post'],undefined);
+ assert.equal(sent[1].body.headers['List-Unsubscribe'],'<mailto:contact.liftoffr@gmail.com?subject=unsubscribe>');
  assert.equal(sent[1].headers['List-Unsubscribe'],undefined);
  assert.ok(!sent[1].body.html.includes('api/subscribe')&&sent[1].body.html.includes('reply with the word unsubscribe'));
  assert.deepEqual(sent[0].body.to,['buyer@example.test']);assert.ok(sent[0].body.html.includes('<a href="https://whop.com/liftoffr/content-JnPHMvgbjjhcD9/app/"'));

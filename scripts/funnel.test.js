@@ -82,25 +82,14 @@ function signedRequest(type,plan,extra={}){
  const signature=crypto.createHmac('sha256','webhook-test').update(id+'.'+timestamp+'.'+raw.toString()).digest('base64');
  return Object.assign(Readable.from([raw]),{method:'POST',headers:{'webhook-id':id,'webhook-timestamp':timestamp,'webhook-signature':'v1,'+signature}});
 }
-test('the Plan credit email carries a valid one-click unsubscribe inside the Resend JSON',async()=>{
+test('the Plan credit email carries List-Unsubscribe inside the Resend JSON and no GET-unsubscribe link',async()=>{
  const {withUnsubscribe,planCreditEmail}=await import('../api/_plan-fulfillment.js');
- const credit={status:'ready',code:'LPC'+'A'.repeat(24),amountOff:29,email:'Buyer@Example.test'};
- await fixture({CRON_SECRET:env.CRON_SECRET},async()=>{throw new Error('no network');},async()=>{
-  const m=withUnsubscribe(planCreditEmail(credit),credit.email);
-  assert.equal(m.headers['List-Unsubscribe-Post'],'List-Unsubscribe=One-Click');
-  const [https,mailto]=m.headers['List-Unsubscribe'].split(', ');assert.equal(mailto,'<mailto:contact.liftoffr@gmail.com?subject=unsubscribe>');
-  const url=https.slice(1,-1),u=new URL(url);
-  assert.equal(u.origin+u.pathname,'https://liftoffr.com/api/subscribe');
-  assert.equal(validUnsubscribeToken(u.searchParams.get('e'),u.searchParams.get('t'),env.CRON_SECRET),true);
-  assert.ok(!m.text.includes('api/subscribe')&&!m.html.includes('api/subscribe'));   // never a GET-unsubscribe link in the body
-  assert.ok(m.text.endsWith('reply with the word unsubscribe.'));
- });
- await fixture({},async()=>{throw new Error('no network');},async()=>{
-  // no secret (the local plan-delivery worker): never an unsigned https link; a mailto header and a reply note instead
-  const plain=planCreditEmail(credit),m=withUnsubscribe(plain,credit.email);
-  assert.equal(m.headers['List-Unsubscribe'],'<mailto:contact.liftoffr@gmail.com?subject=unsubscribe>');
-  assert.equal(m.headers['List-Unsubscribe-Post'],undefined);
-  assert.ok(m.text.endsWith('reply with the word unsubscribe.'));assert.ok(!m.html.includes('api/subscribe'));
+ for(const values of [{},{CRON_SECRET:env.CRON_SECRET}])await fixture(values,async()=>{throw new Error('no network');},async()=>{
+  const plain=planCreditEmail({status:'ready',code:'LPC'+'A'.repeat(24),amountOff:29,email:'buyer@example.test'}),m=withUnsubscribe(plain);
+  assert.deepEqual(m.headers,{'List-Unsubscribe':'<mailto:contact.liftoffr@gmail.com?subject=unsubscribe>'});
+  assert.ok(!m.text.includes('api/subscribe')&&!m.html.includes('api/subscribe'));
+  assert.ok(m.text.startsWith(plain.text)&&m.text.endsWith('reply with the word unsubscribe.'));
+  assert.ok(m.html.endsWith('reply with the word unsubscribe.</p></div>'));
  });
 });
 test('unversioned Plan events cannot enroll a buyer or fabricate revenue',async()=>{

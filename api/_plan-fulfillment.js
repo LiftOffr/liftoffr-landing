@@ -1,5 +1,4 @@
 import { ensurePlanCredit, verifyPlanPayment } from './_plan-credit.js';
-import { unsubscribeLink, unsubscribeHeaders } from './_email-preferences.js';
 
 // Transactional access delivery. No nurture pitch or new offer is added here.
 // Both recipient and credit eligibility come from Whop, not the caller's email.
@@ -41,21 +40,16 @@ export function planCreditEmail(credit) {
   return {subject:'Your included $' + amount + ' Plan credit',text,html:emailHTML(text)};
 }
 
-// The credit email points at The Cycle System checkout, so it always carries a
-// List-Unsubscribe header. The access email is pure purchase delivery and is unchanged.
-// This module runs in the local plan-delivery worker, whose environment has no
-// CRON_SECRET: there the header is a mailto (RFC 2369). Where the secret exists, the
-// signed one-click link (RFC 8058) goes first. The signed link is never put in the body:
-// /api/subscribe unsubscribes on GET, and mail scanners follow body links.
+// The credit email points at The Cycle System checkout, so it carries a List-Unsubscribe
+// header (RFC 2369 mailto). The access email is pure purchase delivery and is unchanged.
+// No https link: /api/subscribe opts out on GET, which mail scanners and gateways probe,
+// and this module runs in the local plan-delivery worker, which holds no signing secret.
 const UNSUB_MAILTO = 'mailto:contact.liftoffr@gmail.com?subject=unsubscribe';
 const UNSUB_NOTE = 'To stop LiftOffr email, reply with the word unsubscribe.';
-export function withUnsubscribe(message, email) {
-  const url = unsubscribeLink(email, process.env.CRON_SECRET);
-  const headers = url ? unsubscribeHeaders(url) : {};
-  headers['List-Unsubscribe'] = (url ? `<${url}>, ` : '') + `<${UNSUB_MAILTO}>`;
+export function withUnsubscribe(message) {
   const text = message.text + '\n\n' + UNSUB_NOTE;
   const html = message.html.replace(/<\/div>$/, `<p style="font-size:13px;color:#666;">${UNSUB_NOTE}</p></div>`);
-  return {...message, text, html, headers};
+  return {...message, text, html, headers: {'List-Unsubscribe': `<${UNSUB_MAILTO}>`}};
 }
 
 async function sendTransactional(email, message, paymentId, step, request) {
@@ -83,6 +77,6 @@ export async function fulfillPlanPayment(paymentId, request = fetch) {
   await sendTransactional(buyer.email, planAccessEmail(), paymentId, 'access', request);
   const credit = await ensurePlanCredit({paymentId}, request);
   if (credit.status !== 'ready') return {status:'access_sent',credit:credit.status};
-  await sendTransactional(credit.email, withUnsubscribe(planCreditEmail(credit), credit.email), paymentId, 'credit', request);
+  await sendTransactional(credit.email, withUnsubscribe(planCreditEmail(credit)), paymentId, 'credit', request);
   return {status:'access_and_credit_sent'};
 }

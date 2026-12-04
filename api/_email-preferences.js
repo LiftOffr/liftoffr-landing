@@ -12,14 +12,6 @@ export function emailAudienceIds(env) {
     ...["ROUNDTRIPPED", "ACCUMULATING", "SITTING", "NEW"].map(segment => env[`RESEND_QUIZ_AUDIENCE_${segment}`]),
   ].filter(Boolean))];
 }
-// Same signed one-click link the marketing senders build (token = first 16 hex of
-// HMAC-SHA256(CRON_SECRET, lowercased email), checked by validUnsubscribeToken).
-// Returns null without a secret: never sign with a default.
-export function unsubscribeLink(email, secret) {
-  if (!secret || !email) return null;
-  const t = crypto.createHmac("sha256", secret).update(String(email).toLowerCase()).digest("hex").slice(0, 16);
-  return `https://liftoffr.com/api/subscribe?u=1&e=${encodeURIComponent(email)}&t=${t}`;
-}
 export function unsubscribeHeaders(url) {
   return { "List-Unsubscribe": `<${url}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" };
 }
