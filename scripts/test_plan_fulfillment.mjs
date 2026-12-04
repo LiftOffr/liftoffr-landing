@@ -32,6 +32,11 @@ async function fixture(options,run){
  try{await run({request,calls});}finally{process.env=oldEnv;globalThis.fetch=oldFetch;}
 }
 const emails=calls=>calls.filter(c=>c.url==='https://api.resend.com/emails');
+test('without CRON_SECRET (the local worker) the credit still goes out with a mailto List-Unsubscribe',async()=>fixture({env:{CRON_SECRET:''}},async({request,calls})=>{
+ assert.equal((await fulfillPlanPayment('pay_fixture',request)).status,'access_and_credit_sent');
+ const sent=emails(calls);assert.equal(sent.length,2);assert.equal(sent[0].body.headers,undefined);
+ assert.equal(sent[1].body.headers['List-Unsubscribe'],'<mailto:contact.liftoffr@gmail.com?subject=unsubscribe>');
+}));
 test('verified buyer receives access first and a separate private credit',async()=>fixture({},async({request,calls})=>{
  assert.equal((await fulfillPlanPayment('pay_fixture',request)).status,'access_and_credit_sent');
  const sent=emails(calls);assert.equal(sent.length,2);
@@ -40,7 +45,7 @@ test('verified buyer receives access first and a separate private credit',async(
  // 2026-12-04: the credit email (it links System checkout) carries one-click unsubscribe; the access email does not
  assert.equal(sent[0].body.headers,undefined);
  assert.equal(sent[1].body.headers['List-Unsubscribe-Post'],'List-Unsubscribe=One-Click');
- assert.match(sent[1].body.headers['List-Unsubscribe'],/^<https:\/\/liftoffr\.com\/api\/subscribe\?u=1&e=buyer%40example\.test&t=[a-f0-9]{16}>$/);
+ assert.match(sent[1].body.headers['List-Unsubscribe'],/^<https:\/\/liftoffr\.com\/api\/subscribe\?u=1&e=buyer%40example\.test&t=[a-f0-9]{16}>, <mailto:contact\.liftoffr@gmail\.com\?subject=unsubscribe>$/);
  assert.equal(sent[1].headers['List-Unsubscribe'],undefined);
  assert.ok(sent[1].body.html.includes('>Unsubscribe</a>'));
  assert.deepEqual(sent[0].body.to,['buyer@example.test']);assert.ok(sent[0].body.html.includes('<a href="https://whop.com/liftoffr/content-JnPHMvgbjjhcD9/app/"'));

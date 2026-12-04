@@ -41,16 +41,25 @@ export function planCreditEmail(credit) {
   return {subject:'Your included $' + amount + ' Plan credit',text,html:emailHTML(text)};
 }
 
-// The credit email points at The Cycle System checkout, so it carries one-click
-// unsubscribe (RFC 8058) like the marketing mail. The access email is pure purchase
-// delivery and stays as it is. A missing signing secret must not block a paid
-// delivery: the credit then goes out without the header, and the log says so.
+// The credit email points at The Cycle System checkout, so it always carries a
+// List-Unsubscribe header. The access email is pure purchase delivery and is unchanged.
+// This module also runs in the local plan-delivery worker, whose environment has no
+// CRON_SECRET: there the header is a mailto (RFC 2369) and the footer asks for a reply.
+// Where the secret exists, the signed one-click link (RFC 8058) is added first.
+const UNSUB_MAILTO = 'mailto:contact.liftoffr@gmail.com?subject=unsubscribe';
 export function withUnsubscribe(message, email) {
   const url = unsubscribeLink(email, process.env.CRON_SECRET);
-  if (!url) { console.warn('plan credit email: CRON_SECRET unset, sent without List-Unsubscribe'); return message; }
+  if (!url) {
+    const text = message.text + '\n\nTo stop LiftOffr email, reply with the word unsubscribe.';
+    const note = '<p style="font-size:13px;color:#666;">To stop LiftOffr email, reply with the word unsubscribe.</p>';
+    return {...message, text, html: message.html.replace(/<\/div>$/, note + '</div>'),
+      headers: {'List-Unsubscribe': `<${UNSUB_MAILTO}>`}};
+  }
   const text = message.text + '\n\nUnsubscribe from LiftOffr email: ' + url;
   const link = `<p style="font-size:13px;color:#666;">Don't want LiftOffr email? <a href="${url.replace(/&/g, '&amp;')}" style="color:#666;">Unsubscribe</a></p>`;
-  return {...message, text, html: message.html.replace(/<\/div>$/, link + '</div>'), headers: unsubscribeHeaders(url)};
+  const headers = unsubscribeHeaders(url);
+  headers['List-Unsubscribe'] += `, <${UNSUB_MAILTO}>`;
+  return {...message, text, html: message.html.replace(/<\/div>$/, link + '</div>'), headers};
 }
 
 async function sendTransactional(email, message, paymentId, step, request) {

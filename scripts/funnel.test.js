@@ -88,14 +88,18 @@ test('the Plan credit email carries a valid one-click unsubscribe inside the Res
  await fixture({CRON_SECRET:env.CRON_SECRET},async()=>{throw new Error('no network');},async()=>{
   const m=withUnsubscribe(planCreditEmail(credit),credit.email);
   assert.equal(m.headers['List-Unsubscribe-Post'],'List-Unsubscribe=One-Click');
-  const url=m.headers['List-Unsubscribe'].slice(1,-1),u=new URL(url);
+  const [https,mailto]=m.headers['List-Unsubscribe'].split(', ');assert.equal(mailto,'<mailto:contact.liftoffr@gmail.com?subject=unsubscribe>');
+  const url=https.slice(1,-1),u=new URL(url);
   assert.equal(u.origin+u.pathname,'https://liftoffr.com/api/subscribe');
   assert.equal(validUnsubscribeToken(u.searchParams.get('e'),u.searchParams.get('t'),env.CRON_SECRET),true);
   assert.ok(m.text.endsWith(url));assert.ok(m.html.includes('>Unsubscribe</a>'));
  });
  await fixture({},async()=>{throw new Error('no network');},async()=>{
-  const plain=planCreditEmail(credit),m=withUnsubscribe(plain,credit.email);   // no secret: never unsigned, still delivered
-  assert.equal(m.headers,undefined);assert.equal(m.text,plain.text);
+  // no secret (the local plan-delivery worker): never an unsigned https link; a mailto header and a reply note instead
+  const plain=planCreditEmail(credit),m=withUnsubscribe(plain,credit.email);
+  assert.equal(m.headers['List-Unsubscribe'],'<mailto:contact.liftoffr@gmail.com?subject=unsubscribe>');
+  assert.equal(m.headers['List-Unsubscribe-Post'],undefined);
+  assert.ok(m.text.endsWith('reply with the word unsubscribe.'));assert.ok(!m.html.includes('api/subscribe'));
  });
 });
 test('unversioned Plan events cannot enroll a buyer or fabricate revenue',async()=>{
