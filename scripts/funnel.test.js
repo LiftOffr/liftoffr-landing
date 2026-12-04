@@ -82,6 +82,22 @@ function signedRequest(type,plan,extra={}){
  const signature=crypto.createHmac('sha256','webhook-test').update(id+'.'+timestamp+'.'+raw.toString()).digest('base64');
  return Object.assign(Readable.from([raw]),{method:'POST',headers:{'webhook-id':id,'webhook-timestamp':timestamp,'webhook-signature':'v1,'+signature}});
 }
+test('the Plan credit email carries a valid one-click unsubscribe inside the Resend JSON',async()=>{
+ const {withUnsubscribe,planCreditEmail}=await import('../api/_plan-fulfillment.js');
+ const credit={status:'ready',code:'LPC'+'A'.repeat(24),amountOff:29,email:'Buyer@Example.test'};
+ await fixture({CRON_SECRET:env.CRON_SECRET},async()=>{throw new Error('no network');},async()=>{
+  const m=withUnsubscribe(planCreditEmail(credit),credit.email);
+  assert.equal(m.headers['List-Unsubscribe-Post'],'List-Unsubscribe=One-Click');
+  const url=m.headers['List-Unsubscribe'].slice(1,-1),u=new URL(url);
+  assert.equal(u.origin+u.pathname,'https://liftoffr.com/api/subscribe');
+  assert.equal(validUnsubscribeToken(u.searchParams.get('e'),u.searchParams.get('t'),env.CRON_SECRET),true);
+  assert.ok(m.text.endsWith(url));assert.ok(m.html.includes('>Unsubscribe</a>'));
+ });
+ await fixture({},async()=>{throw new Error('no network');},async()=>{
+  const plain=planCreditEmail(credit),m=withUnsubscribe(plain,credit.email);   // no secret: never unsigned, still delivered
+  assert.equal(m.headers,undefined);assert.equal(m.text,plain.text);
+ });
+});
 test('unversioned Plan events cannot enroll a buyer or fabricate revenue',async()=>{
  await fixture({...env,WHOP_WEBHOOK_SECRET:'webhook-test'},async()=>{throw new Error('No network for unsupported payment schema');},async()=>{
   const res=sink();await webhook(signedRequest('payment.succeeded','plan_MntgjXJaQnGsW'),res);assert.equal(res.code,200);assert.equal(res.body.revenue,'unsupported_payment_schema');

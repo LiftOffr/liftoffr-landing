@@ -7,7 +7,7 @@ import {planCreditCode,CREDIT_COMPANY,CREDIT_PLAN,CREDIT_PLAN_PRODUCT,CREDIT_SYS
 import webhook from '../api/whop-webhook.js';
 import {createCheckoutMetadata} from '../api/_checkout-attribution.js';
 
-const config={WHOP_API_KEY:'test-whop',PLAN_CREDIT_SECRET:'fixture-stable-credit-secret-at-least-32chars',RESEND_API_KEY:'test-resend',WHOP_WEBHOOK_SECRET:'test-signature-secret',GA4_MEASUREMENT_ID:'G-TEST',GA4_API_SECRET:'test-ga',CHECKOUT_ATTRIBUTION_SECRET:'fixture-checkout-attribution-key-at-least-32',RESEND_PLAN_AUDIENCE_ID:'test-audience'};
+const config={CRON_SECRET:'test-only-unsub-secret',WHOP_API_KEY:'test-whop',PLAN_CREDIT_SECRET:'fixture-stable-credit-secret-at-least-32chars',RESEND_API_KEY:'test-resend',WHOP_WEBHOOK_SECRET:'test-signature-secret',GA4_MEASUREMENT_ID:'G-TEST',GA4_API_SECRET:'test-ga',CHECKOUT_ATTRIBUTION_SECRET:'fixture-checkout-attribution-key-at-least-32',RESEND_PLAN_AUDIENCE_ID:'test-audience'};
 const member={id:'mem_fixture',status:'completed',user:{id:'user_fixture',email:'buyer@example.test'},company:{id:CREDIT_COMPANY},plan:{id:CREDIT_PLAN},product:{id:CREDIT_PLAN_PRODUCT}};
 const now=Math.floor(Date.now()/1000);
 const checkoutMetadata=createCheckoutMetadata({planId:CREDIT_PLAN,consent:'granted',clientId:'123456789.1234567890',sessionId:String(now-60),utm:{utm_source:'instagram',utm_content:'garage_01'},position:'hero'},config.CHECKOUT_ATTRIBUTION_SECRET);
@@ -37,6 +37,12 @@ test('verified buyer receives access first and a separate private credit',async(
  const sent=emails(calls);assert.equal(sent.length,2);
  assert.equal(sent[0].headers['Idempotency-Key'],'plan-access-v1-pay_fixture');
  assert.equal(sent[1].headers['Idempotency-Key'],'plan-credit-v1-pay_fixture');
+ // 2026-12-04: the credit email (it links System checkout) carries one-click unsubscribe; the access email does not
+ assert.equal(sent[0].body.headers,undefined);
+ assert.equal(sent[1].body.headers['List-Unsubscribe-Post'],'List-Unsubscribe=One-Click');
+ assert.match(sent[1].body.headers['List-Unsubscribe'],/^<https:\/\/liftoffr\.com\/api\/subscribe\?u=1&e=buyer%40example\.test&t=[a-f0-9]{16}>$/);
+ assert.equal(sent[1].headers['List-Unsubscribe'],undefined);
+ assert.ok(sent[1].body.html.includes('>Unsubscribe</a>'));
  assert.deepEqual(sent[0].body.to,['buyer@example.test']);assert.ok(sent[0].body.html.includes('<a href="https://whop.com/liftoffr/content-JnPHMvgbjjhcD9/app/"'));
  assert.ok(!sent[0].body.text.includes(promo.code));assert.ok(sent[1].body.text.includes(promo.code));
  assert.ok(sent[1].body.html.includes('<a href="https://whop.com/checkout/plan_WHByzwILskLsc"'));

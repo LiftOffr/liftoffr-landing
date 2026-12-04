@@ -1,4 +1,5 @@
 import { ensurePlanCredit, verifyPlanPayment } from './_plan-credit.js';
+import { unsubscribeLink, unsubscribeHeaders } from './_email-preferences.js';
 
 // Transactional access delivery. No nurture pitch or new offer is added here.
 // Both recipient and credit eligibility come from Whop, not the caller's email.
@@ -40,6 +41,18 @@ export function planCreditEmail(credit) {
   return {subject:'Your included $' + amount + ' Plan credit',text,html:emailHTML(text)};
 }
 
+// The credit email points at The Cycle System checkout, so it carries one-click
+// unsubscribe (RFC 8058) like the marketing mail. The access email is pure purchase
+// delivery and stays as it is. A missing signing secret must not block a paid
+// delivery: the credit then goes out without the header, and the log says so.
+export function withUnsubscribe(message, email) {
+  const url = unsubscribeLink(email, process.env.CRON_SECRET);
+  if (!url) { console.warn('plan credit email: CRON_SECRET unset, sent without List-Unsubscribe'); return message; }
+  const text = message.text + '\n\nUnsubscribe from LiftOffr email: ' + url;
+  const link = `<p style="font-size:13px;color:#666;">Don't want LiftOffr email? <a href="${url.replace(/&/g, '&amp;')}" style="color:#666;">Unsubscribe</a></p>`;
+  return {...message, text, html: message.html.replace(/<\/div>$/, link + '</div>'), headers: unsubscribeHeaders(url)};
+}
+
 async function sendTransactional(email, message, paymentId, step, request) {
   if (!process.env.RESEND_API_KEY) throw new Error('RESEND_API_KEY required for Plan access delivery');
   const response = await request('https://api.resend.com/emails', {
@@ -65,6 +78,6 @@ export async function fulfillPlanPayment(paymentId, request = fetch) {
   await sendTransactional(buyer.email, planAccessEmail(), paymentId, 'access', request);
   const credit = await ensurePlanCredit({paymentId}, request);
   if (credit.status !== 'ready') return {status:'access_sent',credit:credit.status};
-  await sendTransactional(credit.email, planCreditEmail(credit), paymentId, 'credit', request);
+  await sendTransactional(credit.email, withUnsubscribe(planCreditEmail(credit), credit.email), paymentId, 'credit', request);
   return {status:'access_and_credit_sent'};
 }
