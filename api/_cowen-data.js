@@ -3,6 +3,37 @@
 // Updated by youtube_intel.py LaunchAgent on torin's Mac.
 export default [
   {
+    "video_id": "RXdyoj1V_mA",
+    "channel_name": "Benjamin Cowen",
+    "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
+    "title": "Bitcoin: Guess Who Just Woke Up",
+    "published": "2026-12-04T23:14:51+00:00",
+    "processed_at": "2026-12-04T23:27:15.280444+00:00",
+    "url": "https://www.youtube.com/watch?v=RXdyoj1V_mA",
+    "outlook": "bearish",
+    "confidence": "medium",
+    "timeframe": "weeks",
+    "key_levels": [],
+    "indicators_mentioned": [
+      "Whale Activity Score",
+      "Whale Transaction Score",
+      "Exchange Activity Score",
+      "Exchange Inflow Composition",
+      "Whale Holder Positioning",
+      "Coin Days Destroyed",
+      "Exchange Whale Ratio",
+      "Volume"
+    ],
+    "key_points": [
+      "Whale activity score has risen to 0.6, signaling whales are starting to wake up, a pattern historically associated with approaching cycle lows",
+      "In prior four-year cycle lows (2018, 2022, 2014-15), the whale activity score spiking to approximately 0.9 coincided closely with the actual bottom, within days to a few weeks and a small dollar range",
+      "Capitulation historically occurs on high volume, and rising volume now suggests a similar capitulation spiral may be unfolding",
+      "The current move is driven by previously steadfast believers finally giving up, which is typically what causes the final crash leg",
+      "Silver and gold have already shown a similar topping and breakdown pattern, and silver's price action has been a leading indicator for Bitcoin's current move"
+    ],
+    "summary": "Whale activity is rising toward levels historically seen near four-year cycle lows, with the current reading at 0.6 compared to roughly 0.9 at prior bottoms in 2018, 2022, and 2014-15. Rising volume alongside this whale activity increase suggests a capitulation spiral is underway, though the exact bottom remains unconfirmed and could still be weeks or months away. Comparisons to silver and gold's recent breakdowns reinforce the view that further downside is likely before a durable low forms."
+  },
+  {
     "video_id": "HqfuQ7TZhDM",
     "channel_name": "Benjamin Cowen",
     "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
@@ -1567,38 +1598,5 @@ export default [
       "A weekly close back below 83,000 would reintroduce the risk of a Q4 decline, though not necessarily to a new lower low, while continued closes above the range high add validation that the low is in"
     ],
     "summary": "Macro conditions\u2014rising energy prices, rising yields, and a strengthening dollar\u2014continue to pressure equities and commodities as anticipated, but Bitcoin has broken out above key resistance and its 50-week moving average in a pattern historically associated with bear-market lows being confirmed rather than false breakouts. The divergence between macro deterioration and Bitcoin's strength creates significant uncertainty, with a close back below 83,000 needed to reopen the case for a Q4 pullback, while continued strength further validates that the cycle low is already in place."
-  },
-  {
-    "video_id": "iWBLplyqhl4",
-    "channel_name": "Benjamin Cowen",
-    "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
-    "title": "Bitcoin: Where I Went Wrong",
-    "published": "2026-09-23T01:33:42+00:00",
-    "processed_at": "2026-09-23T13:53:16.164875+00:00",
-    "url": "https://www.youtube.com/watch?v=iWBLplyqhl4",
-    "outlook": "mixed",
-    "confidence": "low",
-    "timeframe": "months",
-    "key_levels": [
-      86000
-    ],
-    "indicators_mentioned": [
-      "10-year yield",
-      "30-year yield",
-      "Fed funds rate",
-      "golden cross",
-      "risk metric",
-      "realized price",
-      "USDT dominance",
-      "XLE"
-    ],
-    "key_points": [
-      "A prior bearish thesis based on rising energy prices leading to higher yields, rate hikes, and a stronger dollar failed because Bitcoin decoupled and rose alongside the dollar instead of falling",
-      "Historical data on prior rate-hiking cycles (Dec 2015, March 2022) shows Bitcoin did not immediately drop after rate hikes, undermining the assumption that this hike would be immediately bearish",
-      "Bitcoin has formed a higher high after the summer low with a larger rally (50%) than in prior midterm-year cycles (2018, 2022), shifting the burden of proof from bulls to bears",
-      "Historically, the final macro weakness in midterm years has occurred after the midterm elections rather than before, suggesting any correction may be delayed and could form a higher low rather than a new low",
-      "Any future Bitcoin weakness would likely need to coincide with a significant stock market correction (more than 10%), since past cycle lows were driven by broader equity selloffs"
-    ],
-    "summary": "The prior bearish framework tying rising energy prices, higher yields, and a Fed rate hike to a Bitcoin selloff has been invalidated, as Bitcoin instead broke out to a higher high alongside dollar strength. Market structure now favors the bulls, with historical precedent suggesting any future weakness would likely be a higher low occurring after the midterms rather than a new low, contingent on a larger stock market correction."
   }
 ];
