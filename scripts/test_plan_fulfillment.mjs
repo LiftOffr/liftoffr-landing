@@ -47,7 +47,7 @@ test('verified buyer receives access first and a separate private credit',async(
  assert.equal(sent[1].body.headers['List-Unsubscribe-Post'],'List-Unsubscribe=One-Click');
  assert.match(sent[1].body.headers['List-Unsubscribe'],/^<https:\/\/liftoffr\.com\/api\/subscribe\?u=1&e=buyer%40example\.test&t=[a-f0-9]{16}>, <mailto:contact\.liftoffr@gmail\.com\?subject=unsubscribe>$/);
  assert.equal(sent[1].headers['List-Unsubscribe'],undefined);
- assert.ok(sent[1].body.html.includes('>Unsubscribe</a>'));
+ assert.ok(!sent[1].body.html.includes('api/subscribe')&&sent[1].body.html.includes('reply with the word unsubscribe'));
  assert.deepEqual(sent[0].body.to,['buyer@example.test']);assert.ok(sent[0].body.html.includes('<a href="https://whop.com/liftoffr/content-JnPHMvgbjjhcD9/app/"'));
  assert.ok(!sent[0].body.text.includes(promo.code));assert.ok(sent[1].body.text.includes(promo.code));
  assert.ok(sent[1].body.html.includes('<a href="https://whop.com/checkout/plan_WHByzwILskLsc"'));

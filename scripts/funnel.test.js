@@ -92,7 +92,8 @@ test('the Plan credit email carries a valid one-click unsubscribe inside the Res
   const url=https.slice(1,-1),u=new URL(url);
   assert.equal(u.origin+u.pathname,'https://liftoffr.com/api/subscribe');
   assert.equal(validUnsubscribeToken(u.searchParams.get('e'),u.searchParams.get('t'),env.CRON_SECRET),true);
-  assert.ok(m.text.endsWith(url));assert.ok(m.html.includes('>Unsubscribe</a>'));
+  assert.ok(!m.text.includes('api/subscribe')&&!m.html.includes('api/subscribe'));   // never a GET-unsubscribe link in the body
+  assert.ok(m.text.endsWith('reply with the word unsubscribe.'));
  });
  await fixture({},async()=>{throw new Error('no network');},async()=>{
   // no secret (the local plan-delivery worker): never an unsigned https link; a mailto header and a reply note instead
