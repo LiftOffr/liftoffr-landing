@@ -135,6 +135,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .wrap { max-width: 720px; margin: 0 auto; padding: 56px 22px 80px; }
 
   .hero { text-align: center; margin-bottom: 44px; }
+  /* 2026-12-04: the plan button sits in the hero so the cookie banner (bottom of the
+     screen, from ~377px down on a 375x667 phone) never covers it */
+  .hero-cta { margin-top: 22px; }
+  .hero-note { color: #a9b3c6; font-size: 14px; line-height: 1.5; margin-top: 12px; }
   .eyebrow {
     display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
     color: var(--green); padding: 6px 12px; background: rgba(38,208,124,0.10);
@@ -194,7 +198,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
   @media (max-width: 480px) {
     h1 { font-size: 32px; letter-spacing: -1.1px; }
-    .wrap { padding: 36px 16px 60px; }
+    .wrap { padding: 24px 16px 60px; }
+    .hero { margin-bottom: 32px; }
+    .hero-cta { margin-top: 16px; }
     .step { padding: 24px 20px; }
   }
 </style>
@@ -225,6 +231,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   <section class="hero">
     <span class="eyebrow">Your Plan access guide</span>
     <h1>Purchased the Plan? Start here.</h1>
+    <a href="https://whop.com/liftoffr/content-JnPHMvgbjjhcD9/app/" class="cta-btn hero-cta" data-dest="plan_doc" data-cta-slot="welcome_plan_hero" rel="noopener">Open the plan</a>
+    <p class="hero-note">Sign in to Whop with the email you used at checkout.</p>
   </section>
 
   <!-- STEP 1 -->
@@ -233,8 +241,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <h2>Get the plan</h2>
     <p>Sign in to Whop with the account used at checkout. The full document lives in your Whop library: fictional budget examples, execution checks, worksheets and review scenarios. Open it now while this is fresh.</p>
     <p style="background:#111111;border:1px solid #1e1e1e;border-left:3px solid #e63946;border-radius:8px;padding:12px 14px;color:#e5e5e5;font-size:15px;line-height:1.55;margin:0 0 16px"><strong style="color:#fff">Seeing a "Buy now" page?</strong> Don&rsquo;t buy it again. You are most likely signed out of Whop, or signed in with a different email: sign in with the email you used at checkout. Still missing? Email contact.liftoffr@gmail.com with your receipt number.</p>
-    <a href="https://whop.com/liftoffr/content-JnPHMvgbjjhcD9/app/" class="cta-btn" data-dest="plan_doc" rel="noopener">Open the plan</a>
-    <p style="margin:18px 0 0;"><a href="https://whop.com/liftoffr/exp_vmJ3ZoiPDUZLNO/app/" data-dest="plan_discord_connect" rel="noopener" style="color:#f27d86;text-underline-offset:4px;">Connect Discord for your Plan access &rarr;</a></p>
+    <p style="margin:0 0 6px;"><a href="https://whop.com/liftoffr/content-JnPHMvgbjjhcD9/app/" data-dest="plan_doc" data-cta-slot="welcome_plan_step1" rel="noopener" style="color:#fff;font-weight:700;text-underline-offset:4px;">Open the plan in Whop &rarr;</a></p>
+    <p style="margin:12px 0 0;"><a href="https://whop.com/liftoffr/exp_vmJ3ZoiPDUZLNO/app/" data-dest="plan_discord_connect" rel="noopener" style="color:#f27d86;text-underline-offset:4px;">Connect Discord for your Plan access &rarr;</a></p>
   </div>
 
   <!-- STEP 2 -->
