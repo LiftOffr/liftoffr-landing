@@ -128,7 +128,8 @@ body.lo-public{background:var(--bg);color:var(--text);font-family:Inter,'Helveti
 .mp-proof a{color:#fff}
 .mp-zone[hidden]{display:none}
 .mp-peek{display:none}
-.mp-cap{color:var(--muted);font-size:13px;margin:8px 0 0}
+.mp-cap{display:block;color:var(--muted);font-size:13px;margin:8px 0 0;text-decoration:underline;text-underline-offset:3px}
+.mp-prevwrap a{text-decoration:none}
 .vb{display:none}
 html[data-v="b"] .va{display:none}
 html[data-v="b"] .vb{display:block}
@@ -184,7 +185,7 @@ html[data-v="b"] .vb{display:block}
 <div class="mp-score" id="mpScoreBox" aria-live="polite" style="visibility:hidden"><b id="mpScore">27.2</b><div><span class="mp-zone" id="mpZone">accumulation</span><small><span id="mpAsOf">Today's LiftOffr Score</span> · day <span id="mpDays">400+</span> after the October 2025 top</small></div></div>
 <p class="score-scale" style="color:#9ca3af;font-size:14px;line-height:1.55;margin:-8px 0 18px;max-width:560px">The Score runs from 0 to 100: low readings come early in a cycle, high readings late. In the backtest, every cycle top since 2013 scored between 85 and 100, but the number shows where the cycle stands, not where price goes next.</p>
 </div>
-<div class="mp-prevwrap"><a href="/img/cycle-map-full.webp" target="_blank" rel="noopener" data-dest="map_preview_zoom" data-cta-slot="map_preview_desktop"><img class="mp-prev" src="/img/cycle-map-preview.webp?v=20261128" width="640" height="828" loading="lazy" decoding="async" alt="Preview of the one-page Bitcoin Cycle Map: a cycle diagram, a table of the four halving cycles, and the LiftOffr Score as of 28 Nov 2026"></a><p class="mp-cap">The map as sent, data as of 28 Nov 2026. Click to open it full size.</p></div>
+<div class="mp-prevwrap"><a href="/img/cycle-map-full.webp" target="_blank" rel="noopener" data-dest="map_preview_zoom" data-cta-slot="map_preview_desktop"><img class="mp-prev" src="/img/cycle-map-preview.webp?v=20261128" width="640" height="828" loading="lazy" decoding="async" alt="Preview of the one-page Bitcoin Cycle Map: a cycle diagram, a table of the four halving cycles, and the LiftOffr Score as of 28 Nov 2026"><span class="mp-cap">The map as sent, data as of 28 Nov 2026. Click to open it full size.</span></a></div>
 </div>
 
 <h2>What's on the page</h2>
