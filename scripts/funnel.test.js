@@ -92,6 +92,18 @@ test('the Plan credit email carries List-Unsubscribe inside the Resend JSON and 
   assert.ok(m.html.endsWith('reply with the word unsubscribe.</p></div>'));
  });
 });
+test('the real Plan delivery send puts List-Unsubscribe in the credit email JSON only',async()=>{
+ const {fulfillPlanPayment}=await import('../api/_plan-fulfillment.js');
+ const F=await import('./plan_fulfillment_fixture.mjs');
+ await F.fixture({},async({request,calls})=>{
+  assert.equal((await fulfillPlanPayment('pay_fixture',request)).status,'access_and_credit_sent');
+  const [access,credit]=F.emails(calls);
+  assert.equal(access.body.headers,undefined);                    // purchase delivery: unchanged
+  assert.equal(credit.headers['List-Unsubscribe'],undefined);     // not an HTTP header to Resend
+  assert.deepEqual(credit.body.headers,{'List-Unsubscribe':'<mailto:contact.liftoffr@gmail.com?subject=unsubscribe>'});
+  assert.ok(credit.body.text.endsWith('reply with the word unsubscribe.'));
+ });
+});
 test('unversioned Plan events cannot enroll a buyer or fabricate revenue',async()=>{
  await fixture({...env,WHOP_WEBHOOK_SECRET:'webhook-test'},async()=>{throw new Error('No network for unsupported payment schema');},async()=>{
   const res=sink();await webhook(signedRequest('payment.succeeded','plan_MntgjXJaQnGsW'),res);assert.equal(res.code,200);assert.equal(res.body.revenue,'unsupported_payment_schema');
