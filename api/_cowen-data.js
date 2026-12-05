@@ -3,6 +3,37 @@
 // Updated by youtube_intel.py LaunchAgent on torin's Mac.
 export default [
   {
+    "video_id": "BJFIUuAHshU",
+    "channel_name": "Benjamin Cowen",
+    "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
+    "title": "The Altcoin Reckoning Grand Finale",
+    "published": "2026-12-05T13:08:48+00:00",
+    "processed_at": "2026-12-05T14:27:45.553326+00:00",
+    "url": "https://www.youtube.com/watch?v=BJFIUuAHshU",
+    "outlook": "mixed",
+    "confidence": "medium",
+    "timeframe": "weeks",
+    "key_levels": [],
+    "indicators_mentioned": [
+      "Liquidity Risk Dashboard",
+      "Global Net Liquidity",
+      "Total 3 (altcoin market cap)",
+      "Ethereum logarithmic regression band",
+      "Bitcoin dominance",
+      "Bitcoin dominance excluding stablecoins",
+      "Stablecoin dominance",
+      "Alt/Bitcoin pairs"
+    ],
+    "key_points": [
+      "Altcoins are in the final capitulation phase of a multi-year devaluation against Bitcoin, mirroring the structure of the 2018-2020 cycle-and-recession sequence",
+      "Tight liquidity conditions since 2022, driven by the AI capex boom crowding out crypto-directed money printing, have structurally suppressed altcoin performance",
+      "Ethereum's breakdown below its multi-year support (14-1500 area) is structurally significant because that level dates back to 2017, making the breakdown more severe than Bitcoin's more recent 60k support test",
+      "Historical pattern shows multi-year support breakdowns lead to further 30-40% drawdowns before any reclaim, suggesting Ethereum could fall toward the $1,000 area",
+      "Recent alt/Bitcoin pair strength is viewed as temporary and likely to reverse, similar to pre-pandemic-crash behavior, rather than the start of a genuine alt season, which requires a parabolic Bitcoin rally that hasn't occurred"
+    ],
+    "summary": "The altcoin market is viewed as entering the final, most painful stage of a multi-year reckoning against Bitcoin, with recent outperformance in alt/Bitcoin pairs considered likely to reverse rather than signal a genuine alt season. Structural parallels to the 2018-2020 cycle suggest further downside for altcoins, including a possible drop toward the $1,000 level for Ethereum, before Bitcoin bottoms and eventually resumes dominance as liquidity conditions evolve."
+  },
+  {
     "video_id": "RXdyoj1V_mA",
     "channel_name": "Benjamin Cowen",
     "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
@@ -1568,35 +1599,5 @@ export default [
       "A close back below the May high within the next week or two would represent a significant bearish technical reversal, likely triggered by continued yield spikes and Fed inaction, though this is not the base case currently"
     ],
     "summary": "Surging long-term yields reflect the bond market's demand for tighter policy amid sticky inflation from tariffs, Middle East oil disruptions, and AI-driven capex, with monetary policy currently too accommodative relative to the neutral rate. This dynamic typically pressures long-duration risk assets and has kept crypto underperforming equities for years due to tight global liquidity, though Bitcoin's continued strength near all-time highs has confounded that expectation in the near term. A durable altcoin/crypto rotation likely requires a genuine crisis and subsequent liquidity expansion, which has not yet materialized while stocks remain near record highs."
-  },
-  {
-    "video_id": "orda-VyV2rU",
-    "channel_name": "Benjamin Cowen",
-    "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
-    "title": "Bitcoin: The Upside Down",
-    "published": "2026-09-24T04:02:50+00:00",
-    "processed_at": "2026-09-24T07:19:04.390746+00:00",
-    "url": "https://www.youtube.com/watch?v=orda-VyV2rU",
-    "outlook": "mixed",
-    "confidence": "low",
-    "timeframe": "weeks",
-    "key_levels": [
-      83000
-    ],
-    "indicators_mentioned": [
-      "50-week moving average",
-      "Golden Cross",
-      "2-year yield",
-      "10-year yield",
-      "Fed funds rate"
-    ],
-    "key_points": [
-      "Rising energy prices are pushing the long end of the yield curve higher, with the 10-year yield near 5.1%, while the Fed is raising rates too slowly to keep pace with the neutral rate implied by the 2-year yield",
-      "This yield/dollar/energy dynamic has stalled the S&P 500 and pressured gold and silver as expected, consistent with seasonal midterm-year weakness from mid-September to mid-October",
-      "Bitcoin has defied this macro thesis by breaking out above its prior range high and reclaiming the 50-week moving average following a golden cross, a pattern that historically preceded major rallies rather than renewed downside",
-      "Historically, bear markets have not produced a false breakout above the 50-week MA followed by a new low, except arguably in 2015, which increases the odds that the recent low is already in",
-      "A weekly close back below 83,000 would reintroduce the risk of a Q4 decline, though not necessarily to a new lower low, while continued closes above the range high add validation that the low is in"
-    ],
-    "summary": "Macro conditions\u2014rising energy prices, rising yields, and a strengthening dollar\u2014continue to pressure equities and commodities as anticipated, but Bitcoin has broken out above key resistance and its 50-week moving average in a pattern historically associated with bear-market lows being confirmed rather than false breakouts. The divergence between macro deterioration and Bitcoin's strength creates significant uncertainty, with a close back below 83,000 needed to reopen the case for a Q4 pullback, while continued strength further validates that the cycle low is already in place."
   }
 ];
