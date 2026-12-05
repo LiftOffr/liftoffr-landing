@@ -1129,7 +1129,7 @@ async function runDailyDCA(baseUrl) {
   if (DCA_MODE === "risk-weighted") {
     let trades = null, cbbi = null, cbbiAsOf = null, syncOk = false;
     try {
-      const r = await fetch(`${baseUrl}/api/coinbase-sync`, {
+      const r = await fetch(`${PUBLIC_ORIGIN}/api/coinbase-sync`, {
         headers: { Authorization: `Basic ${Buffer.from(`cron:${process.env.DASHBOARD_PASSWORD}`).toString("base64")}` },
       });
       const d = await r.json().catch(() => ({}));
@@ -1230,7 +1230,7 @@ async function runTierWatch(baseUrl, { isDailySendHour = false } = {}) {
   // Fetch trades to figure out which tiers are already filled.
   // /api/coinbase-sync sits behind the dashboard's Basic Auth middleware — must
   // authenticate this internal call or it 401s and every tier looks unfilled.
-  const sync = await fetch(`${baseUrl}/api/coinbase-sync`, {
+  const sync = await fetch(`${PUBLIC_ORIGIN}/api/coinbase-sync`, {
     headers: { Authorization: `Basic ${Buffer.from(`cron:${process.env.DASHBOARD_PASSWORD}`).toString("base64")}` },
   });
   const syncData = await sync.json().catch(() => ({}));
@@ -1546,7 +1546,7 @@ export function buildReconciliationPayload(rec) {
 }
 
 async function runReconciliation(baseUrl) {
-  const sync = await fetch(`${baseUrl}/api/coinbase-sync`, {
+  const sync = await fetch(`${PUBLIC_ORIGIN}/api/coinbase-sync`, {
     headers: { Authorization: `Basic ${Buffer.from(`cron:${process.env.DASHBOARD_PASSWORD}`).toString("base64")}` },
   });
   const syncData = await sync.json().catch(() => ({}));
@@ -1675,6 +1675,9 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: "Unauthorized — missing/wrong cron secret" });
   }
 
+  // 2026-12-04 (Torin, card d3bd545b3bb7): baseUrl comes from request headers, so it is used
+  // only for public reads. Every request carrying DASHBOARD_PASSWORD (/api/coinbase-sync)
+  // goes to PUBLIC_ORIGIN, never to a host a request could name.
   const host = req.headers["x-forwarded-host"] || req.headers["host"];
   const proto = req.headers["x-forwarded-proto"] || "https";
   const baseUrl = `${proto}://${host}`;
