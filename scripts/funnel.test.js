@@ -99,7 +99,7 @@ test('the real Plan delivery send puts List-Unsubscribe in the credit email JSON
   assert.equal((await fulfillPlanPayment('pay_fixture',request)).status,'access_and_credit_sent');
   const [access,credit]=F.emails(calls);
   assert.equal(access.body.headers,undefined);                    // purchase delivery: unchanged
-  assert.equal(credit.headers['List-Unsubscribe'],undefined);     // not an HTTP header to Resend
+  assert.equal(new Headers(credit.headers).has('List-Unsubscribe'),false);   // not an HTTP header to Resend, any case
   assert.deepEqual(credit.body.headers,{'List-Unsubscribe':'<mailto:contact.liftoffr@gmail.com?subject=unsubscribe>'});
   assert.ok(credit.body.text.endsWith('reply with the word unsubscribe.'));
  });
