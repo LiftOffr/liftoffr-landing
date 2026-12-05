@@ -48,7 +48,7 @@ const UNSUB_MAILTO = 'mailto:contact.liftoffr@gmail.com?subject=unsubscribe';
 const UNSUB_NOTE = 'To stop LiftOffr email, reply with the word unsubscribe.';
 export function withUnsubscribe(message) {
   const text = message.text + '\n\n' + UNSUB_NOTE;
-  const html = message.html.replace(/<\/div>$/, `<p style="font-size:13px;color:#666;">${UNSUB_NOTE}</p></div>`);
+  const html = message.html.replace(/<\/div>$/, `<p style="font-size:13px;">${UNSUB_NOTE}</p></div>`);
   return {...message, text, html, headers: {'List-Unsubscribe': `<${UNSUB_MAILTO}>`}};
 }
 
