@@ -3,6 +3,40 @@
 // Updated by youtube_intel.py LaunchAgent on torin's Mac.
 export default [
   {
+    "video_id": "2dQr6DTwdho",
+    "channel_name": "Benjamin Cowen",
+    "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
+    "title": "Bitcoin Capitulation Volume Crescendo",
+    "published": "2026-12-05T19:54:18+00:00",
+    "processed_at": "2026-12-05T20:28:06.561501+00:00",
+    "url": "https://www.youtube.com/watch?v=2dQr6DTwdho",
+    "outlook": "mixed",
+    "confidence": "medium",
+    "timeframe": "weeks",
+    "key_levels": [
+      41000,
+      38000,
+      30000,
+      40000
+    ],
+    "indicators_mentioned": [
+      "Volume",
+      "Whale Activity Score",
+      "On-chain risk indicator",
+      "Realized Price",
+      "Balance Price",
+      "DXY (Dollar Index)"
+    ],
+    "key_points": [
+      "Capitulation lows historically form on high volume crescendos, and current volume is already exceeding prior peaks before the weekly close",
+      "Whale activity score has risen to around 0.7-0.72 and needs to approach 0.9 for stronger confirmation of a four-year cycle low, based on historical precedent from 2018",
+      "On-chain risk metric has dropped below 0.1, consistent with historical major cycle lows, though 2022 shows it can go slightly lower near 0.07",
+      "Dollar strength toward the 105-106 level, a weakening stock market/Nasdaq, and an AI-threat narrative are combining to create capitulation conditions similar to 2018 and 2022",
+      "A Q4 2026 dislocation event appears to be forming the four-year cycle low, with a mental shift recommended from bearish to bullish positioning heading into 2027, while acknowledging price could still dip into the 30-40k range"
+    ],
+    "summary": "Current price action shows the volume and whale-activity signatures historically associated with four-year cycle lows, with on-chain risk metrics already in the historical bottoming zone. Confluence of high-volume capitulation, dollar strength, equity market weakness, and a bearish AI narrative suggests the ongoing decline is forming a major cycle low, even though further downside into the 30-40k range remains possible, and the recommended posture shifts toward building bullish positioning heading into 2027."
+  },
+  {
     "video_id": "BJFIUuAHshU",
     "channel_name": "Benjamin Cowen",
     "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
@@ -1562,42 +1596,5 @@ export default [
       "Historical post-rate-hike patterns in midterm years suggest that if weakness materializes, it typically emerges 50-90 days after the September rate hike, with an average drawdown near 29% from the hike level"
     ],
     "summary": "The upcoming weekly close is being treated as a pivotal signal: acceptance above the prior May high would validate the bull market and undercut the bearish Q4 case, while a close back below it would echo a historical fake-out pattern seen in silver's 2012 breakdown. Persistent macro pressure from rising yields, a strengthening dollar, and rising energy costs keeps the weakness scenario alive, though a confirmed higher high means any downside move would not necessarily need to reach new lows.  The stance is explicitly reactive rather than predictive, reflecting acknowledged uncertainty after being wrong about the market's ability to break above the prior high."
-  },
-  {
-    "video_id": "F888T3SIBhU",
-    "channel_name": "Benjamin Cowen",
-    "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
-    "title": "Bond Vigilantes Revolt",
-    "published": "2026-09-25T04:43:09+00:00",
-    "processed_at": "2026-09-25T07:20:14.716720+00:00",
-    "url": "https://www.youtube.com/watch?v=F888T3SIBhU",
-    "outlook": "mixed",
-    "confidence": "medium",
-    "timeframe": "months",
-    "key_levels": [
-      84000
-    ],
-    "indicators_mentioned": [
-      "10-year yield",
-      "30-year yield",
-      "2-year yield",
-      "Fed funds rate",
-      "neutral rate",
-      "unemployment rate",
-      "global net liquidity",
-      "liquidity risk metric",
-      "Bitcoin/S&P 500 ratio",
-      "Total 3/S&P 500 ratio",
-      "golden cross",
-      "200-week MA (implied via technicals)"
-    ],
-    "key_points": [
-      "Soaring long-end yields (10-year near 5.2%, 30-year near 5.1%) signal the market believes Fed policy is too accommodative given persistent inflation from tariffs, Middle East conflict, and AI buildout demand",
-      "Rising yields historically pressure long-duration risk assets like Bitcoin and altcoins the most, yet Bitcoin has held up near highs, defying that expectation and prompting a reassessment of short-term conviction",
-      "Bitcoin's valuation against the S&P 500 has been flat since 2021, showing crypto has underperformed simple index investing despite still posting bull market gains",
-      "Durable altcoin/crypto outperformance requires looser monetary policy and expanding liquidity, which historically only follows a genuine crisis; current tight liquidity (~25T vs ~30T in 2021) explains multi-year underperformance versus 2017/2021 cycles",
-      "A close back below the May high within the next week or two would represent a significant bearish technical reversal, likely triggered by continued yield spikes and Fed inaction, though this is not the base case currently"
-    ],
-    "summary": "Surging long-term yields reflect the bond market's demand for tighter policy amid sticky inflation from tariffs, Middle East oil disruptions, and AI-driven capex, with monetary policy currently too accommodative relative to the neutral rate. This dynamic typically pressures long-duration risk assets and has kept crypto underperforming equities for years due to tight global liquidity, though Bitcoin's continued strength near all-time highs has confounded that expectation in the near term. A durable altcoin/crypto rotation likely requires a genuine crisis and subsequent liquidity expansion, which has not yet materialized while stocks remain near record highs."
   }
 ];
