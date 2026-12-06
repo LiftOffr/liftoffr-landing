@@ -43,13 +43,13 @@
     {"source": "/LO", "destination": "/map?utm_source=instagram&utm_medium=bio&utm_campaign=cycle_map&utm_content=liftoffr_bio", "permanent": false},
     {"source": "/Ig", "destination": "/checklist?utm_source=instagram&utm_medium=bio&utm_campaign=checklist&utm_content=ig_bio", "permanent": false},
     {"source": "/IG", "destination": "/checklist?utm_source=instagram&utm_medium=bio&utm_campaign=checklist&utm_content=ig_bio", "permanent": false},
-    {"source": "/Tiktok", "destination": "/links?utm_source=tiktok&utm_medium=bio&utm_campaign=links&utm_content=tiktok_bio", "permanent": false},
-    {"source": "/TikTok", "destination": "/links?utm_source=tiktok&utm_medium=bio&utm_campaign=links&utm_content=tiktok_bio", "permanent": false},
-    {"source": "/TIKTOK", "destination": "/links?utm_source=tiktok&utm_medium=bio&utm_campaign=links&utm_content=tiktok_bio", "permanent": false},
-    {"source": "/Tt", "destination": "/links?utm_source=tiktok&utm_medium=bio&utm_campaign=links&utm_content=tt_bio", "permanent": false},
-    {"source": "/TT", "destination": "/links?utm_source=tiktok&utm_medium=bio&utm_campaign=links&utm_content=tt_bio", "permanent": false},
-    {"source": "/Yt", "destination": "/links?utm_source=youtube&utm_medium=bio&utm_campaign=links&utm_content=yt_bio", "permanent": false},
-    {"source": "/YT", "destination": "/links?utm_source=youtube&utm_medium=bio&utm_campaign=links&utm_content=yt_bio", "permanent": false},
+    {"source": "/Tiktok", "destination": "/map?utm_source=tiktok&utm_medium=bio&utm_campaign=cycle_map&utm_content=tiktok_bio", "permanent": false},
+    {"source": "/TikTok", "destination": "/map?utm_source=tiktok&utm_medium=bio&utm_campaign=cycle_map&utm_content=tiktok_bio", "permanent": false},
+    {"source": "/TIKTOK", "destination": "/map?utm_source=tiktok&utm_medium=bio&utm_campaign=cycle_map&utm_content=tiktok_bio", "permanent": false},
+    {"source": "/Tt", "destination": "/map?utm_source=tiktok&utm_medium=bio&utm_campaign=cycle_map&utm_content=tt_bio", "permanent": false},
+    {"source": "/TT", "destination": "/map?utm_source=tiktok&utm_medium=bio&utm_campaign=cycle_map&utm_content=tt_bio", "permanent": false},
+    {"source": "/Yt", "destination": "/map?utm_source=youtube&utm_medium=bio&utm_campaign=cycle_map&utm_content=yt_bio", "permanent": false},
+    {"source": "/YT", "destination": "/map?utm_source=youtube&utm_medium=bio&utm_campaign=cycle_map&utm_content=yt_bio", "permanent": false},
     {
       "source": "/playbook",
       "destination": "/system",
@@ -92,17 +92,17 @@
     },
     {
       "source": "/yt",
-      "destination": "/links?utm_source=youtube&utm_medium=bio&utm_campaign=links&utm_content=yt_bio",
+      "destination": "/map?utm_source=youtube&utm_medium=bio&utm_campaign=cycle_map&utm_content=yt_bio",
       "permanent": false
     },
     {
       "source": "/tiktok",
-      "destination": "/links?utm_source=tiktok&utm_medium=bio&utm_campaign=links&utm_content=tiktok_bio",
+      "destination": "/map?utm_source=tiktok&utm_medium=bio&utm_campaign=cycle_map&utm_content=tiktok_bio",
       "permanent": false
     },
     {
       "source": "/tt",
-      "destination": "/links?utm_source=tiktok&utm_medium=bio&utm_campaign=links&utm_content=tt_bio",
+      "destination": "/map?utm_source=tiktok&utm_medium=bio&utm_campaign=cycle_map&utm_content=tt_bio",
       "permanent": false
     },
     {
