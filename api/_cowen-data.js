@@ -3,6 +3,43 @@
 // Updated by youtube_intel.py LaunchAgent on torin's Mac.
 export default [
   {
+    "video_id": "5q_YyGSPpf8",
+    "channel_name": "Benjamin Cowen",
+    "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
+    "title": "Bitcoin On-Chain Indicators are Resetting",
+    "published": "2026-12-06T03:16:26+00:00",
+    "processed_at": "2026-12-06T03:28:27.956459+00:00",
+    "url": "https://www.youtube.com/watch?v=5q_YyGSPpf8",
+    "outlook": "bearish",
+    "confidence": "medium",
+    "timeframe": "months",
+    "key_levels": [
+      40000
+    ],
+    "indicators_mentioned": [
+      "MVRV Z-score",
+      "Puell Multiple",
+      "MVRV",
+      "Mayer Cap to Thermocap Ratio",
+      "Transaction Fees Risk",
+      "Market Cap to Thermocap Risk",
+      "Terminal Price",
+      "RHODL Ratio",
+      "Supply in Profit",
+      "Realized Price",
+      "Balanced Price",
+      "On-chain Risk Composite"
+    ],
+    "key_points": [
+      "On-chain risk indicators have dropped below the 0.1 threshold that historically marks bear market bottoms, with a composite score of 0.081",
+      "Most sub-indicators (MVRV Z-score, Mayer multiple, transaction fees, supply in profit) have already fully reset to near-zero levels, while Puell Multiple and RHODL ratio are still in the process of resetting",
+      "Bitcoin trading below the realized price confirms typical bear market behavior, and a drop toward the balanced price near 40k would indicate risk approaching zero",
+      "Historical cycles show price typically spends weeks to months below the 0.1 risk threshold before bottoming, suggesting the current reset process is not yet complete",
+      "The cycle low is projected for December 2026, with a smaller probability of extension into 2027 similar to the 2015 pre-halving year pattern"
+    ],
+    "summary": "On-chain risk indicators are resetting in a pattern consistent with every prior bear market bottom, with the composite risk score near 0.08 and several metrics already at or near zero. The bottoming process is likely still underway, with price expected to spend additional time at depressed risk levels before a final low forms around December 2026, with DCA accumulation favored over attempting to time the exact bottom."
+  },
+  {
     "video_id": "2dQr6DTwdho",
     "channel_name": "Benjamin Cowen",
     "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
@@ -1566,35 +1603,5 @@ export default [
       "Having a predefined plan for both upside continuation and downside retracement scenarios matters more than trying to predict short-term direction, especially after being wrong about this rally's strength"
     ],
     "summary": "Bitcoin's close above the May high shifts the technical burden of proof onto the bears, even though the rally's strength so far has lagged prior post-breakout precedents from 2019 and 2023. A retest of the 50-week moving average from here would likely be bearish rather than a healthy pullback, while continued acceptance above the May high keeps the bullish case intact; near-term direction remains uncertain heading into the Q4 monthly close."
-  },
-  {
-    "video_id": "gvvMvW7AGE4",
-    "channel_name": "Benjamin Cowen",
-    "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
-    "title": "Bitcoin: A Critical Moment",
-    "published": "2026-09-26T04:27:02+00:00",
-    "processed_at": "2026-09-26T07:20:51.341677+00:00",
-    "url": "https://www.youtube.com/watch?v=gvvMvW7AGE4",
-    "outlook": "mixed",
-    "confidence": "low",
-    "timeframe": "weeks",
-    "key_levels": [
-      83000,
-      82800
-    ],
-    "indicators_mentioned": [
-      "50-week moving average",
-      "golden cross",
-      "realized price",
-      "ROI after rate hike"
-    ],
-    "key_points": [
-      "A weekly close below the prior May range high (~83K) would suggest a massive fake-out breakout, historically similar to silver's 2012 pattern, opening the door to renewed Q4 weakness",
-      "A weekly close and acceptance above that level would further validate the bull market and weaken the bearish case",
-      "Rising long-end bond yields, a strengthening dollar, and climbing energy prices represent macro headwinds that could still trigger a debasement-trade unwind similar to silver's 2012 collapse",
-      "Because Bitcoin already made a higher high, any renewed downside does not have to make a new cycle low \u2014 the bearish thesis must be adjusted rather than assumed to repeat exactly",
-      "Historical post-rate-hike patterns in midterm years suggest that if weakness materializes, it typically emerges 50-90 days after the September rate hike, with an average drawdown near 29% from the hike level"
-    ],
-    "summary": "The upcoming weekly close is being treated as a pivotal signal: acceptance above the prior May high would validate the bull market and undercut the bearish Q4 case, while a close back below it would echo a historical fake-out pattern seen in silver's 2012 breakdown. Persistent macro pressure from rising yields, a strengthening dollar, and rising energy costs keeps the weakness scenario alive, though a confirmed higher high means any downside move would not necessarily need to reach new lows.  The stance is explicitly reactive rather than predictive, reflecting acknowledged uncertainty after being wrong about the market's ability to break above the prior high."
   }
 ];
