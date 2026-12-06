@@ -22,15 +22,16 @@
 // Nothing in this file is a price target, and nothing in it is Torin's own plan.
 
 export const CYCLE_FACTS = {
-  asOf: "2026-11-28",
+  asOf: "2026-12-05",
   top: { close: 124720, date: "2025-10-06" },
-  lastClose: 59316,
-  lowestClose: { price: 58524, date: "2026-06-30", day: 267 },
-  lowestTrade: { price: 55106, date: "2026-11-21", day: 411 },
+  lastClose: 43023,
+  lowestClose: { price: 43023, date: "2026-12-05", day: 425 },
+  lowestTrade: { price: 40811, date: "2026-12-05", day: 425 },
   note: [
-    "November took Bitcoin from a $78,231 close on the 1st to $59,316 on the 28th. That is 24% in four weeks.",
-    "On the way down it lost its 200-week average ($68,168) and closed within 0.5% of the June closing low ($58,524).",
-    "The lowest trade of this cycle so far came on 21 November at $55,106, day 411 after the top. In both of the last two cycles the low was already in by that day.",
+    "Bitcoin closed 5 December at $43,023, from $59,316 on 28 November: 27% lower in a week.",
+    "That is 66% below the October 2025 top close of $124,720, on day 425 after it.",
+    "The lowest close of this cycle so far is $43,023 on 5 December (day 425); the lowest trade is $40,811 on 5 December (day 425).",
+    "In the last two cycles the lowest close came on day 364 (2018) and day 378 (2022). This cycle is past both on day 425.",
   ],
 };
 
