@@ -3,6 +3,47 @@
 // Updated by youtube_intel.py LaunchAgent on torin's Mac.
 export default [
   {
+    "video_id": "ZOhxuPP4Hk0",
+    "channel_name": "Benjamin Cowen",
+    "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
+    "title": "Benjamin Cowen: Investing Through the Cycles - ITC Conference 2026",
+    "published": "2026-12-07T17:46:23+00:00",
+    "processed_at": "2026-12-07T18:29:37.137804+00:00",
+    "url": "https://www.youtube.com/watch?v=ZOhxuPP4Hk0",
+    "outlook": "mixed",
+    "confidence": "medium",
+    "timeframe": "months",
+    "key_levels": [
+      87000,
+      60000
+    ],
+    "indicators_mentioned": [
+      "M2 money supply",
+      "Global net liquidity",
+      "Liquidity risk metric",
+      "Two-year yield",
+      "Fed funds rate",
+      "10-year yield",
+      "MVRV",
+      "Pi Cycle-like on-chain risk composite",
+      "Realized/Thermal capital ratios",
+      "Supply profit and loss",
+      "Bitcoin dominance",
+      "Credit spreads",
+      "DXY (Dollar Index)",
+      "S&P equal weight vs market cap ratio",
+      "S&P/Gold ratio"
+    ],
+    "key_points": [
+      "Bitcoin's 2026 drawdown despite record money supply and equities is not a paradox but a predictable result of tightening liquidity conditions and a repricing of rate-cut expectations into rate hikes",
+      "Global net liquidity has fallen from roughly 30 trillion in 2021 to 25 trillion now, explaining Bitcoin's underperformance versus equities, similar to the 2018\u20132020 period",
+      "The business cycle is late-stage but can extend for years; rate hikes reflect economic strength rather than being inherently bearish, and a policy response to any market stress could reignite liquidity-driven upside",
+      "AI-driven capital expenditure is inflationary in the short term, pressuring long-duration assets like Bitcoin via higher yields, but could become disinflationary over time as productivity gains and labor cost reductions take hold",
+      "On-chain, social, and price-based risk metrics have reset to cycle-low levels (~0.15-0.2), historically preceding major cyclical reversals, suggesting the current drawdown (~50% from highs) is in line with historical patterns and could set up a tailwind for the following year"
+    ],
+    "summary": "The current Bitcoin drawdown amid record money supply and equities is explained by tightening global liquidity, rising long-end yields, and a shift from priced-in rate cuts to rate hikes, not a breakdown of the liquidity-asset relationship. Historical analogs (2018-2020, late-cycle rate hiking periods) suggest this phase is a normal, even necessary, reset rather than an anomaly, with on-chain and sentiment risk metrics near levels that have historically preceded major reversals. While near-term conditions remain tight and uncertain, the structural case for Bitcoin's long-term appreciation remains intact as fiscal dominance and currency debasement continue globally."
+  },
+  {
     "video_id": "5q_YyGSPpf8",
     "channel_name": "Benjamin Cowen",
     "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
@@ -1575,33 +1616,5 @@ export default [
       "Stock market resilience so far mirrors prior midterm-year cycles where equities held up until the 10-year yield topped and a growth scare emerged, meaning a correction, if any, would likely form a higher low rather than a major top"
     ],
     "summary": "Gold's decline since late August fits a recurring midterm-year seasonal pattern where it bottoms in summer, bounces, and revisits lows into the September-November window before turning higher. The current pressure from a rising dollar and a parabolic long end of the yield curve\u2014driven both by energy market uncertainty and an insufficiently restrictive Fed funds rate\u2014should persist until yields show signs of topping, at which point gold is expected to show strength first and carve out its low, potentially over the next few weeks into early November."
-  },
-  {
-    "video_id": "2C70_Ms3V9A",
-    "channel_name": "Benjamin Cowen",
-    "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
-    "title": "Bitcoin Holds Slightly Above the May High",
-    "published": "2026-09-28T05:23:15+00:00",
-    "processed_at": "2026-09-28T07:35:32.696884+00:00",
-    "url": "https://www.youtube.com/watch?v=2C70_Ms3V9A",
-    "outlook": "mixed",
-    "confidence": "low",
-    "timeframe": "weeks",
-    "key_levels": [
-      82800,
-      83000,
-      60000
-    ],
-    "indicators_mentioned": [
-      "50-week moving average"
-    ],
-    "key_points": [
-      "Bitcoin closed above the May high, shifting the burden of proof from bulls to bears after months of lower-high rallies",
-      "Post-breakout momentum has been weaker than the 2019 and 2023 analogs, where price extended 24-40% above the 50-week MA within two weeks, versus about 10% this time",
-      "Historically, retests of the 50-week MA shortly after breaking above it tend to be bearish signals rather than healthy bullish retests, based on 2019/2023 precedent where retests took a year or more",
-      "Q4 in midterm election years has historically been weak, but even a repeat of an FTX-style ~26% drawdown would only revisit prior range lows in the low 60s, not make new lows",
-      "Having a predefined plan for both upside continuation and downside retracement scenarios matters more than trying to predict short-term direction, especially after being wrong about this rally's strength"
-    ],
-    "summary": "Bitcoin's close above the May high shifts the technical burden of proof onto the bears, even though the rally's strength so far has lagged prior post-breakout precedents from 2019 and 2023. A retest of the 50-week moving average from here would likely be bearish rather than a healthy pullback, while continued acceptance above the May high keeps the bullish case intact; near-term direction remains uncertain heading into the Q4 monthly close."
   }
 ];
