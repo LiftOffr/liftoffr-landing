@@ -3,6 +3,45 @@
 // Updated by youtube_intel.py LaunchAgent on torin's Mac.
 export default [
   {
+    "video_id": "hxWHVkGOnIo",
+    "channel_name": "Benjamin Cowen",
+    "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
+    "title": "Is Bitcoin Still Following the Four-Year Cycle? ITC Conference 2026",
+    "published": "2026-12-08T18:30:03+00:00",
+    "processed_at": "2026-12-08T19:30:18.039974+00:00",
+    "url": "https://www.youtube.com/watch?v=hxWHVkGOnIo",
+    "outlook": "bullish",
+    "confidence": "medium",
+    "timeframe": "weeks",
+    "key_levels": [
+      54000,
+      57000,
+      60000,
+      40000,
+      80000
+    ],
+    "indicators_mentioned": [
+      "MVRV Z-score",
+      "realized price",
+      "balanced price",
+      "terminal price",
+      "P multiple",
+      "200-week moving average",
+      "200-day moving average",
+      "on-chain risk metric",
+      "cost basis",
+      "Dow Theory"
+    ],
+    "key_points": [
+      "The current cycle follows a pattern of apathetic tops that historically produce fake-out breakdowns and breakouts rather than clean trend reversals, similar to 2015 and 2019-2020",
+      "Bitcoin's Q4 weakness is typically driven by stock market corrections rather than crypto-specific factors, since Bitcoin behaves as a risk-on asset correlated with equities like the Nasdaq",
+      "A four-year cycle bottom is likely within the next four to seven weeks, with confirmation expected somewhere between the realized price (~54k) and balanced price (~40k) levels",
+      "Rising institutional cost basis levels (ETFs around 82k, large holders around 75-80k) suggest the realized price metric increasingly understates the true market cost basis due to permanently lost/dormant coins skewing it lower over time",
+      "Confirmation across correlated assets (e.g., Ethereum relative to Bitcoin, Dow versus S&P) and extreme on-chain risk readings below 0.1-0.2 provide higher-confidence signals for genuine capitulation versus fake breakdowns"
+    ],
+    "summary": "Bitcoin appears to be in the later stages of a four-year cycle bear market shaped by an apathetic top, with downside pressure driven primarily by broader equity market weakness rather than crypto-specific selling. A cycle low is anticipated within the next several weeks, likely occurring between the realized price and balanced price levels, after which on-chain risk metrics and historical seasonality favor renewed accumulation and an eventual shift back to bullish conditions heading into the pre-halving year."
+  },
+  {
     "video_id": "ZOhxuPP4Hk0",
     "channel_name": "Benjamin Cowen",
     "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
@@ -1584,37 +1623,5 @@ export default [
       "A split is emerging between small caps (Russell 2000, down ~10%) and mega-cap-driven indices (S&P, Nasdaq) at record highs, with either the Russell needing to recover or the broader market needing to catch down, a dynamic that remains unresolved and keeps the near-term outlook uncertain"
     ],
     "summary": "The labor market and credit/yield backdrop present a mixed and unresolved picture, with softening payrolls and rising unemployment offset by rising yields and widening credit spreads that signal lingering inflation concerns rather than growth fears. Equity markets remain split, with mega-cap strength masking weakness in small caps and equal-weight indices, leaving the direction of a broader correction versus continued highs undetermined until yields and credit spreads show a clearer resolution."
-  },
-  {
-    "video_id": "ZH5ivfBD-KQ",
-    "channel_name": "Benjamin Cowen",
-    "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
-    "title": "Gold: Dubious Speculation",
-    "published": "2026-09-29T18:47:00+00:00",
-    "processed_at": "2026-09-29T19:36:23.508426+00:00",
-    "url": "https://www.youtube.com/watch?v=ZH5ivfBD-KQ",
-    "outlook": "bullish",
-    "confidence": "medium",
-    "timeframe": "weeks",
-    "key_levels": [
-      4100
-    ],
-    "indicators_mentioned": [
-      "Seasonality",
-      "10-year yield",
-      "30-year yield",
-      "Fed funds rate",
-      "2-year yield",
-      "DXY (US Dollar Index)",
-      "Year-to-date ROI comparison"
-    ],
-    "key_points": [
-      "Gold typically bottoms in summer of midterm years, sometimes forming a lower low or higher low into October-November, and current price action mirrors 2014, 2018, and 2022 analogs",
-      "Gold historically bottoms shortly before the long end of the yield curve tops, and that divergence (yields rising while gold strengthens) is the key signal to watch for",
-      "Rising 10-year and 30-year yields plus a strengthening dollar are the main near-term bearish forces on gold, with a local yield top estimated around 5.1-5.2% on the 10-year and roughly 6% on the 30-year",
-      "Long end yields are rising not just due to Middle East oil conflict but because the Fed funds rate sits well below the neutral rate (approximated by the 2-year yield), keeping policy insufficiently restrictive against rising inflation concerns",
-      "Stock market resilience so far mirrors prior midterm-year cycles where equities held up until the 10-year yield topped and a growth scare emerged, meaning a correction, if any, would likely form a higher low rather than a major top"
-    ],
-    "summary": "Gold's decline since late August fits a recurring midterm-year seasonal pattern where it bottoms in summer, bounces, and revisits lows into the September-November window before turning higher. The current pressure from a rising dollar and a parabolic long end of the yield curve\u2014driven both by energy market uncertainty and an insufficiently restrictive Fed funds rate\u2014should persist until yields show signs of topping, at which point gold is expected to show strength first and carve out its low, potentially over the next few weeks into early November."
   }
 ];
