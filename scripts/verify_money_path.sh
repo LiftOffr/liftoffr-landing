@@ -3,7 +3,8 @@
 # Bound network waits and propagate failures instead of printing a false success.
 cd "$(dirname "$0")/.." || exit 1
 failures=0
-curl() { command curl --connect-timeout 8 --max-time 25 "$@"; }
+# -q first: ignore any local .curlrc (credentials, request bodies, --insecure).
+curl() { command curl -q --connect-timeout 8 --max-time 25 "$@"; }
 fail() { echo "$1: *** FAIL ***"; failures=$((failures + 1)); }
 echo "=== Apple Pay domain association ==="
 scratch=$(mktemp -d) || exit 1
@@ -26,8 +27,13 @@ system_checkout="https://whop.com/checkout/plan_WHByzwILskLsc"
 # plan_uIpPdsPTSHdTp ($497 Playbook) deleted in Whop 2026-11-12; removed from this check.
 ok=1
 for url in "$plan_checkout" "https://whop.com/checkout/plan_5oqMUKkQjazTX" "$system_checkout"; do
-  c=$(curl -sSL -o /dev/null -w "%{http_code}" "$url")
-  echo "  ${url##*/} -> $c"; [ "$c" = "200" ] || ok=0
+  # A dead checkout can redirect to a generic 200 page; require the final URL to be this checkout.
+  res=$(curl -sSL -o /dev/null -w "%{http_code} %{url_effective}" "$url") || res="000 curl-error"
+  echo "  ${url##*/} -> $res"
+  case "$res" in
+    "200 $url"|"200 $url/") ;;
+    *) ok=0 ;;
+  esac
 done
 [ "$ok" = "1" ] && echo "CHECKOUTS: PASS" || fail "CHECKOUTS"
 
@@ -36,43 +42,43 @@ echo "=== Retired Playbook redirects to current System ==="
 redirect=$(curl -sS -o /dev/null -w "%{http_code} %{redirect_url}" "https://liftoffr.com/playbook")
 [ "$redirect" = "308 https://liftoffr.com/system" ] && echo "PLAYBOOK REDIRECT: PASS" || fail "PLAYBOOK REDIRECT ($redirect)"
 echo "=== Checkout anchors still present in the markup ==="
-# Parse real anchors so comments and the cta_clicked selector never inflate the count.
+# scripts/_check_anchors.py parses anchors the way a browser does (first duplicate href wins;
+# template/textarea/comment content never counts) and pins each real purchase/access button
+# by data-dest/data-cta-slot so a broken button cannot hide behind another working link.
+# Fetch a page with no redirect following; require 200 and a non-empty body.
+fetch_page() {
+  local out="$scratch/page.html" code
+  code=$(curl -sS -o "$out" -w "%{http_code}" "https://liftoffr.com/$1") || return 1
+  [ "$code" = "200" ] && [ -s "$out" ] || { echo "  /$1 returned HTTP $code ($(wc -c < "$out" | tr -d ' ') bytes)"; return 1; }
+  cat "$out"
+}
+access_link="https://whop.com/liftoffr/content-JnPHMvgbjjhcD9/app/"
+plan_slots=""
+for slot in hero worked_example after_preview price_block sticky_mobile; do
+  plan_slots="$plan_slots plan_checkout/$slot=$plan_checkout"
+done
 expected_pg="/:0 plan:5 system:1 welcome-plan:0"
 anchors_ok=1
 for pair in $expected_pg; do
   pg="${pair%%:*}"; want="${pair##*:}"
   url_path="$pg"; [ "$pg" = "/" ] && url_path=""
-  if ! page=$(curl -fsS "https://liftoffr.com/$url_path"); then
+  if ! page=$(fetch_page "$url_path"); then
+    [ -n "$page" ] && echo "$page"
     echo "  /${pg#/} could not fetch markup"
     anchors_ok=0
     continue
   fi
   case "$pg" in
-    plan) target="$plan_checkout" ;;
-    system) target="$system_checkout" ;;
-    *) target="" ;;
+    plan) target="$plan_checkout"; slots="$plan_slots" ;;
+    system) target="$system_checkout"; slots="system_checkout/price_block=$system_checkout" ;;
+    welcome-plan) target=""; slots="plan_doc/welcome_plan_hero=$access_link plan_doc/welcome_plan_step1=$access_link" ;;
+    *) target=""; slots="" ;;
   esac
-  if ! n=$(python3 -c '
-import sys
-from html.parser import HTMLParser
-
-class CheckoutLinks(HTMLParser):
-    def handle_starttag(self, tag, attrs):
-        if tag != "a":
-            return
-        href = dict(attrs).get("href") or ""
-        if href.startswith(("https://whop.com/checkout/", "http://whop.com/checkout/")):
-            links.append(href)
-
-links = []
-CheckoutLinks().feed(sys.stdin.read())
-print(len(links))
-target = sys.argv[1]
-sys.exit(bool(target and any(href != target for href in links)))
-' "$target" <<< "$page"); then
-    echo "  /${pg#/} checkout target or markup check failed"
-    anchors_ok=0
-  fi
+  # $slots is intentionally split into separate arguments.
+  # shellcheck disable=SC2086
+  result=$(python3 scripts/_check_anchors.py "${pg#/}" "$target" $slots <<< "$page") || anchors_ok=0
+  n=$(head -1 <<< "$result")
+  tail -n +2 <<< "$result"
   if [ "$n" = "$want" ]; then
     printf "  /%-13s %s anchors\n" "${pg#/}" "$n"
   else
@@ -80,11 +86,6 @@ sys.exit(bool(target and any(href != target for href in links)))
     anchors_ok=0
   fi
 done
-# The access guide deliberately has no upsell; verify its actual document link instead.
-if ! curl -fsS "https://liftoffr.com/welcome-plan" | grep -q 'href="https://whop.com/liftoffr/content-JnPHMvgbjjhcD9/app/"'; then
-  echo "  /welcome-plan document access link missing"
-  anchors_ok=0
-fi
 [ "$anchors_ok" = "1" ] && echo "CHECKOUT ANCHORS: PASS" || fail "CHECKOUT ANCHORS"
 
 echo
