@@ -157,3 +157,34 @@ test('cash figures keep their cents', async () => {
   assert.equal(r.weighted.spent, 5.25);
   assert.equal(r.weighted.cash, 5.25);
 });
+
+test('total value counts held-back cash; default Nov 2021 window', async () => {
+  const { verdict } = await import('../js/dca-calc.js');
+  const fs = await import('node:fs');
+  const H = JSON.parse(fs.readFileSync(new URL('../dca/history.json', import.meta.url)));
+  const r = simulate(H.points, '2021-11', 100);
+  const p = H.points.at(-1)[1];
+  assert.equal(r.price, p);
+  assert.ok(Math.abs(r.flat.value - r.flat.btc * p) < 1e-6);
+  assert.ok(Math.abs(r.weighted.value - (r.weighted.btc * p + r.weighted.cash)) < 1e-6);
+  assert.ok(Math.abs(r.weighted.btcAll - (r.weighted.btc + r.weighted.cash / p)) < 1e-12);
+  assert.equal(r.flat.btcAll, r.flat.btc);
+  const v = verdict(r, (x) => '$' + Math.round(x));
+  assert.match(v.value, /Score-weighted plan is worth/);
+  assert.match(v.cost, /per BTC/);
+});
+
+test('verdict says "less" when weighted total value is lower', async () => {
+  const { verdict } = await import('../js/dca-calc.js');
+  // Exit zone throughout (no buys, cash held) while price rises: flat wins on value.
+  const r = simulate([['2020-01', 100, 90], ['2020-02', 200, 90]], '2020-01', 100);
+  const v = verdict(r, (x) => '$' + Math.round(x));
+  assert.match(v.value, /less/);
+  assert.match(v.cost, /not bought yet/);
+});
+
+test('results email carries total value', async () => {
+  const { dcaResults } = await import('../api/subscribe.js');
+  const r = dcaResults('2021-11', 100);
+  assert.ok(r && r.weighted.value > 0 && r.flat.value > 0);
+});

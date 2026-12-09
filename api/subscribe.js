@@ -16,7 +16,7 @@ import crypto from "node:crypto";
 import { validUnsubscribeToken, unsubscribeFromAudiences, unsubscribeHeaders } from "./_email-preferences.js";
 import { disclosureHTML, disclosureText } from "./_disclosure.js";
 import { sendFunnelEvent, isBot, countryFrom, mediumFrom, entryTag, PING_STEPS, ownOrigin, arrivalAllowed } from "./_funnel.js";
-import { simulate, validMonth, cents, MIN_MONTHLY, MAX_MONTHLY } from "../js/dca-calc.js";
+import { simulate, verdict, validMonth, cents, MIN_MONTHLY, MAX_MONTHLY } from "../js/dca-calc.js";
 import DCA_HISTORY from "../js/dca-history.js";
 
 export const config = { runtime: "nodejs" };
@@ -155,17 +155,19 @@ export function dcaResults(start, monthly, h = DCA_HISTORY, end = null) {
 
 function dcaLines(r) {
   if (!r) return null;
-  const d = r.weighted.avgCost ? (r.flat.avgCost - r.weighted.avgCost) / r.flat.avgCost * 100 : null;
+  const v = verdict(r, dcaUsd);
+  const latest = r.end === DCA_HISTORY.points[DCA_HISTORY.points.length - 1][0];
   return {
     head: `${dcaUsd(r.monthly)} a month from ${dcaYm(r.start)} to ${dcaYm(r.end)} (${r.months} months, ${dcaUsd(r.contributed)} set aside)`,
-    verdict: d === null ? "The Score never left the Exit zone in that window, so the weighted plan had not bought yet."
-      : Math.abs(d) < 0.5 ? "Both plans paid about the same average price."
-      : `The Score-weighted plan paid an average of ${Math.abs(d).toFixed(1)}% ${d > 0 ? "less" : "more"} per BTC than flat DCA.`,
+    verdict: `${v.value} ${v.cost}`,
+    valueNote: `Total value = BTC × ${dcaUsd(r.price)} (BTC price on 1 ${dcaYm(r.end)}, ${latest ? "the latest in the data" : "the end of this window"}) + cash held back.`,
     rows: [
       ["BTC stacked", `${dcaBtc(r.flat.btc)} BTC`, `${dcaBtc(r.weighted.btc)} BTC`],
       ["Average cost per BTC", dcaUsd(r.flat.avgCost), r.weighted.avgCost ? dcaUsd(r.weighted.avgCost) : "no buys yet"],
       ["Cash spent", dcaUsd(r.flat.spent), dcaUsd(r.weighted.spent)],
       ["Cash held back", "$0", dcaUsd(r.weighted.cash)],
+      [latest ? "Total value today" : `Total value at ${dcaYm(r.end)}`, dcaUsd(Math.round(r.flat.value)), dcaUsd(Math.round(r.weighted.value))],
+      [latest ? "If the held-back cash bought BTC today" : `If the held-back cash bought BTC in ${dcaYm(r.end)}`, "–", `${dcaBtc(r.weighted.btcAll)} BTC`],
     ],
   };
 }
@@ -179,7 +181,7 @@ function dcaHTML(r) {
       <tr><th style="text-align:left;padding:8px;border-bottom:2px solid #eee;"></th><th style="text-align:right;padding:8px;border-bottom:2px solid #eee;color:#555;">Flat DCA</th><th style="text-align:right;padding:8px;border-bottom:2px solid #eee;color:#16a34a;">Score-weighted</th></tr>
       ${x.rows.map(([k, a, b]) => `<tr><td style="padding:8px;border-bottom:1px solid #eee;">${k}</td><td style="padding:8px;border-bottom:1px solid #eee;text-align:right;font-family:'JetBrains Mono',Menlo,monospace;">${a}</td><td style="padding:8px;border-bottom:1px solid #eee;text-align:right;font-family:'JetBrains Mono',Menlo,monospace;font-weight:700;">${b}</td></tr>`).join("")}
     </table>
-    <p style="margin:0 0 18px;font-size:13px;color:#777;">Hypothetical backtest, not financial advice. First-of-month buys at that day's price and Score; no fees or taxes. Score history through ${r.asOf}. <a href="${r.link}" style="color:#e63946;">Open these results on the site</a>.</p>`
+    <p style="margin:0 0 18px;font-size:13px;color:#777;">${x.valueNote} Hypothetical backtest, not financial advice. First-of-month buys at that day's price and Score; no fees or taxes. Score history through ${r.asOf}. <a href="${r.link}" style="color:#e63946;">Open these results on the site</a>.</p>`
     : `<p style="margin:0 0 18px;">Your results are one click away: <a href="${DL("/dca", "results_link")}" style="color:#e63946;">open the calculator</a>.</p>`;
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><style>:root{color-scheme:light only;supported-color-schemes:light only}</style></head><body style="margin:0;padding:24px;background:#f5f5f5;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;">
@@ -211,7 +213,7 @@ function dcaText(r) {
     ...(x ? [
       x.head, x.verdict, "",
       ...x.rows.map(([k, a, b]) => `${k}: flat ${a} | Score-weighted ${b}`), "",
-      `Hypothetical backtest, not financial advice. First-of-month buys at that day's price and Score; no fees or taxes. Score history through ${r.asOf}.`,
+      `${x.valueNote} Hypothetical backtest, not financial advice. First-of-month buys at that day's price and Score; no fees or taxes. Score history through ${r.asOf}.`,
       `Open these results on the site: ${r.link}`,
     ] : [`Open the calculator: ${DL("/dca", "results_link")}`]),
     "",

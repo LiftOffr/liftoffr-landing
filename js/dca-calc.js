@@ -65,19 +65,45 @@ export function simulate(points, startYM, monthly, endYM) {
     series.push({ ym, price, score, zone: z.key, flatBtc, wBtc, buy });
   }
   const last = rows[rows.length - 1];
+  // Valuation uses the last price in the window (the latest published month
+  // unless the window is pinned earlier). Cash held back counts at face value,
+  // so the two plans are compared on everything the same budget is worth.
+  const price = last[1];
   return {
     start: rows[0][0],
     end: last[0],
     months: rows.length,
     monthly: amt,
     contributed,
-    flat: { btc: flatBtc, spent: flatSpent, avgCost: flatSpent / flatBtc },
+    price,
+    flat: { btc: flatBtc, spent: flatSpent, avgCost: flatSpent / flatBtc, value: flatBtc * price, btcAll: flatBtc },
     weighted: {
       btc: wBtc,
       spent: wSpent,
       cash,
       avgCost: wBtc > 0 ? wSpent / wBtc : null,
+      value: wBtc * price + cash,
+      // BTC held if the cash held back bought at the valuation price.
+      btcAll: wBtc + cash / price,
     },
     series,
   };
+}
+
+// Plain-English verdict shared by the page and the results email, so they
+// always say the same thing. Returns { value, cost } sentences (no HTML).
+export function verdict(r, usd) {
+  const fv = r.flat.value, wv = r.weighted.value;
+  const dv = (wv - fv) / fv * 100;
+  const value = Math.abs(dv) < 0.5
+    ? `Both plans are worth about the same: ${usd(Math.round(wv))} weighted, ${usd(Math.round(fv))} flat.`
+    : `The Score-weighted plan is worth ${usd(Math.round(wv))} vs ${usd(Math.round(fv))} for flat DCA (${Math.abs(dv).toFixed(1)}% ${dv > 0 ? "more" : "less"}), counting BTC at the latest price plus cash held back.`;
+  let cost;
+  if (!r.weighted.avgCost) cost = "The Score never left the Exit zone in this window, so the weighted plan has not bought yet.";
+  else {
+    const d = (r.flat.avgCost - r.weighted.avgCost) / r.flat.avgCost * 100;
+    cost = Math.abs(d) < 0.5 ? "Both plans paid about the same average price per BTC."
+      : `It paid an average of ${Math.abs(d).toFixed(1)}% ${d > 0 ? "less" : "more"} per BTC than flat DCA.`;
+  }
+  return { value, cost, valuePct: Math.round(dv * 10) / 10 };
 }
