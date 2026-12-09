@@ -3,6 +3,36 @@
 // Updated by youtube_intel.py LaunchAgent on torin's Mac.
 export default [
   {
+    "video_id": "eJ3ujlVlI4w",
+    "channel_name": "Benjamin Cowen",
+    "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
+    "title": "The Macro Outlook: What Comes Next? - ITC Conference 2026",
+    "published": "2026-12-09T11:18:46+00:00",
+    "processed_at": "2026-12-09T11:30:49.970861+00:00",
+    "url": "https://www.youtube.com/watch?v=eJ3ujlVlI4w",
+    "outlook": "mixed",
+    "confidence": "medium",
+    "timeframe": "months",
+    "key_levels": [
+      60000
+    ],
+    "indicators_mentioned": [
+      "Benner cycle",
+      "Kondratiev wave",
+      "18-year cycle",
+      "margin debt",
+      "correlation coefficient"
+    ],
+    "key_points": [
+      "Markets are in a highly leveraged, overextended state and a broad deleveraging/liquidation event is underway, pulling down risk assets including Bitcoin alongside equities",
+      "Bitcoin exhibits very low long-term correlation to equities (around 0.15) and acts as a diversifying asset, but appears correlated short-term during liquidation events when investors sell what they can rather than what they want to",
+      "Multiple long-term cycle frameworks (Benner cycle, Kondratiev wave, 18-year real estate/economic cycle) are converging toward a peak/top around 2026, suggesting a coming depression-like deleveraging period",
+      "Interest rates are viewed as having peaked and are expected to decline, supporting a deflationary unwind followed by renewed currency debasement and liquidity injection over time",
+      "Despite near-term pain, continuous dollar-cost averaging into Bitcoin is favored long-term since it functions as a store of value against currency devaluation, similar to gold and silver"
+    ],
+    "summary": "Risk assets, including Bitcoin, are undergoing a leverage-driven liquidation phase that is intensifying short-term correlation with equities even though Bitcoin's structural correlation to stocks is low. Longer-term cycle analysis points to a major macro top forming around 2026, with elevated risk of a deflationary shock or depression-like unwind in overleveraged markets, after which continued monetary debasement should support hard assets like Bitcoin, gold, and silver as long-term stores of value for disciplined, unlevered holders who dollar-cost average through volatility."
+  },
+  {
     "video_id": "hxWHVkGOnIo",
     "channel_name": "Benjamin Cowen",
     "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
@@ -1586,42 +1616,5 @@ export default [
       "Once peak fear passes, likely around mid-November post-midterms, rates are expected to start declining, which would be a tailwind for risk assets including Bitcoin"
     ],
     "summary": "Long-term interest rates appear to be entering a topping process, with the 10-year yield already overshooting prior targets near 5.3% and potential for a slightly higher peak around the late-October Fed meeting amid rate-cut repricing and inflation uncertainty. Historical midterm-year patterns suggest yields should begin declining by mid-November, which would mark a shift in the macro backdrop favorable for risk assets going into year-end."
-  },
-  {
-    "video_id": "kDJcse482Eo",
-    "channel_name": "Benjamin Cowen",
-    "channel_id": "UCRvqjQPSeaWn-uEx-w0XOIg",
-    "title": "Payrolls Come in Weak, Unemployment Ticks Higher",
-    "published": "2026-10-02T18:25:45+00:00",
-    "processed_at": "2026-10-02T18:38:06.258229+00:00",
-    "url": "https://www.youtube.com/watch?v=kDJcse482Eo",
-    "outlook": "mixed",
-    "confidence": "low",
-    "timeframe": "weeks",
-    "key_levels": [],
-    "indicators_mentioned": [
-      "Unemployment rate",
-      "Non-farm payroll",
-      "Labor force participation rate",
-      "10-year yield",
-      "20-year yield",
-      "30-year yield",
-      "Credit spreads (CCC, investment grade, high yield)",
-      "MOVE index",
-      "PCE",
-      "CPI",
-      "Recession risk dashboard",
-      "Job quits",
-      "Layoffs and discharges",
-      "Job openings"
-    ],
-    "key_points": [
-      "The rise in unemployment is driven mainly by more people entering the labor force rather than layoffs, with layoffs and job losses actually trending down",
-      "Younger workers (16-24) face a materially harder job market with unemployment near 8-14%, while prime-age workers (25-54) remain stable at 3.6%, splitting the economy into divergent segments",
-      "Non-farm payroll growth came in weak and is approaching levels historically associated with recession risk, though not yet negative year-over-year",
-      "Yields and credit spreads are rising despite soft labor and inflation prints, suggesting markets remain concerned about inflation (reinforced by a hot Tokyo CPI print), creating a critical divergence between equities at all-time highs and weakening credit/rate signals",
-      "A split is emerging between small caps (Russell 2000, down ~10%) and mega-cap-driven indices (S&P, Nasdaq) at record highs, with either the Russell needing to recover or the broader market needing to catch down, a dynamic that remains unresolved and keeps the near-term outlook uncertain"
-    ],
-    "summary": "The labor market and credit/yield backdrop present a mixed and unresolved picture, with softening payrolls and rising unemployment offset by rising yields and widening credit spreads that signal lingering inflation concerns rather than growth fears. Equity markets remain split, with mega-cap strength masking weakness in small caps and equal-weight indices, leaving the direction of a broader correction versus continued highs undetermined until yields and credit spreads show a clearer resolution."
   }
 ];
