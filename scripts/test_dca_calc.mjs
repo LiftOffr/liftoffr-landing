@@ -127,3 +127,33 @@ test('throttle counts only delivered emails', async () => {
   dcaSendRecord('ok@y.co', t); dcaSendRecord('ok@y.co', t); dcaSendRecord('ok@y.co', t);
   assert.equal(dcaSendAllowed('ok@y.co', t), false);
 });
+
+test('concurrent DCA requests cannot exceed the cap; failed sends give the slot back', async () => {
+  process.env.RESEND_API_KEY = 'test'; process.env.RESEND_AUDIENCE_ID = 'aud'; process.env.CRON_SECRET = 'test-only';
+  let fail = false;
+  globalThis.fetch = async (url) => {
+    await new Promise(r => setTimeout(r, 5));
+    const bad = fail && String(url).includes('/emails');
+    return { ok: !bad, status: bad ? 500 : 200, json: async () => ({ id: 'x' }) };
+  };
+  const { default: handler } = await import('../api/subscribe.js');
+  const call = async (email) => {
+    let status = 0;
+    const res = { setHeader() {}, status(s) { status = s; return this; }, json() { return this; }, end() { return this; }, send() { return this; } };
+    await handler({ method: 'POST', url: '/api/subscribe', headers: { origin: 'https://liftoffr.com', host: 'liftoffr.com' }, body: { email, magnet: 'dca', dca_start: '2021-11', dca_monthly: 100 } }, res);
+    return status;
+  };
+  fail = true;
+  for (let i = 0; i < 4; i++) assert.equal(await call('f@race.co'), 502);
+  fail = false;
+  const st = await Promise.all([1, 2, 3, 4, 5].map(() => call('r@race.co')));
+  assert.equal(st.filter(s => s === 200).length, 3);
+  assert.equal(st.filter(s => s === 429).length, 2);
+  assert.equal(await call('f@race.co'), 200, 'failed sends must not use up the quota');
+});
+
+test('cash figures keep their cents', async () => {
+  const r = simulate([['2020-01', 100, 75]], '2020-01', 10.5);
+  assert.equal(r.weighted.spent, 5.25);
+  assert.equal(r.weighted.cash, 5.25);
+});

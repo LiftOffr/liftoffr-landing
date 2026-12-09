@@ -113,7 +113,8 @@ function mapWelcomeHTML({ score, zone }, inr = false) {
 const DL = (path, content) => `https://liftoffr.com${path}${path.includes("?") ? "&" : "?"}utm_source=resend&utm_medium=email&utm_campaign=dca_calc&utm_content=${content}`;
 const DCA_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const dcaYm = (ym) => `${DCA_MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`;
-const dcaUsd = (v) => `$${Math.round(v).toLocaleString("en-US")}`;
+// Whole dollars unless the figure has cents, so $10.50 plans don't show rounded totals.
+const dcaUsd = (v) => `$${Math.abs(v - Math.round(v)) < 0.005 ? Math.round(v).toLocaleString("en-US") : v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const dcaBtc = (v) => (v >= 1 ? v.toFixed(4) : v >= 0.01 ? v.toFixed(5) : v.toFixed(6));
 
 // Best-effort throttle for the results email: at most 3 delivered per address per
@@ -132,6 +133,10 @@ export function dcaSendAllowed(email, now = Date.now()) {
 export function dcaSendRecord(email, now = Date.now()) {
   const k = dcaKey(email), v = DCA_SENDS.get(k) || [now, 0];
   DCA_SENDS.set(k, [v[0], v[1] + 1]);
+}
+export function dcaSendRelease(email) {
+  const k = dcaKey(email), v = DCA_SENDS.get(k);
+  if (v) { if (v[1] <= 1) DCA_SENDS.delete(k); else DCA_SENDS.set(k, [v[0], v[1] - 1]); }
 }
 
 export function dcaResults(start, monthly, h = DCA_HISTORY, end = null) {
@@ -589,9 +594,13 @@ export default async function handler(req, res) {
     return res.status(403).json({ error: "Forbidden" });
   }
   if (isDca && !dca) return res.status(400).json({ error: "Invalid calculator inputs" });
-  if (isDca && !dcaSendAllowed(String(body.email || "").trim().toLowerCase())) {
+  // Check and reserve with no await in between, so concurrent requests can't all
+  // pass; the slot is given back if the email doesn't go out (finally, below).
+  if (isDca && !dcaSendAllowed(email)) {
     return res.status(429).json({ error: "We've already sent results to that address. Check your inbox." });
   }
+  let dcaHeld = false, dcaSent = false;
+  if (isDca) { dcaSendRecord(email); dcaHeld = true; }
 
   try {
     // Step 1 — add to Resend audience (idempotent: returns existing on dupe)
@@ -674,7 +683,7 @@ export default async function handler(req, res) {
       console.error("subscribe: resend send error", sendRes.status, sendData);
       return res.status(502).json({ error: "Welcome email failed", subscribed: true });
     }
-    if (isDca) dcaSendRecord(email);
+    dcaSent = true;
 
     return res.status(200).json({
       ok: true,
@@ -684,5 +693,7 @@ export default async function handler(req, res) {
   } catch (err) {
     console.error("subscribe: handler exception", err);
     return res.status(500).json({ error: "Internal error" });
+  } finally {
+    if (dcaHeld && !dcaSent) dcaSendRelease(email);
   }
 }

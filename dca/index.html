@@ -255,7 +255,8 @@ var $ = function(id){ return document.getElementById(id); };
 var H = null, last = null;
 
 function ymLabel(ym){ var p = ym.split('-'); return MONTHS[+p[1]-1] + ' ' + p[0]; }
-function usd(v){ return '$' + Math.round(v).toLocaleString('en-US'); }
+function usd(v){ return '$' + (Math.abs(v - Math.round(v)) < 0.005 ? Math.round(v).toLocaleString('en-US') : v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })); }
+function resetMail(){ var i = $('dcEmail'), b = document.querySelector('#dcMail button'); if (!i || !b) return; i.disabled = false; b.disabled = false; b.textContent = 'Send it'; $('dcMailOk').style.display = 'none'; }
 function btc(v){ return v >= 1 ? v.toFixed(4) : v >= 0.01 ? v.toFixed(5) : v.toFixed(6); }
 function err(msg){ var e = $('dcErr'); e.textContent = msg || ''; e.style.display = msg ? 'block' : 'none'; }
 
@@ -338,6 +339,7 @@ function run(userInitiated){
   if (userInitiated) PIN_END = null; // a new run always goes to the latest month
   var r = simulate(H.points, ym, amt, PIN_END && PIN_END >= ym ? PIN_END : null);
   if (!r) { err('Something went wrong with that date. Try another one.'); return; }
+  if (userInitiated) resetMail();
   render(r);
   markChips(ym);
   try { sessionStorage.setItem('dcaAmt', String(amt)); } catch (e) {}
@@ -365,17 +367,19 @@ $('dcMail').addEventListener('submit', function(e){
   var input = $('dcEmail'), btn = this.querySelector('button'), bad = $('dcMailErr'), ok = $('dcMailOk');
   var email = (input.value || '').trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !last) { bad.style.display = 'block'; input.focus(); return; }
+  var sent = last; // the email describes exactly the run on screen when Send was pressed
   bad.style.display = 'none'; btn.disabled = true; var old = btn.textContent; btn.textContent = 'Sending…';
   var src;
   if (typeof window.loLeadSource === 'function') src = window.loLeadSource({ utm_medium: 'dca_page', utm_campaign: 'dca_calc', utm_content: 'dca_results' });
   else { var u = new URL(location.href); src = { utm_source: u.searchParams.get('utm_source') || 'liftoffr', utm_medium: u.searchParams.get('utm_medium') || 'dca_page', utm_campaign: u.searchParams.get('utm_campaign') || 'dca_calc', utm_content: u.searchParams.get('utm_content') || 'dca_results' }; }
   if (typeof window.track === 'function') window.track('lead_magnet_submit', { source: 'dca_page', page: location.pathname });
   fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: email, magnet: 'dca', dca_start: last.start, dca_end: last.end, dca_monthly: last.monthly, utm_source: src.utm_source, utm_medium: src.utm_medium || 'dca_page', utm_campaign: src.utm_campaign || 'dca_calc', utm_content: src.utm_content || 'dca_results' })
+    body: JSON.stringify({ email: email, magnet: 'dca', dca_start: sent.start, dca_end: sent.end, dca_monthly: sent.monthly, utm_source: src.utm_source, utm_medium: src.utm_medium || 'dca_page', utm_campaign: src.utm_campaign || 'dca_calc', utm_content: src.utm_content || 'dca_results' })
   }).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return { ok: r.ok, status: r.status, d: d }; }); })
   .then(function(x){
     if (!x.ok) { if (x.d && x.d.error && x.status === 429) bad.textContent = x.d.error; throw new Error('failed'); }
     if (typeof window.track === 'function') window.track('lead_captured', { source: 'dca_page', page: location.pathname, magnet: 'dca' });
+    ok.textContent = 'Sent: ' + usd(sent.monthly) + ' a month from ' + ymLabel(sent.start) + ' to ' + ymLabel(sent.end) + '. Check your inbox in about a minute.';
     ok.style.display = 'block'; btn.textContent = 'Sent'; input.disabled = true;
   }).catch(function(){ btn.disabled = false; btn.textContent = old; bad.style.display = 'block'; });
 });
