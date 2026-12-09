@@ -69,6 +69,7 @@ export function simulate(points, startYM, monthly, endYM) {
   // unless the window is pinned earlier). Cash held back counts at face value,
   // so the two plans are compared on everything the same budget is worth.
   const price = last[1];
+  const priceDay = Number.isInteger(last[3]) && last[3] >= 1 && last[3] <= 31 ? last[3] : 1;
   return {
     start: rows[0][0],
     end: last[0],
@@ -76,6 +77,7 @@ export function simulate(points, startYM, monthly, endYM) {
     monthly: amt,
     contributed,
     price,
+    priceDay,
     flat: { btc: flatBtc, spent: flatSpent, avgCost: flatSpent / flatBtc, value: flatBtc * price, btcAll: flatBtc },
     weighted: {
       btc: wBtc,
@@ -94,7 +96,7 @@ export function simulate(points, startYM, monthly, endYM) {
 // always say the same thing. Returns { value, cost } sentences (no HTML).
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 // The valuation date: prices are first-of-month readings, so say exactly which day.
-export function valueDate(r) { return `1 ${MON[Number(r.end.slice(5, 7)) - 1]} ${r.end.slice(0, 4)}`; }
+export function valueDate(r) { return `${r.priceDay || 1} ${MON[Number(r.end.slice(5, 7)) - 1]} ${r.end.slice(0, 4)}`; }
 // Total values in whole dollars, unless that would hide or blur the gap between
 // the plans (small totals or a gap of a few dollars): then keep the cents.
 export function valueAmt(r, v) {

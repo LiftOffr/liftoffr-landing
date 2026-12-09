@@ -61,7 +61,7 @@ test('build script scores the same way as api/cycle-score.js (nulls excluded, di
   // RHODL 50*0.20 + Trolololo clamp(120)=100*0.15 over 0.35
   assert.equal(scoreOn(data, ts), Math.round(((50 * 0.2 + 100 * 0.15) / 0.35) * 10) / 10);
   const d2 = { Price: { '1325376000': 5, '1325462400': 6 }, RHODL: { '1325376000': 0.1, '1325462400': 0.2 } };
-  assert.deepEqual(monthly(d2).points, [['2012-01', 5, 10]]);
+  assert.deepEqual(monthly(d2).points.map((p) => p.slice(0, 3)), [['2012-01', 5, 10]]);
 });
 
 test('email results are recomputed on the server from bundled data, bad inputs give no numbers', async () => {
@@ -199,4 +199,13 @@ test('small totals keep cents so the headline matches its percentage', async () 
   if (m) assert.notEqual(m[1], m[2]);
   assert.equal(valueDate(r), '1 May 2013');
   assert.match(v.value, /1 May 2013 price/);
+});
+
+test('valuation date uses the actual day of the reading', async () => {
+  const { valueDate } = await import('../js/dca-calc.js');
+  const r = simulate([['2020-01', 100, 20, 1], ['2020-02', 120, 20, 2]], '2020-01', 100);
+  assert.equal(r.priceDay, 2);
+  assert.equal(valueDate(r), '2 Feb 2020');
+  const r2 = simulate([['2020-01', 100, 20]], '2020-01', 100);
+  assert.equal(valueDate(r2), '1 Jan 2020');
 });

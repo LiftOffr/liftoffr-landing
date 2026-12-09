@@ -42,13 +42,16 @@ export function monthly(data) {
   const out = [];
   let lastYm = null;
   for (const t of ts) {
-    const ym = new Date(Number(t) * 1000).toISOString().slice(0, 7);
+    const iso = new Date(Number(t) * 1000).toISOString();
+    const ym = iso.slice(0, 7);
     if (ym < START || ym === lastYm) continue;
     const price = data.Price[t];
     if (!isReading(price) || Number(price) <= 0) continue;
     const s = scoreOn(data, t);
     if (s === null) continue;
-    out.push([ym, Math.round(Number(price) * 100) / 100, s]);
+    // 4th field: the day of the month of the reading used (usually 1), so the
+    // page can name the exact price date it values at.
+    out.push([ym, Math.round(Number(price) * 100) / 100, s, Number(iso.slice(8, 10))]);
     lastYm = ym;
   }
   const lastTs = ts[ts.length - 1];
@@ -62,7 +65,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { asOf, points } = monthly(data);
   if (points.length < 120) throw new Error(`only ${points.length} monthly points; refusing to write`);
   const out = {
-    note: "LiftOffr Score history, monthly (first reading of each month). Source: CBBI public data, V7 weights. Hypothetical backtest input, not financial advice.",
+    note: "LiftOffr Score history, monthly (first reading of each month: [month, price, score, day of month]). Source: CBBI public data, V7 weights. Hypothetical backtest input, not financial advice.",
     asOf,
     points,
   };
