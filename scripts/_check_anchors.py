@@ -16,6 +16,7 @@ from html.parser import HTMLParser
 
 # Browsers parse these as raw text until their own end tag: nothing inside is ever a tag.
 RAW_TEXT = {"textarea", "title", "xmp", "iframe", "noembed", "noframes", "noscript"}
+VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
 # Browsers accept "</textarea/>" as an end tag; HTMLParser's raw-text mode does not.
 # HTML whitespace only (not NBSP or other Unicode spaces).
 END_TAG_SLASH = re.compile(r"</([a-zA-Z][a-zA-Z0-9]*)[ \t\n\f\r]*/[ \t\n\f\r]*>")
@@ -32,7 +33,7 @@ def browser_href(value):
 class Anchors(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.template_depth = 0  # <template> content is parsed but inert
+        self.tag_stack = []
         self.plaintext = False  # <plaintext> turns the rest of the document into text
         self.anchors = []
 
@@ -42,13 +43,14 @@ class Anchors(HTMLParser):
         if tag == "plaintext":
             self.plaintext = True
             return
+        inert = tag == "template" or any(k == "inert" for k, _ in attrs)
+        if self.tag_stack:
+            inert = inert or self.tag_stack[-1][1]
+        if tag not in VOID:
+            self.tag_stack.append((tag, inert))
         if tag in RAW_TEXT:
             self.set_cdata_mode(tag)  # text until the matching end tag, like a browser
-            return
-        if tag == "template":
-            self.template_depth += 1
-            return
-        if tag != "a" or self.template_depth:
+        if tag != "a" or inert:
             return
         first = {}
         for k, v in attrs:  # duplicate attributes: the browser keeps the FIRST
@@ -62,8 +64,15 @@ class Anchors(HTMLParser):
         self.handle_starttag(tag, attrs)
 
     def handle_endtag(self, tag):
-        if tag == "template" and self.template_depth and not self.plaintext:
-            self.template_depth -= 1
+        if self.plaintext or tag in VOID:
+            return
+        for index in range(len(self.tag_stack) - 1, -1, -1):
+            open_tag, _ = self.tag_stack[index]
+            if open_tag == tag:
+                del self.tag_stack[index:]
+                return
+            if open_tag == "template":
+                return  # An end tag inside a template cannot close an outer element.
 
 
 def check(page, target, expected, html):
@@ -94,6 +103,9 @@ def self_test():
         ("first duplicate href right", a.replace(f'href="{t}"', f'href="{t}" href="{t}x"'), True),
         ("newline in href", a.replace(f'href="{t}"', f'href="{t}&#10;x"'), False),
         ("inside <template>", f"<template>{a}</template>", False),
+        ("button in <div inert>", f"<div inert>{a}</div>", False),
+        ("inert on the <a> itself", a.replace("<a ", "<a inert ", 1), False),
+        ("after <div inert></div> closes", f"<div inert>x</div>{a}", True),
         ("inside <template/>", f"<template/>{a}", False),
         ("after <template/></template>", f"<template/></template>{a}", True),
         ("inside <textarea>", f"<textarea>{a}</textarea>", False),
