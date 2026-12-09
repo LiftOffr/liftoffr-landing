@@ -181,7 +181,7 @@ function dcaHTML(r) {
       <tr><th style="text-align:left;padding:8px;border-bottom:2px solid #eee;"></th><th style="text-align:right;padding:8px;border-bottom:2px solid #eee;color:#555;">Flat DCA</th><th style="text-align:right;padding:8px;border-bottom:2px solid #eee;color:#16a34a;">Score-weighted</th></tr>
       ${x.rows.map(([k, a, b]) => `<tr><td style="padding:8px;border-bottom:1px solid #eee;">${k}</td><td style="padding:8px;border-bottom:1px solid #eee;text-align:right;font-family:'JetBrains Mono',Menlo,monospace;">${a}</td><td style="padding:8px;border-bottom:1px solid #eee;text-align:right;font-family:'JetBrains Mono',Menlo,monospace;font-weight:700;">${b}</td></tr>`).join("")}
     </table>
-    <p style="margin:0 0 18px;font-size:13px;color:#777;">${x.valueNote} Hypothetical backtest, not financial advice. First-of-month buys at that day's price and Score; no fees or taxes. Score history through ${r.asOf}. <a href="${r.link}" style="color:#e63946;">Open these results on the site</a>.</p>`
+    <p style="margin:0 0 18px;font-size:13px;color:#777;">${x.valueNote} Hypothetical backtest, not financial advice. Buys at the first daily reading of each month, at that day's price and Score; no fees or taxes. Score history through ${r.asOf}. <a href="${r.link}" style="color:#e63946;">Open these results on the site</a>.</p>`
     : `<p style="margin:0 0 18px;">Your results are one click away: <a href="${DL("/dca", "results_link")}" style="color:#e63946;">open the calculator</a>.</p>`;
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><style>:root{color-scheme:light only;supported-color-schemes:light only}</style></head><body style="margin:0;padding:24px;background:#f5f5f5;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;">
@@ -213,7 +213,7 @@ function dcaText(r) {
     ...(x ? [
       x.head, x.verdict, "",
       ...x.rows.map(([k, a, b]) => `${k}: flat ${a} | Score-weighted ${b}`), "",
-      `${x.valueNote} Hypothetical backtest, not financial advice. First-of-month buys at that day's price and Score; no fees or taxes. Score history through ${r.asOf}.`,
+      `${x.valueNote} Hypothetical backtest, not financial advice. Buys at the first daily reading of each month, at that day's price and Score; no fees or taxes. Score history through ${r.asOf}.`,
       `Open these results on the site: ${r.link}`,
     ] : [`Open the calculator: ${DL("/dca", "results_link")}`]),
     "",

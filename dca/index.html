@@ -226,7 +226,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
 <section class="dc-rules">
 <h2>The rule, in full</h2>
-<p>Both plans put the same cash aside every month. Flat DCA buys with all of it on the first day of each month. The Score-weighted plan buys the monthly amount times the multiplier for that day's Score zone, never more than the cash it has. Anything it doesn't spend waits as cash for the cheaper months. Same budget, different timing.</p>
+<p>Both plans put the same cash aside every month. Flat DCA buys with all of it at the first daily reading of each month. The Score-weighted plan buys the monthly amount times the multiplier for that day's Score zone, never more than the cash it has. Anything it doesn't spend waits as cash for the cheaper months. Same budget, different timing.</p>
 <table><thead><tr><th>Score zone</th><th>Score</th><th>Buy this month</th></tr></thead><tbody>
 <tr><td><span class="dc-z" style="background:#16a34a"></span>Deep accumulation</td><td>below 15</td><td>2×</td></tr>
 <tr><td><span class="dc-z" style="background:#22c55e"></span>Accumulation</td><td>15–30</td><td>1.5×</td></tr>
@@ -331,7 +331,7 @@ function render(r){
   head += '<b>' + esc(v.value) + '</b> ' + esc(v.cost);
   $('dcHead').innerHTML = head;
   var lastPt = r.series[r.series.length - 1];
-  $('dcFine').textContent = 'Hypothetical backtest, not financial advice. Buys on the first day of each month at that day’s price and Score. Cash held back is unspent budget, still available to the weighted plan. ' + 'Total value = BTC × ' + usd(r.price) + ' (BTC price on ' + valueDate(r) + ', the ' + (isLatest ? 'latest price in the data' : 'end of this window') + ') + cash held back. Latest month: ' + ymLabel(lastPt.ym) + ', Score ' + lastPt.score.toFixed(1) + ' (' + zoneFor(lastPt.score).label.toLowerCase() + '). Data through ' + H.asOf + '.';
+  $('dcFine').textContent = 'Hypothetical backtest, not financial advice. Buys at the first daily reading of each month, at that day’s price and Score. Cash held back is unspent budget, still available to the weighted plan. ' + 'Total value = BTC × ' + usd(r.price) + ' (BTC price on ' + valueDate(r) + ', the ' + (isLatest ? 'latest price in the data' : 'end of this window') + ') + cash held back. Latest month: ' + ymLabel(lastPt.ym) + ', Score ' + lastPt.score.toFixed(1) + ' (' + zoneFor(lastPt.score).label.toLowerCase() + '). Data through ' + H.asOf + '.';
   $('dcRes').hidden = false;
   chart(r);
 }
