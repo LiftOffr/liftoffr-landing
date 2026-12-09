@@ -116,12 +116,29 @@ const dcaYm = (ym) => `${DCA_MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4
 const dcaUsd = (v) => `$${Math.round(v).toLocaleString("en-US")}`;
 const dcaBtc = (v) => (v >= 1 ? v.toFixed(4) : v >= 0.01 ? v.toFixed(5) : v.toFixed(6));
 
-export function dcaResults(start, monthly, h = DCA_HISTORY) {
+// Best-effort throttle for the results email: at most 3 per address per server
+// instance per 24 hours. Addresses are kept only as salted hashes in this
+// instance's memory and dropped when it shuts down. It cannot stop a determined
+// sender across instances; it stops casual repeat-sending to one inbox.
+const DCA_SALT = crypto.randomBytes(16).toString("hex");
+const DCA_SENDS = new Map();
+export function dcaSendAllowed(email, now = Date.now()) {
+  const day = 24 * 60 * 60 * 1000;
+  for (const [k, v] of DCA_SENDS) if (now - v[0] > day) DCA_SENDS.delete(k);
+  const key = crypto.createHash("sha256").update(DCA_SALT + email).digest("hex");
+  const v = DCA_SENDS.get(key) || [now, 0];
+  if (v[1] >= 3) return false;
+  DCA_SENDS.set(key, [v[0], v[1] + 1]);
+  return true;
+}
+
+export function dcaResults(start, monthly, h = DCA_HISTORY, end = null) {
   if (typeof start !== "string" || !validMonth(start)) return null;
+  if (end != null && (typeof end !== "string" || !validMonth(end))) return null;
   const amt = cents(monthly);
   if (!Number.isFinite(amt) || amt < MIN_MONTHLY || amt > MAX_MONTHLY) return null;
   if (!h || !Array.isArray(h.points) || !/^\d{4}-\d{2}-\d{2}$/.test(String(h.asOf))) return null;
-  const sim = simulate(h.points, start, amt);
+  const sim = simulate(h.points, start, amt, end);
   if (!sim) return null;
   // The amount rides in the fragment; the page reads it and strips it from the
   // address bar at once, before any consent-time page_location can carry it.
@@ -565,11 +582,14 @@ export default async function handler(req, res) {
   // DCA results email: checked before anyone is enrolled. Only our own pages may
   // ask for it, and the inputs must produce a real backtest, or nothing is sent.
   const isDca = body.magnet === "dca";
-  const dca = isDca ? dcaResults(body.dca_start, body.dca_monthly) : null;
+  const dca = isDca ? dcaResults(body.dca_start, body.dca_monthly, DCA_HISTORY, body.dca_end || null) : null;
   if (isDca && !ownOrigin(req.headers) && !String(req.headers.origin || "").endsWith("-liftoffrs-projects.vercel.app")) {
     return res.status(403).json({ error: "Forbidden" });
   }
   if (isDca && !dca) return res.status(400).json({ error: "Invalid calculator inputs" });
+  if (isDca && !dcaSendAllowed(String(body.email || "").trim().toLowerCase())) {
+    return res.status(429).json({ error: "We've already sent results to that address. Check your inbox." });
+  }
 
   try {
     // Step 1 — add to Resend audience (idempotent: returns existing on dupe)

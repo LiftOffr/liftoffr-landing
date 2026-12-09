@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* /dca: an emailed link carries the amount as #amt=. Read it and strip it before any analytics loads. */
+(function(){try{var m=/(?:^#|&)amt=([0-9.]+)/.exec(location.hash);window.__dcaAmt=m?Number(m[1]):null;if(location.hash){history.replaceState(null,'',location.pathname+location.search);}}catch(e){}})();</script>
 <script src="/js/qa.js"></script>
 <!-- CONSENT MODE DEFAULTS. Must run before GTM/gtag. Added 2026-08-20: GA4, GTM and
      Clarity previously all fired unconditionally with no consent surface, and Clarity
@@ -243,9 +245,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 import { simulate, zoneFor, cents, validMonth, MIN_MONTHLY, MAX_MONTHLY } from '/js/dca-calc.js?v=20261209b';
 // Read the amount from an emailed link (#amt=) and strip it from the address bar
 // straight away: the exact amount must never reach analytics page_location.
-var Q = new URLSearchParams(location.search), HASH_AMT = Number(new URLSearchParams(location.hash.slice(1)).get('amt'));
+var Q = new URLSearchParams(location.search), HASH_AMT = Number(window.__dcaAmt);
 var PIN_END = validMonth(Q.get('end')) ? Q.get('end') : null;
-if (location.hash || Q.has('amt')) { Q.delete('amt'); try { history.replaceState(null, '', location.pathname + (Q.toString() ? '?' + Q : '')); } catch (e) {} }
+if (Q.has('amt')) { Q.delete('amt'); try { history.replaceState(null, '', location.pathname + (Q.toString() ? '?' + Q : '')); } catch (e) {} }
 var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 var COLORS = { 'deep-accumulation':'#16a34a', 'accumulation':'#22c55e', 're-accumulation':'#4d8df0', 'mid-cycle':'#fbbf24', 'warning':'#f97316', 'exit':'#e63946' };
 var $ = function(id){ return document.getElementById(id); };
@@ -363,10 +365,10 @@ $('dcMail').addEventListener('submit', function(e){
   else { var u = new URL(location.href); src = { utm_source: u.searchParams.get('utm_source') || 'liftoffr', utm_medium: u.searchParams.get('utm_medium') || 'dca_page', utm_campaign: u.searchParams.get('utm_campaign') || 'dca_calc', utm_content: u.searchParams.get('utm_content') || 'dca_results' }; }
   if (typeof window.track === 'function') window.track('lead_magnet_submit', { source: 'dca_page', page: location.pathname });
   fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: email, magnet: 'dca', dca_start: last.start, dca_monthly: last.monthly, utm_source: src.utm_source, utm_medium: src.utm_medium || 'dca_page', utm_campaign: src.utm_campaign || 'dca_calc', utm_content: src.utm_content || 'dca_results' })
-  }).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return { ok: r.ok, d: d }; }); })
+    body: JSON.stringify({ email: email, magnet: 'dca', dca_start: last.start, dca_end: last.end, dca_monthly: last.monthly, utm_source: src.utm_source, utm_medium: src.utm_medium || 'dca_page', utm_campaign: src.utm_campaign || 'dca_calc', utm_content: src.utm_content || 'dca_results' })
+  }).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return { ok: r.ok, status: r.status, d: d }; }); })
   .then(function(x){
-    if (!x.ok) throw new Error('failed');
+    if (!x.ok) { if (x.d && x.d.error && x.status === 429) bad.textContent = x.d.error; throw new Error('failed'); }
     if (typeof window.track === 'function') window.track('lead_captured', { source: 'dca_page', page: location.pathname, magnet: 'dca' });
     ok.style.display = 'block'; btn.textContent = 'Sent'; input.disabled = true;
   }).catch(function(){ btn.disabled = false; btn.textContent = old; bad.style.display = 'block'; });
@@ -377,7 +379,8 @@ fetch('/dca/history.json?v=' + new Date().toISOString().slice(0,10)).then(functi
   H = h;
   fillSelects(h.points[0][0], h.points[h.points.length-1][0]);
   var s = Q.get('start'), a = HASH_AMT;
-  setYm(/^\d{4}-(0[1-9]|1[0-2])$/.test(s || '') ? s : '2021-11');
+  setYm(validMonth(s) && s >= h.points[0][0] && s <= h.points[h.points.length-1][0] ? s : '2021-11');
+  if (PIN_END && (PIN_END < getYm() || PIN_END > h.points[h.points.length-1][0])) PIN_END = null;
   if (isFinite(a) && a >= MIN_MONTHLY && a <= MAX_MONTHLY) $('dcAmt').value = a;
   run(false);
 }).catch(function(){ err('The Score history did not load. Refresh the page to try again.'); $('dcRun').disabled = true; });

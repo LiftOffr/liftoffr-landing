@@ -106,3 +106,15 @@ test('end month pins the window; browser and server round to the same cents', ()
   assert.equal(simulate(H.points, '2021-11', 10.004).monthly, 10);
   assert.deepEqual(simulate(H.points, '2021-11', 10.004).flat, simulate(H.points, '2021-11', 10).flat);
 });
+
+test('results email honours a pinned end month and throttles repeat sends', async () => {
+  const { dcaResults, dcaSendAllowed } = await import('../api/subscribe.js');
+  const r = dcaResults('2021-11', 100, H, '2022-10');
+  assert.equal(r.end, '2022-10');
+  assert.equal(r.months, 12);
+  assert.equal(dcaResults('2021-11', 100, H, 'nope'), null);
+  const t = 1_000_000, day = 86_400_000;
+  assert.deepEqual([1, 2, 3, 4].map(() => dcaSendAllowed('x@y.co', t)), [true, true, true, false]);
+  assert.equal(dcaSendAllowed('other@y.co', t), true);
+  assert.equal(dcaSendAllowed('x@y.co', t + day + 1), true);
+});
