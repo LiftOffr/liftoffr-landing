@@ -17,6 +17,7 @@ import { validUnsubscribeToken, unsubscribeFromAudiences, unsubscribeHeaders } f
 import { disclosureHTML, disclosureText } from "./_disclosure.js";
 import { sendFunnelEvent, isBot, countryFrom, mediumFrom, entryTag, PING_STEPS, ownOrigin, arrivalAllowed } from "./_funnel.js";
 import { simulate, validMonth, MIN_MONTHLY, MAX_MONTHLY } from "../js/dca-calc.js";
+import DCA_HISTORY from "../js/dca-history.js";
 
 export const config = { runtime: "nodejs" };
 
@@ -115,17 +116,15 @@ const dcaYm = (ym) => `${DCA_MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4
 const dcaUsd = (v) => `$${Math.round(v).toLocaleString("en-US")}`;
 const dcaBtc = (v) => (v >= 1 ? v.toFixed(4) : v >= 0.01 ? v.toFixed(5) : v.toFixed(6));
 
-export async function dcaResults(baseUrl, start, monthly) {
-  if (!validMonth(start)) return null;
-  const amt = Number(monthly);
+export function dcaResults(start, monthly, h = DCA_HISTORY) {
+  if (typeof start !== "string" || !validMonth(start)) return null;
+  const amt = Math.round(Number(monthly) * 100) / 100;
   if (!Number.isFinite(amt) || amt < MIN_MONTHLY || amt > MAX_MONTHLY) return null;
-  try {
-    const r = await fetch(`${baseUrl}/dca/history.json`);
-    if (!r.ok) return null;
-    const h = await r.json();
-    const sim = simulate(h.points, start, amt);
-    return sim ? { ...sim, asOf: h.asOf, link: DL(`/dca?start=${sim.start}&amt=${amt}`, "results_link") } : null;
-  } catch { return null; }
+  if (!h || !Array.isArray(h.points) || !/^\d{4}-\d{2}-\d{2}$/.test(String(h.asOf))) return null;
+  const sim = simulate(h.points, start, amt);
+  if (!sim) return null;
+  // Amount rides in the fragment so it never reaches analytics page_location.
+  return { ...sim, asOf: h.asOf, link: `${DL(`/dca?start=${sim.start}`, "results_link")}#amt=${amt}` };
 }
 
 function dcaLines(r) {
@@ -561,6 +560,15 @@ export default async function handler(req, res) {
   const utm_campaign = (body.utm_campaign || "checklist").slice(0, 80);
   const utm_content = (body.utm_content || "").slice(0, 80);
 
+  // DCA results email: checked before anyone is enrolled. Only our own pages may
+  // ask for it, and the inputs must produce a real backtest, or nothing is sent.
+  const isDca = body.magnet === "dca";
+  const dca = isDca ? dcaResults(body.dca_start, body.dca_monthly) : null;
+  if (isDca && !ownOrigin(req.headers) && !String(req.headers.origin || "").endsWith("-liftoffrs-projects.vercel.app")) {
+    return res.status(403).json({ error: "Forbidden" });
+  }
+  if (isDca && !dca) return res.status(400).json({ error: "Invalid calculator inputs" });
+
   try {
     // Step 1 — add to Resend audience (idempotent: returns existing on dupe)
     let contactData;
@@ -581,8 +589,6 @@ export default async function handler(req, res) {
     // tag that the follow-up cron reads to pick emails 2-7.
     const isQuiz = body.magnet === "quiz";
     const isMap = !isQuiz && body.magnet === "map";
-    const isDca = !isQuiz && !isMap && body.magnet === "dca";
-    const dca = isDca ? await dcaResults(baseUrl, body.dca_start, body.dca_monthly) : null;
     const segmentKey = isQuiz ? normaliseSegment(body.segment) : null;
     const magnetKey = isQuiz ? "quiz" : isMap ? "map" : isDca ? "dca" : body.magnet === "buyzone" ? "buyzone" : "checklist";
     const magnet = MAGNETS[magnetKey] || MAGNETS.checklist;

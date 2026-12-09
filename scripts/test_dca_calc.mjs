@@ -64,18 +64,35 @@ test('build script scores the same way as api/cycle-score.js (nulls excluded, di
   assert.deepEqual(monthly(d2).points, [['2012-01', 5, 10]]);
 });
 
-test('email results are recomputed on the server, bad inputs give no numbers', async () => {
-  globalThis.fetch = async (url) => {
-    assert.equal(url, 'https://x.test/dca/history.json');
-    return { ok: true, json: async () => H };
-  };
+test('email results are recomputed on the server from bundled data, bad inputs give no numbers', async () => {
   const { dcaResults } = await import('../api/subscribe.js');
-  const r = await dcaResults('https://x.test', '2021-11', 100);
+  const { default: M } = await import('../js/dca-history.js');
+  assert.deepEqual(M, H, 'js/dca-history.js must match dca/history.json');
+  const r = dcaResults('2021-11', 100);
   const direct = simulate(H.points, '2021-11', 100);
   assert.equal(r.flat.btc, direct.flat.btc);
-  assert.match(r.link, /^https:\/\/liftoffr\.com\/dca\?start=2021-11&amt=100&utm_source=resend/);
-  assert.equal(await dcaResults('https://x.test', '<script>', 100), null);
-  assert.equal(await dcaResults('https://x.test', '2021-11', 1e9), null);
-  globalThis.fetch = () => { throw new Error('offline'); };
-  assert.equal(await dcaResults('https://x.test', '2021-11', 100), null);
+  assert.match(r.link, /^https:\/\/liftoffr\.com\/dca\?start=2021-11&utm_source=resend[^#]*#amt=100$/);
+  assert.equal(dcaResults('<script>', 100), null);
+  assert.equal(dcaResults(['2021-11'], 100), null);
+  assert.equal(dcaResults('2021-11', 1e9), null);
+  assert.equal(dcaResults('2021-11', 100, { asOf: '<b>x</b>', points: H.points }), null);
+});
+
+test('handler: DCA requests from other origins or with bad inputs never enrol or send', async () => {
+  process.env.RESEND_API_KEY = 'test'; process.env.RESEND_AUDIENCE_ID = 'aud'; process.env.CRON_SECRET = 'test-only';
+  const calls = [];
+  globalThis.fetch = async (url) => { calls.push(String(url)); return { ok: true, status: 200, json: async () => ({ id: 'x', score: 27, zone: 'accumulation' }) }; };
+  const { default: handler } = await import('../api/subscribe.js');
+  const call = async (origin, body) => {
+    let status = 0;
+    const res = { setHeader() {}, status(s) { status = s; return this; }, json() { return this; }, end() { return this; }, send() { return this; } };
+    await handler({ method: 'POST', url: '/api/subscribe', headers: { origin, host: 'liftoffr.com' }, body }, res);
+    return status;
+  };
+  assert.equal(await call('https://evil.test', { email: 'a@b.co', magnet: 'dca', dca_start: '2021-11', dca_monthly: 100 }), 403);
+  assert.equal(await call('https://liftoffr.com', { email: 'a@b.co', magnet: 'dca', dca_start: '2099-01', dca_monthly: 100 }), 400);
+  assert.equal(await call('https://liftoffr.com', { email: 'a@b.co', magnet: 'dca', dca_start: '2021-11', dca_monthly: 'x' }), 400);
+  assert.deepEqual(calls, []);
+  assert.equal(await call('https://liftoffr.com', { email: 'a@b.co', magnet: 'dca', dca_start: '2021-11', dca_monthly: 100 }), 200);
+  assert.ok(calls.some(u => u.includes('api.resend.com/emails')));
 });

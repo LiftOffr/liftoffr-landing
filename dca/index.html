@@ -181,10 +181,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <button class="dc-run" type="submit" id="dcRun">Run the backtest</button>
 </form>
 <div class="dc-chips" role="group" aria-label="Start date presets">
-<button type="button" data-ym="2017-12" aria-pressed="false">From the 2017 top</button>
-<button type="button" data-ym="2021-11" aria-pressed="false">From the 2021 top</button>
-<button type="button" data-ym="2022-11" aria-pressed="false">From the 2022 low</button>
-<button type="button" data-ym="2018-01" aria-pressed="false">Since 2018</button>
+<button type="button" data-ym="2017-12" aria-pressed="false">Dec 2017 (2017 top month)</button>
+<button type="button" data-ym="2021-11" aria-pressed="false">Nov 2021 (2021 top month)</button>
+<button type="button" data-ym="2022-11" aria-pressed="false">Nov 2022 (2022 low month)</button>
+<button type="button" data-ym="2018-01" aria-pressed="false">Jan 2018</button>
 </div>
 <div class="dc-err" id="dcErr" role="alert"></div>
 
@@ -327,9 +327,10 @@ function run(userInitiated){
   if (!r) { err('Something went wrong with that date. Try another one.'); return; }
   render(r);
   markChips(ym);
-  try { history.replaceState(null, '', location.pathname + '?start=' + ym + '&amt=' + amt + location.hash); } catch (e) {}
+  // Amount lives in the fragment, which analytics page_location never carries.
+  try { history.replaceState(null, '', location.pathname + '?start=' + ym + '#amt=' + amt); } catch (e) {}
   if (userInitiated && typeof window.track === 'function') {
-    window.track('dca_calc_run', { start_month: ym, months: r.months, monthly_amount: amt,
+    window.track('dca_calc_run', { start_month: ym, months: r.months, amount_band: amt < 100 ? 'under_100' : amt < 500 ? '100_499' : amt < 2000 ? '500_1999' : '2000_plus',
       avg_cost_diff_pct: r.weighted.avgCost ? Math.round((r.flat.avgCost - r.weighted.avgCost) / r.flat.avgCost * 1000) / 10 : null, page: location.pathname });
   }
 }
@@ -367,7 +368,9 @@ fetch('/dca/history.json?v=' + new Date().toISOString().slice(0,10)).then(functi
   if (!h || !Array.isArray(h.points) || !h.points.length) throw 0;
   H = h;
   fillSelects(h.points[0][0], h.points[h.points.length-1][0]);
-  var q = new URLSearchParams(location.search), s = q.get('start'), a = Number(q.get('amt'));
+  var q = new URLSearchParams(location.search), s = q.get('start');
+  var a = Number(new URLSearchParams(location.hash.slice(1)).get('amt') || q.get('amt'));
+  if (q.has('amt')) { try { q.delete('amt'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '')); } catch (e) {} }
   setYm(/^\d{4}-(0[1-9]|1[0-2])$/.test(s || '') ? s : '2021-11');
   if (isFinite(a) && a >= MIN_MONTHLY && a <= MAX_MONTHLY) $('dcAmt').value = a;
   run(false);
