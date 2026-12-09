@@ -116,20 +116,22 @@ const dcaYm = (ym) => `${DCA_MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4
 const dcaUsd = (v) => `$${Math.round(v).toLocaleString("en-US")}`;
 const dcaBtc = (v) => (v >= 1 ? v.toFixed(4) : v >= 0.01 ? v.toFixed(5) : v.toFixed(6));
 
-// Best-effort throttle for the results email: at most 3 per address per server
-// instance per 24 hours. Addresses are kept only as salted hashes in this
+// Best-effort throttle for the results email: at most 3 delivered per address per
+// server instance per 24 hours (failed attempts don't count). Addresses are kept only as salted hashes in this
 // instance's memory and dropped when it shuts down. It cannot stop a determined
 // sender across instances; it stops casual repeat-sending to one inbox.
 const DCA_SALT = crypto.randomBytes(16).toString("hex");
 const DCA_SENDS = new Map();
+const dcaKey = (email) => crypto.createHash("sha256").update(DCA_SALT + email).digest("hex");
 export function dcaSendAllowed(email, now = Date.now()) {
   const day = 24 * 60 * 60 * 1000;
   for (const [k, v] of DCA_SENDS) if (now - v[0] > day) DCA_SENDS.delete(k);
-  const key = crypto.createHash("sha256").update(DCA_SALT + email).digest("hex");
-  const v = DCA_SENDS.get(key) || [now, 0];
-  if (v[1] >= 3) return false;
-  DCA_SENDS.set(key, [v[0], v[1] + 1]);
-  return true;
+  const v = DCA_SENDS.get(dcaKey(email));
+  return !v || v[1] < 3;
+}
+export function dcaSendRecord(email, now = Date.now()) {
+  const k = dcaKey(email), v = DCA_SENDS.get(k) || [now, 0];
+  DCA_SENDS.set(k, [v[0], v[1] + 1]);
 }
 
 export function dcaResults(start, monthly, h = DCA_HISTORY, end = null) {
@@ -672,6 +674,7 @@ export default async function handler(req, res) {
       console.error("subscribe: resend send error", sendRes.status, sendData);
       return res.status(502).json({ error: "Welcome email failed", subscribed: true });
     }
+    if (isDca) dcaSendRecord(email);
 
     return res.status(200).json({
       ok: true,

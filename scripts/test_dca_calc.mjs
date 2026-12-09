@@ -114,7 +114,16 @@ test('results email honours a pinned end month and throttles repeat sends', asyn
   assert.equal(r.months, 12);
   assert.equal(dcaResults('2021-11', 100, H, 'nope'), null);
   const t = 1_000_000, day = 86_400_000;
-  assert.deepEqual([1, 2, 3, 4].map(() => dcaSendAllowed('x@y.co', t)), [true, true, true, false]);
+  const { dcaSendRecord } = await import('../api/subscribe.js');
+  assert.deepEqual([1, 2, 3, 4].map(() => { const ok = dcaSendAllowed('x@y.co', t); if (ok) dcaSendRecord('x@y.co', t); return ok; }), [true, true, true, false]);
   assert.equal(dcaSendAllowed('other@y.co', t), true);
   assert.equal(dcaSendAllowed('x@y.co', t + day + 1), true);
+});
+
+test('throttle counts only delivered emails', async () => {
+  const { dcaSendAllowed, dcaSendRecord } = await import('../api/subscribe.js');
+  const t = 5_000_000;
+  for (let i = 0; i < 5; i++) assert.equal(dcaSendAllowed('fail@y.co', t), true);
+  dcaSendRecord('ok@y.co', t); dcaSendRecord('ok@y.co', t); dcaSendRecord('ok@y.co', t);
+  assert.equal(dcaSendAllowed('ok@y.co', t), false);
 });

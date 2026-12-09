@@ -177,7 +177,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <p class="dc-lede">Pick a monthly amount and a start date. See flat monthly buying next to the same budget weighted by the published LiftOffr Score: more in accumulation zones, less near Exit.</p>
 <div class="dc-tag">Hypothetical backtest · not financial advice</div>
 
-<form class="dc-card dc-form" id="dcForm" novalidate>
+<form class="dc-card dc-form" id="dcForm" novalidate data-clarity-mask="true">
 <div class="dc-f"><label for="dcAmt">Monthly amount</label><div class="dc-in"><span>$</span><input id="dcAmt" type="number" inputmode="decimal" min="10" max="100000" step="any" value="100" required></div></div>
 <div class="dc-f"><label for="dcMonth">Start date</label><div class="dc-dt"><select id="dcMonth" aria-label="Start month"></select><select id="dcYear" aria-label="Start year"></select></div></div>
 <button class="dc-run" type="submit" id="dcRun">Run the backtest</button>
@@ -190,7 +190,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 </div>
 <div class="dc-err" id="dcErr" role="alert"></div>
 
-<section class="dc-res" id="dcRes" aria-live="polite" hidden>
+<section class="dc-res" id="dcRes" aria-live="polite" hidden data-clarity-mask="true">
 <p class="dc-head" id="dcHead"></p>
 <div class="dc-two">
 <div class="dc-card dc-plan"><h3><i style="background:#9ca3af"></i>Flat DCA</h3>
@@ -246,6 +246,7 @@ import { simulate, zoneFor, cents, validMonth, MIN_MONTHLY, MAX_MONTHLY } from '
 // Read the amount from an emailed link (#amt=) and strip it from the address bar
 // straight away: the exact amount must never reach analytics page_location.
 var Q = new URLSearchParams(location.search), HASH_AMT = Number(window.__dcaAmt);
+try { if (HASH_AMT) sessionStorage.setItem('dcaAmt', String(HASH_AMT)); else HASH_AMT = Number(sessionStorage.getItem('dcaAmt')); } catch (e) {}
 var PIN_END = validMonth(Q.get('end')) ? Q.get('end') : null;
 if (Q.has('amt')) { Q.delete('amt'); try { history.replaceState(null, '', location.pathname + (Q.toString() ? '?' + Q : '')); } catch (e) {} }
 var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -296,6 +297,10 @@ function chart(r){
   function path(key){ return r.series.map(function(s, i){ return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(s[key]).toFixed(1); }).join(''); }
   out += '<path d="'+path('flatBtc')+'" fill="none" stroke="#9ca3af" stroke-width="2.2" stroke-linejoin="round"/>';
   out += '<path d="'+path('wBtc')+'" fill="none" stroke="#22c55e" stroke-width="2.6" stroke-linejoin="round"/>';
+  if (n === 1) {
+    out += '<circle cx="'+x(0)+'" cy="'+y(r.series[0].flatBtc)+'" r="5" fill="#9ca3af"/>';
+    out += '<circle cx="'+x(0)+'" cy="'+y(r.series[0].wBtc)+'" r="5" fill="#22c55e"/>';
+  }
   out += '<text x="'+(L+6)+'" y="'+(T+14)+'" fill="#9ca3af" font-size="11" font-family="Inter,sans-serif">BTC stacked</text>';
   svg.innerHTML = out;
 }
@@ -335,9 +340,10 @@ function run(userInitiated){
   if (!r) { err('Something went wrong with that date. Try another one.'); return; }
   render(r);
   markChips(ym);
+  try { sessionStorage.setItem('dcaAmt', String(amt)); } catch (e) {}
   // Only the start month goes in the URL; the amount never does.
   // UTM and other tags stay put for attribution.
-  try { var u = new URLSearchParams(location.search); u.delete('amt'); u.set('start', ym); if (r.end !== lastYm) u.set('end', r.end); else u.delete('end');
+  try { var u = new URLSearchParams(location.search); u.delete('amt'); u.set('start', ym); if (PIN_END) u.set('end', r.end); else u.delete('end');
     history.replaceState(null, '', location.pathname + '?' + u); } catch (e) {}
   if (userInitiated && typeof window.track === 'function') {
     window.track('dca_calc_run', { start_month: ym, months: r.months, amount_band: amt < 100 ? 'under_100' : amt < 500 ? '100_499' : amt < 2000 ? '500_1999' : '2000_plus',
