@@ -198,15 +198,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <div class="dc-stat"><span>Average cost per BTC</span><b id="fAvg">–</b></div>
 <div class="dc-stat"><span>Cash spent</span><b id="fSpent">–</b></div>
 <div class="dc-stat"><span>Cash held back</span><b>$0</b></div>
-<div class="dc-stat dc-tot"><span class="tvLbl">Total value today</span><b id="fVal">–</b></div>
+<div class="dc-stat dc-tot"><span class="tvLbl">Total value</span><b id="fVal">–</b></div>
 </div>
 <div class="dc-card dc-plan w"><h3><i style="background:#22c55e"></i>Score-weighted DCA</h3>
 <div class="dc-stat"><span>BTC stacked</span><b id="wBtc">–</b></div>
 <div class="dc-stat"><span>Average cost per BTC</span><b id="wAvg" class="hi">–</b></div>
 <div class="dc-stat"><span>Cash spent</span><b id="wSpent">–</b></div>
 <div class="dc-stat"><span>Cash held back</span><b id="wCash">–</b></div>
-<div class="dc-stat dc-tot"><span class="tvLbl">Total value today</span><b id="wVal" class="hi">–</b></div>
-<div class="dc-stat"><span class="allLbl">If the held-back cash bought BTC today</span><b id="wAll">–</b></div>
+<div class="dc-stat dc-tot"><span class="tvLbl">Total value</span><b id="wVal" class="hi">–</b></div>
+<div class="dc-stat"><span class="allLbl">If the held-back cash bought BTC</span><b id="wAll">–</b></div>
 </div>
 </div>
 <div class="dc-card dc-chart">
@@ -245,7 +245,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 </main>
 
 <script type="module">
-import { simulate, verdict, zoneFor, cents, validMonth, MIN_MONTHLY, MAX_MONTHLY } from '/js/dca-calc.js?v=20261209c';
+import { simulate, verdict, valueDate, valueAmt, zoneFor, cents, validMonth, MIN_MONTHLY, MAX_MONTHLY } from '/js/dca-calc.js?v=20261209c';
 function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 // Read the amount from an emailed link (#amt=) and strip it from the address bar
 // straight away: the exact amount must never reach analytics page_location.
@@ -320,18 +320,18 @@ function render(r){
   $('wSpent').textContent = usd(r.weighted.spent);
   $('wCash').textContent = usd(r.weighted.cash);
   var isLatest = r.end === H.points[H.points.length - 1][0];
-  var tvl = isLatest ? 'Total value today' : 'Total value at ' + ymLabel(r.end);
+  var tvl = 'Total value (' + valueDate(r) + ' price)';
   document.querySelectorAll('.tvLbl').forEach(function(e){ e.textContent = tvl; });
-  $('fVal').textContent = usd(Math.round(r.flat.value));
-  $('wVal').textContent = usd(Math.round(r.weighted.value));
-  document.querySelector('.allLbl').textContent = isLatest ? 'If the held-back cash bought BTC today' : 'If the held-back cash bought BTC in ' + ymLabel(r.end);
+  $('fVal').textContent = usd(valueAmt(r, r.flat.value));
+  $('wVal').textContent = usd(valueAmt(r, r.weighted.value));
+  document.querySelector('.allLbl').textContent = 'If the held-back cash bought BTC on ' + valueDate(r);
   $('wAll').textContent = btc(r.weighted.btcAll) + ' BTC';
   var v = verdict(r, usd);
   var head = 'Putting <b>' + usd(r.monthly) + ' a month</b> aside from <b>' + ymLabel(r.start) + '</b> to <b>' + ymLabel(r.end) + '</b> (' + r.months + ' month' + (r.months === 1 ? '' : 's') + ', ' + usd(r.contributed) + ' in total). ';
   head += '<b>' + esc(v.value) + '</b> ' + esc(v.cost);
   $('dcHead').innerHTML = head;
   var lastPt = r.series[r.series.length - 1];
-  $('dcFine').textContent = 'Hypothetical backtest, not financial advice. Buys on the first day of each month at that day’s price and Score. Cash held back is unspent budget, still available to the weighted plan. ' + (isLatest ? 'Total value today' : 'Total value') + ' = BTC × ' + usd(r.price) + ' (BTC price on 1 ' + ymLabel(r.end) + ', the ' + (isLatest ? 'latest price in the data' : 'end of this window') + ') + cash held back. Latest month: ' + ymLabel(lastPt.ym) + ', Score ' + lastPt.score.toFixed(1) + ' (' + zoneFor(lastPt.score).label.toLowerCase() + '). Data through ' + H.asOf + '.';
+  $('dcFine').textContent = 'Hypothetical backtest, not financial advice. Buys on the first day of each month at that day’s price and Score. Cash held back is unspent budget, still available to the weighted plan. ' + 'Total value = BTC × ' + usd(r.price) + ' (BTC price on ' + valueDate(r) + ', the ' + (isLatest ? 'latest price in the data' : 'end of this window') + ') + cash held back. Latest month: ' + ymLabel(lastPt.ym) + ', Score ' + lastPt.score.toFixed(1) + ' (' + zoneFor(lastPt.score).label.toLowerCase() + '). Data through ' + H.asOf + '.';
   $('dcRes').hidden = false;
   chart(r);
 }

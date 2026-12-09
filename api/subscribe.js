@@ -16,7 +16,7 @@ import crypto from "node:crypto";
 import { validUnsubscribeToken, unsubscribeFromAudiences, unsubscribeHeaders } from "./_email-preferences.js";
 import { disclosureHTML, disclosureText } from "./_disclosure.js";
 import { sendFunnelEvent, isBot, countryFrom, mediumFrom, entryTag, PING_STEPS, ownOrigin, arrivalAllowed } from "./_funnel.js";
-import { simulate, verdict, validMonth, cents, MIN_MONTHLY, MAX_MONTHLY } from "../js/dca-calc.js";
+import { simulate, verdict, valueDate, valueAmt, validMonth, cents, MIN_MONTHLY, MAX_MONTHLY } from "../js/dca-calc.js";
 import DCA_HISTORY from "../js/dca-history.js";
 
 export const config = { runtime: "nodejs" };
@@ -160,14 +160,14 @@ function dcaLines(r) {
   return {
     head: `${dcaUsd(r.monthly)} a month from ${dcaYm(r.start)} to ${dcaYm(r.end)} (${r.months} months, ${dcaUsd(r.contributed)} set aside)`,
     verdict: `${v.value} ${v.cost}`,
-    valueNote: `Total value = BTC × ${dcaUsd(r.price)} (BTC price on 1 ${dcaYm(r.end)}, ${latest ? "the latest in the data" : "the end of this window"}) + cash held back.`,
+    valueNote: `Total value = BTC × ${dcaUsd(r.price)} (BTC price on ${valueDate(r)}, ${latest ? "the latest in the data" : "the end of this window"}) + cash held back.`,
     rows: [
       ["BTC stacked", `${dcaBtc(r.flat.btc)} BTC`, `${dcaBtc(r.weighted.btc)} BTC`],
       ["Average cost per BTC", dcaUsd(r.flat.avgCost), r.weighted.avgCost ? dcaUsd(r.weighted.avgCost) : "no buys yet"],
       ["Cash spent", dcaUsd(r.flat.spent), dcaUsd(r.weighted.spent)],
       ["Cash held back", "$0", dcaUsd(r.weighted.cash)],
-      [latest ? "Total value today" : `Total value at ${dcaYm(r.end)}`, dcaUsd(Math.round(r.flat.value)), dcaUsd(Math.round(r.weighted.value))],
-      [latest ? "If the held-back cash bought BTC today" : `If the held-back cash bought BTC in ${dcaYm(r.end)}`, "–", `${dcaBtc(r.weighted.btcAll)} BTC`],
+      [`Total value (${valueDate(r)} price)`, dcaUsd(valueAmt(r, r.flat.value)), dcaUsd(valueAmt(r, r.weighted.value))],
+      [`If the held-back cash bought BTC on ${valueDate(r)}`, "–", `${dcaBtc(r.weighted.btcAll)} BTC`],
     ],
   };
 }

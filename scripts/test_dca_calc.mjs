@@ -188,3 +188,15 @@ test('results email carries total value', async () => {
   const r = dcaResults('2021-11', 100);
   assert.ok(r && r.weighted.value > 0 && r.flat.value > 0);
 });
+
+test('small totals keep cents so the headline matches its percentage', async () => {
+  const { verdict, valueDate } = await import('../js/dca-calc.js');
+  const fs = await import('node:fs');
+  const H = JSON.parse(fs.readFileSync(new URL('../dca/history.json', import.meta.url)));
+  const r = simulate(H.points, '2013-04', 10, '2013-05');
+  const v = verdict(r, (x) => '$' + x);
+  const m = v.value.match(/\$([\d.]+) vs \$([\d.]+)/);
+  if (m) assert.notEqual(m[1], m[2]);
+  assert.equal(valueDate(r), '1 May 2013');
+  assert.match(v.value, /1 May 2013 price/);
+});

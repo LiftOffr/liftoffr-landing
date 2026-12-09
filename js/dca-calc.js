@@ -92,12 +92,23 @@ export function simulate(points, startYM, monthly, endYM) {
 
 // Plain-English verdict shared by the page and the results email, so they
 // always say the same thing. Returns { value, cost } sentences (no HTML).
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+// The valuation date: prices are first-of-month readings, so say exactly which day.
+export function valueDate(r) { return `1 ${MON[Number(r.end.slice(5, 7)) - 1]} ${r.end.slice(0, 4)}`; }
+// Total values in whole dollars, unless that would hide or blur the gap between
+// the plans (small totals or a gap of a few dollars): then keep the cents.
+export function valueAmt(r, v) {
+  const fv = r.flat.value, wv = r.weighted.value;
+  return (Math.min(fv, wv) < 1000 || Math.abs(wv - fv) < 50) ? Math.round(v * 100) / 100 : Math.round(v);
+}
+
 export function verdict(r, usd) {
   const fv = r.flat.value, wv = r.weighted.value;
   const dv = (wv - fv) / fv * 100;
+  const f = (v) => usd(valueAmt(r, v));
   const value = Math.abs(dv) < 0.5
-    ? `Both plans are worth about the same: ${usd(Math.round(wv))} weighted, ${usd(Math.round(fv))} flat.`
-    : `The Score-weighted plan is worth ${usd(Math.round(wv))} vs ${usd(Math.round(fv))} for flat DCA (${Math.abs(dv).toFixed(1)}% ${dv > 0 ? "more" : "less"}), counting BTC at the latest price plus cash held back.`;
+    ? `Both plans are worth about the same at the ${valueDate(r)} price: ${f(wv)} weighted, ${f(fv)} flat.`
+    : `The Score-weighted plan is worth ${f(wv)} vs ${f(fv)} for flat DCA (${Math.abs(dv).toFixed(1)}% ${dv > 0 ? "more" : "less"}), counting BTC at the ${valueDate(r)} price plus cash held back.`;
   let cost;
   if (!r.weighted.avgCost) cost = "The Score never left the Exit zone in this window, so the weighted plan has not bought yet.";
   else {
