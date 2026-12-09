@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/js/qa.js"></script>
+<!-- CONSENT MODE DEFAULTS. Must run before GTM/gtag. Added 2026-08-20: GA4, GTM and
+     Clarity previously all fired unconditionally with no consent surface, and Clarity
+     records session replays. Banner UI lives in /js/consent.js; the defaults have to be
+     inline because Consent Mode must initialise before the Google tags load. -->
+<script>
+(function(w,d){
+  w.dataLayer = w.dataLayer || [];
+  function gtag(){ w.dataLayer.push(arguments); }
+  var stored = null;
+  try { stored = localStorage.getItem('liftoffr_consent_v1'); } catch(e) {}
+  var granted = stored === 'granted';
+  gtag('consent','default',{
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: granted ? 'granted' : 'denied',
+    functionality_storage: 'granted',
+    security_storage: 'granted'
+  });
+  function startClarity(){
+    if (w.__loClarityStarted) return;
+    w.__loClarityStarted = true;
+    (function(c,l,a,r,i,t,y){
+      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(w, d, "clarity", "script", "wl50cvbc1c");
+  }
+  w.__loConsent = {
+    state: stored === 'granted' || stored === 'denied' ? stored : null,
+    apply: function(ok){
+      gtag('consent','update',{ analytics_storage: ok ? 'granted' : 'denied' });
+      if (!ok) return;
+      startClarity();
+      // Re-send the landing page_view. By the time anyone can click Accept, the
+      // page_view has ALREADY gone out cookieless (gcs=G100), and GA4 does not
+      // re-send it on a consent update -- measured 2026-08-26, the only hit that
+      // follows the update is user_engagement. A G100 hit is excluded from GA4's
+      // standard reports, so without this an accepting visitor's session_start and
+      // their utm_source/medium/campaign are thrown away and the session lands
+      // unattributed. page_location still carries the UTMs, so re-sending restores
+      // attribution rather than inventing it.
+      // This runs ONLY on an explicit Accept click -- apply() has exactly one caller,
+      // decide() in js/consent.js -- so a declining or undecided visitor still has
+      // nothing stored on their device and nothing re-sent. It is not a second hit
+      // for a returning granted visitor either: for them the tag boots granted and
+      // apply() is never called.
+      gtag('event','page_view',{
+        page_location: w.location.href,
+        page_title: d.title,
+        page_referrer: d.referrer || undefined
+      });
+    }
+  };
+  if (granted) startClarity();
+})(window, document);
+</script>
+
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-K5B4BX46');</script>
+<!-- End Google Tag Manager -->
+
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preload" href="/fonts/archivo-black-latin.woff2" as="font" type="font/woff2" crossorigin>
+<title>Bitcoin DCA Calculator: flat vs Score-weighted (free) — LiftOffr</title>
+<meta name="description" content="Free Bitcoin DCA calculator. Enter a monthly amount and a start date and compare flat DCA with DCA weighted by the published LiftOffr Score. Hypothetical backtest, not financial advice.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://liftoffr.com/dca">
+<meta property="og:type" content="website"><meta property="og:site_name" content="LiftOffr">
+<meta property="og:url" content="https://liftoffr.com/dca"><meta property="og:title" content="Bitcoin DCA Calculator: flat vs Score-weighted (free) — LiftOffr">
+<meta property="og:description" content="Free Bitcoin DCA calculator. Enter a monthly amount and a start date and compare flat DCA with DCA weighted by the published LiftOffr Score. Hypothetical backtest, not financial advice.">
+<meta property="og:image" content="https://liftoffr.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#e63946">
+<!-- Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-015PKWM24J"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-015PKWM24J');
+  function track(n,p){if(typeof gtag==='function')gtag('event',n,p||{});if(window.clarity)try{window.clarity('event',n)}catch(e){}} window.track = track;
+</script>
+<script defer src="/js/consent.js?v=20261203"></script>
+<script src="/js/attribution.js?v=20260825" defer></script>
+<script src="/js/entry.js?v=20261201" defer></script>
+<script src="/js/track.js" defer></script>
+<script src="/js/meta-pixel.js?v=20261129" defer></script>
+<link rel="stylesheet" href="/css/site.css?v=20261207">
+  <script defer src="/_vercel/insights/script.js"></script>
+<style>
+.dc{--line:#1e1e1e;--muted:#9ca3af;max-width:1040px;margin:0 auto;padding:28px 16px 40px}
+.dc-kick{font:700 12px 'JetBrains Mono','JetBrains Mono Fallback',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.dc h1{font:clamp(32px,6.4vw,54px)/1.04 'Archivo Black','Archivo Black Fallback',sans-serif;letter-spacing:-.03em;margin:12px 0 14px}
+.dc-lede{font-size:17px;line-height:1.6;color:#d6d6d6;margin:0 0 20px;max-width:680px}
+.dc-tag{display:inline-block;border:1px solid #333;color:#cfcfcf;font:700 11.5px 'JetBrains Mono','JetBrains Mono Fallback',monospace;letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;border-radius:5px;margin:0 0 18px}
+.dc-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.dc-form{display:grid;grid-template-columns:1fr 1.4fr auto;gap:14px;align-items:end}
+.dc-f label{display:block;font-size:13px;font-weight:700;color:#cfcfcf;margin:0 0 6px}
+.dc-in{display:flex;align-items:center;background:#0f0f0f;border:1px solid #333;border-radius:10px;padding:0 12px}
+.dc-in span{color:var(--muted);font-weight:700}
+.dc-in input{flex:1;min-width:0;font:600 17px 'Inter','Inter Fallback',sans-serif;padding:14px 8px;border:0;background:transparent;color:#fff;outline:none}
+.dc-in:focus-within{border-color:var(--green)}
+.dc-dt{display:flex;gap:8px}
+.dc-dt select{flex:1;min-width:0;font:600 16px 'Inter','Inter Fallback',sans-serif;padding:14px 10px;border-radius:10px;border:1px solid #333;background:#0f0f0f;color:#fff;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%239ca3af' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.dc-run{font:800 16px 'Inter','Inter Fallback',sans-serif;padding:15px 22px;border-radius:10px;border:0;background:var(--red);color:#fff;cursor:pointer;white-space:nowrap}
+.dc-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.dc-chips button{font:600 13px 'Inter','Inter Fallback',sans-serif;padding:9px 12px;border-radius:999px;border:1px solid #333;background:transparent;color:#ddd;cursor:pointer}
+.dc-chips button[aria-pressed=true]{border-color:var(--green);color:#fff}
+.dc-err{display:none;color:#ff8a8a;font-size:14px;margin:10px 0 0}
+.dc-res{margin:22px 0 0}
+.dc-head{font-size:15.5px;line-height:1.55;color:#d6d6d6;margin:0 0 14px}
+.dc-head b{color:#fff}
+.dc-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dc-plan h3{font:700 12px 'JetBrains Mono','JetBrains Mono Fallback',monospace;letter-spacing:.1em;text-transform:uppercase;margin:0 0 12px;color:#cfcfcf;display:flex;align-items:center;gap:8px}
+.dc-plan h3 i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.dc-plan.w{border-color:rgba(34,197,94,.45)}
+.dc-stat{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px;color:#cfcfcf}
+.dc-stat:first-of-type{border-top:0}
+.dc-stat b{font:700 16px 'JetBrains Mono','JetBrains Mono Fallback',monospace;color:#fff;text-align:right}
+.dc-plan.w .dc-stat b.hi{color:var(--green)}
+.dc-chart{margin:14px 0 0;padding:16px 12px 10px}
+.dc-chart svg{display:block;width:100%;height:auto}
+.dc-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted);margin:8px 4px 0}
+.dc-legend span{display:inline-flex;align-items:center;gap:6px}
+.dc-legend i{display:inline-block;width:12px;height:10px;border-radius:2px}
+.dc-fine{color:var(--muted);font-size:13px;line-height:1.55;margin:10px 0 0}
+.dc-cta{margin:22px 0 0;display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
+.dc-btn{display:inline-block;background:var(--red);color:#fff;text-decoration:none;font-weight:800;font-size:16px;padding:15px 20px;border-radius:10px;text-align:center}
+.dc-cta h2,.dc h2{font:22px 'Archivo Black','Archivo Black Fallback',sans-serif;margin:0 0 10px;letter-spacing:-.01em}
+.dc-cta p{color:#d6d6d6;font-size:15px;line-height:1.6;margin:0 0 14px}
+.dc-mail{display:flex;gap:8px;flex-wrap:wrap}
+.dc-mail input{flex:1 1 200px;min-width:0;font:16px 'Inter','Inter Fallback',sans-serif;padding:14px 12px;border-radius:10px;border:1px solid #333;background:#0f0f0f;color:#fff}
+.dc-mail button{flex:0 0 auto;font:800 15px 'Inter','Inter Fallback',sans-serif;padding:14px 16px;border-radius:10px;border:1px solid #444;background:#1a1a1a;color:#fff;cursor:pointer}
+.dc-mail button:disabled{opacity:.6}
+.dc-ok{display:none;color:var(--green);font-size:14.5px;margin:10px 0 0}
+.dc-rules{margin:34px 0 0}
+.dc-rules table{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0 10px}
+.dc-rules th,.dc-rules td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+.dc-rules th{font:700 11.5px 'JetBrains Mono','JetBrains Mono Fallback',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.dc-rules td:last-child{font-family:'JetBrains Mono','JetBrains Mono Fallback',monospace;color:#fff}
+.dc-rules p,.dc-rules li{color:#cfcfcf;font-size:15px;line-height:1.65}
+.dc-rules a{color:#fff}
+.dc-z{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px;vertical-align:-1px}
+@media(max-width:820px){.dc{padding-top:14px}.dc-form{grid-template-columns:1fr}.dc-run{width:100%}.dc-two,.dc-cta{grid-template-columns:1fr}.dc-lede{font-size:15.5px}}
+</style>
+</head>
+<body class="lo-public">
+<!-- shared-site-header:start -->
+<div class="lo-site-header" role="banner"><div class="lo-header-inner">
+<a href="/" class="lo-home" aria-label="LiftOffr home"><span class="lo-brand-lockup"><span class="lo-logo"><span class="lo-lift">lift</span><span class="lo-offr">offr</span></span><span class="lo-brand-name">by Torin Christianson</span></span></a>
+<div class="lo-desktop-links"><a href="/cycle">Live Score</a><a href="/indicators">The method</a><a href="/receipts">Track record</a><a href="/system">The course</a></div>
+<a class="lo-nav-cta" href="/plan" data-cta-slot="shared_nav">Explore the Plan</a>
+<details class="lo-menu"><summary>Menu</summary><div><a href="/cycle">Live Score</a><a href="/indicators">The method</a><a href="/receipts">Track record</a><a href="/system">The course</a><a href="/map" data-dest="map" data-cta="menu_map" data-cta-slot="menu_map">Free Cycle Map</a><a href="/ig-discord" data-dest="discord">Free Discord</a><a href="/about">About Torin</a><a href="/faq">FAQ</a></div></details>
+</div></div>
+<script src="/js/site-motion.js" defer></script>
+<!-- shared-site-header:end -->
+<main class="dc">
+<div class="dc-kick">Free tool · Score-weighted DCA</div>
+<h1>What if your DCA followed the Score?</h1>
+<p class="dc-lede">Pick a monthly amount and a start date. See flat monthly buying next to the same budget weighted by the published LiftOffr Score: more in accumulation zones, less near Exit.</p>
+<div class="dc-tag">Hypothetical backtest · not financial advice</div>
+
+<form class="dc-card dc-form" id="dcForm" novalidate>
+<div class="dc-f"><label for="dcAmt">Monthly amount</label><div class="dc-in"><span>$</span><input id="dcAmt" type="number" inputmode="decimal" min="10" max="100000" step="any" value="100" required></div></div>
+<div class="dc-f"><label for="dcMonth">Start date</label><div class="dc-dt"><select id="dcMonth" aria-label="Start month"></select><select id="dcYear" aria-label="Start year"></select></div></div>
+<button class="dc-run" type="submit" id="dcRun">Run the backtest</button>
+</form>
+<div class="dc-chips" role="group" aria-label="Start date presets">
+<button type="button" data-ym="2017-12" aria-pressed="false">From the 2017 top</button>
+<button type="button" data-ym="2021-11" aria-pressed="false">From the 2021 top</button>
+<button type="button" data-ym="2022-11" aria-pressed="false">From the 2022 low</button>
+<button type="button" data-ym="2018-01" aria-pressed="false">Since 2018</button>
+</div>
+<div class="dc-err" id="dcErr" role="alert"></div>
+
+<section class="dc-res" id="dcRes" aria-live="polite" hidden>
+<p class="dc-head" id="dcHead"></p>
+<div class="dc-two">
+<div class="dc-card dc-plan"><h3><i style="background:#9ca3af"></i>Flat DCA</h3>
+<div class="dc-stat"><span>BTC stacked</span><b id="fBtc">–</b></div>
+<div class="dc-stat"><span>Average cost per BTC</span><b id="fAvg">–</b></div>
+<div class="dc-stat"><span>Cash spent</span><b id="fSpent">–</b></div>
+<div class="dc-stat"><span>Cash held back</span><b>$0</b></div>
+</div>
+<div class="dc-card dc-plan w"><h3><i style="background:#22c55e"></i>Score-weighted DCA</h3>
+<div class="dc-stat"><span>BTC stacked</span><b id="wBtc">–</b></div>
+<div class="dc-stat"><span>Average cost per BTC</span><b id="wAvg" class="hi">–</b></div>
+<div class="dc-stat"><span>Cash spent</span><b id="wSpent">–</b></div>
+<div class="dc-stat"><span>Cash held back</span><b id="wCash">–</b></div>
+</div>
+</div>
+<div class="dc-card dc-chart">
+<svg id="dcSvg" viewBox="0 0 720 300" role="img" aria-labelledby="dcSvgT"><title id="dcSvgT">BTC stacked over time, flat DCA against Score-weighted DCA</title></svg>
+<div class="dc-legend"><span><i style="background:#9ca3af;height:3px"></i>Flat DCA, BTC stacked</span><span><i style="background:#22c55e;height:3px"></i>Score-weighted, BTC stacked</span><span>Strip = Score zone that month:</span><span><i style="background:#16a34a"></i>Deep acc.</span><span><i style="background:#22c55e"></i>Acc.</span><span><i style="background:#4d8df0"></i>Re-acc.</span><span><i style="background:#fbbf24"></i>Mid</span><span><i style="background:#f97316"></i>Warning</span><span><i style="background:#e63946"></i>Exit</span></div>
+</div>
+<p class="dc-fine" id="dcFine"></p>
+
+<div class="dc-cta">
+<div class="dc-card"><h2>Turn this into your own written plan</h2><p>The calculator shows one rule on past data. The Plan walks you through writing your own buy rules for this bear market, with worksheets, before the market makes the decision for you.</p><a class="dc-btn" id="dcPlan" href="/plan?from=dca#product-preview" data-dest="plan" data-cta-slot="dca_plan">Get the full Bear Market Buy Plan ($29)</a><p class="dc-fine">$29 at checkout, tax included. One payment. 30-day refund.</p></div>
+<div class="dc-card"><h2>Email me my results</h2><p>Get this backtest in your inbox, plus the Score every Sunday. Unsubscribe in one click.</p>
+<form class="dc-mail" id="dcMail" novalidate><label for="dcEmail" style="position:absolute;left:-9999px">Email address</label><input id="dcEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="Your email" required><button type="submit">Send it</button></form>
+<div class="dc-err" id="dcMailErr">That didn't go through. Check the address and try again.</div>
+<div class="dc-ok" id="dcMailOk">Sent. Check your inbox in about a minute.</div></div>
+</div>
+</section>
+
+<section class="dc-rules">
+<h2>The rule, in full</h2>
+<p>Both plans put the same cash aside every month. Flat DCA buys with all of it on the first day of each month. The Score-weighted plan buys the monthly amount times the multiplier for that day's Score zone, never more than the cash it has. Anything it doesn't spend waits as cash for the cheaper months. Same budget, different timing.</p>
+<table><thead><tr><th>Score zone</th><th>Score</th><th>Buy this month</th></tr></thead><tbody>
+<tr><td><span class="dc-z" style="background:#16a34a"></span>Deep accumulation</td><td>below 15</td><td>2×</td></tr>
+<tr><td><span class="dc-z" style="background:#22c55e"></span>Accumulation</td><td>15–30</td><td>1.5×</td></tr>
+<tr><td><span class="dc-z" style="background:#4d8df0"></span>Re-accumulation</td><td>30–50</td><td>1×</td></tr>
+<tr><td><span class="dc-z" style="background:#fbbf24"></span>Mid-cycle</td><td>50–70</td><td>0.75×</td></tr>
+<tr><td><span class="dc-z" style="background:#f97316"></span>Warning</td><td>70–85</td><td>0.5×</td></tr>
+<tr><td><span class="dc-z" style="background:#e63946"></span>Exit</td><td>85+</td><td>0×</td></tr>
+</tbody></table>
+<ul>
+<li>Scores are the published LiftOffr Score, recomputed from CBBI's free public data with the <a href="/indicators">published weights</a>. Prices are CBBI's daily BTC price. Every dated reading is on the <a href="/receipts">public record</a>.</li>
+<li>The weights were set with hindsight and the Score did not exist for most of this period. Nobody traded it live back then.</li>
+<li>No fees, taxes or slippage. No selling. It shows what happened under one rule, not what will happen next.</li>
+</ul>
+<p>Want the live reading? <a href="/cycle" data-cta-slot="dca_cycle">See today's Score</a> or get the <a href="/map" data-dest="map" data-cta-slot="dca_map">free Cycle Map</a>.</p>
+</section>
+</main>
+
+<script type="module">
+import { simulate, zoneFor, MIN_MONTHLY, MAX_MONTHLY } from '/js/dca-calc.js?v=20261209';
+var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var COLORS = { 'deep-accumulation':'#16a34a', 'accumulation':'#22c55e', 're-accumulation':'#4d8df0', 'mid-cycle':'#fbbf24', 'warning':'#f97316', 'exit':'#e63946' };
+var $ = function(id){ return document.getElementById(id); };
+var H = null, last = null;
+
+function ymLabel(ym){ var p = ym.split('-'); return MONTHS[+p[1]-1] + ' ' + p[0]; }
+function usd(v){ return '$' + Math.round(v).toLocaleString('en-US'); }
+function btc(v){ return v >= 1 ? v.toFixed(4) : v >= 0.01 ? v.toFixed(5) : v.toFixed(6); }
+function err(msg){ var e = $('dcErr'); e.textContent = msg || ''; e.style.display = msg ? 'block' : 'none'; }
+
+function fillSelects(first, lastYm){
+  var y0 = +first.slice(0,4), y1 = +lastYm.slice(0,4), ys = $('dcYear'), ms = $('dcMonth');
+  for (var y = y1; y >= y0; y--) ys.add(new Option(String(y), String(y)));
+  MONTHS.forEach(function(m, i){ ms.add(new Option(m, String(i+1).padStart(2,'0'))); });
+}
+function getYm(){ return $('dcYear').value + '-' + $('dcMonth').value; }
+function setYm(ym){ $('dcYear').value = ym.slice(0,4); $('dcMonth').value = ym.slice(5,7); markChips(ym); }
+function markChips(ym){ document.querySelectorAll('.dc-chips button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.ym === ym ? 'true' : 'false'); }); }
+
+function chart(r){
+  var svg = $('dcSvg'), small = (svg.parentNode.clientWidth || innerWidth) < 560;
+  var W = small ? 380 : 720, Ht = small ? 260 : 300, L = small ? 40 : 58, R = 10, T = 12, B = 56, n = r.series.length;
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + Ht);
+  var max = 0; r.series.forEach(function(s){ max = Math.max(max, s.flatBtc, s.wBtc); });
+  max = max || 1;
+  var raw = max / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag;
+  var stepV = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * mag, ticks = Math.ceil(max / stepV);
+  max = stepV * ticks;
+  var dp = Math.max(0, -Math.floor(Math.log10(stepV)) + (f > 2 && f <= 2.5 ? 1 : 0));
+  var x = function(i){ return L + (n === 1 ? (W-L-R)/2 : i * (W-L-R) / (n-1)); };
+  var y = function(v){ return T + (Ht-T-B) * (1 - v / max); };
+  var out = '<title id="dcSvgT">BTC stacked over time, flat DCA against Score-weighted DCA</title>';
+  for (var g = 0; g <= ticks; g++) {
+    var v = stepV * g, yy = y(v);
+    out += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'" stroke="#1e1e1e"/>';
+    out += '<text x="'+(L-8)+'" y="'+(yy+4)+'" fill="#9ca3af" font-size="11" text-anchor="end" font-family="JetBrains Mono,monospace">'+(g ? v.toFixed(dp) : '0')+'</text>';
+  }
+  var bw = Math.max(1, (W-L-R) / n);
+  r.series.forEach(function(s, i){
+    out += '<rect x="'+(x(i) - bw/2).toFixed(1)+'" y="'+(Ht-B+10)+'" width="'+(bw+0.6).toFixed(1)+'" height="10" fill="'+COLORS[s.zone]+'"/>';
+  });
+  var step = Math.max(1, Math.ceil(n / (small ? 3 : 6)));
+  for (var i = 0; i < n; i += step) {
+    out += '<text x="'+x(i)+'" y="'+(Ht-B+38)+'" fill="#9ca3af" font-size="11" text-anchor="middle" font-family="Inter,sans-serif">'+ymLabel(r.series[i].ym)+'</text>';
+  }
+  function path(key){ return r.series.map(function(s, i){ return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(s[key]).toFixed(1); }).join(''); }
+  out += '<path d="'+path('flatBtc')+'" fill="none" stroke="#9ca3af" stroke-width="2.2" stroke-linejoin="round"/>';
+  out += '<path d="'+path('wBtc')+'" fill="none" stroke="#22c55e" stroke-width="2.6" stroke-linejoin="round"/>';
+  out += '<text x="'+(L+6)+'" y="'+(T+14)+'" fill="#9ca3af" font-size="11" font-family="Inter,sans-serif">BTC stacked</text>';
+  svg.innerHTML = out;
+}
+
+function render(r){
+  last = r;
+  $('fBtc').textContent = btc(r.flat.btc) + ' BTC';
+  $('fAvg').textContent = usd(r.flat.avgCost);
+  $('fSpent').textContent = usd(r.flat.spent);
+  $('wBtc').textContent = btc(r.weighted.btc) + ' BTC';
+  $('wAvg').textContent = r.weighted.avgCost ? usd(r.weighted.avgCost) : 'no buys yet';
+  $('wSpent').textContent = usd(r.weighted.spent);
+  $('wCash').textContent = usd(r.weighted.cash);
+  var head = 'Putting <b>' + usd(r.monthly) + ' a month</b> aside from <b>' + ymLabel(r.start) + '</b> to <b>' + ymLabel(r.end) + '</b> (' + r.months + ' month' + (r.months === 1 ? '' : 's') + ', ' + usd(r.contributed) + ' in total): ';
+  if (r.weighted.avgCost) {
+    var d = (r.flat.avgCost - r.weighted.avgCost) / r.flat.avgCost * 100;
+    head += Math.abs(d) < 0.5 ? 'both plans paid about the same average price.'
+      : d > 0 ? 'the Score-weighted plan paid an average of <b>' + d.toFixed(1) + '% less per BTC</b> than flat DCA.'
+      : 'the Score-weighted plan paid an average of <b>' + (-d).toFixed(1) + '% more per BTC</b> than flat DCA.';
+  } else head += 'the Score never left the Exit zone, so the weighted plan has not bought yet.';
+  $('dcHead').innerHTML = head;
+  var lastPt = r.series[r.series.length - 1];
+  $('dcFine').textContent = 'Hypothetical backtest, not financial advice. Buys on the first day of each month at that day’s price and Score. Cash held back is unspent budget, still available to the weighted plan. Latest month: ' + ymLabel(lastPt.ym) + ', Score ' + lastPt.score.toFixed(1) + ' (' + zoneFor(lastPt.score).label.toLowerCase() + '). Data through ' + H.asOf + '.';
+  $('dcRes').hidden = false;
+  chart(r);
+}
+
+function run(userInitiated){
+  var amt = Number(String($('dcAmt').value).replace(/[,$\s]/g, ''));
+  if (!isFinite(amt) || amt < MIN_MONTHLY || amt > MAX_MONTHLY) { err('Enter a monthly amount between $' + MIN_MONTHLY + ' and $' + MAX_MONTHLY.toLocaleString('en-US') + '.'); return; }
+  var ym = getYm(), first = H.points[0][0], lastYm = H.points[H.points.length-1][0];
+  if (ym < first) { setYm(first); ym = first; }
+  if (ym > lastYm) { err('Pick a start date on or before ' + ymLabel(lastYm) + '.'); return; }
+  err('');
+  var r = simulate(H.points, ym, amt);
+  if (!r) { err('Something went wrong with that date. Try another one.'); return; }
+  render(r);
+  markChips(ym);
+  try { history.replaceState(null, '', location.pathname + '?start=' + ym + '&amt=' + amt + location.hash); } catch (e) {}
+  if (userInitiated && typeof window.track === 'function') {
+    window.track('dca_calc_run', { start_month: ym, months: r.months, monthly_amount: amt,
+      avg_cost_diff_pct: r.weighted.avgCost ? Math.round((r.flat.avgCost - r.weighted.avgCost) / r.flat.avgCost * 1000) / 10 : null, page: location.pathname });
+  }
+}
+
+var wasSmall = null;
+addEventListener('resize', function(){ var sm = ($('dcSvg').parentNode.clientWidth || innerWidth) < 560; if (last && sm !== wasSmall) { wasSmall = sm; chart(last); } });
+$('dcForm').addEventListener('submit', function(e){ e.preventDefault(); run(true); });
+document.querySelectorAll('.dc-chips button').forEach(function(b){
+  b.addEventListener('click', function(){ setYm(b.dataset.ym); run(true); });
+});
+$('dcPlan').addEventListener('click', function(){
+  if (typeof window.track === 'function') window.track('dca_plan_click', { start_month: last ? last.start : null, page: location.pathname });
+});
+$('dcMail').addEventListener('submit', function(e){
+  e.preventDefault();
+  var input = $('dcEmail'), btn = this.querySelector('button'), bad = $('dcMailErr'), ok = $('dcMailOk');
+  var email = (input.value || '').trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !last) { bad.style.display = 'block'; input.focus(); return; }
+  bad.style.display = 'none'; btn.disabled = true; var old = btn.textContent; btn.textContent = 'Sending…';
+  var src;
+  if (typeof window.loLeadSource === 'function') src = window.loLeadSource({ utm_medium: 'dca_page', utm_campaign: 'dca_calc', utm_content: 'dca_results' });
+  else { var u = new URL(location.href); src = { utm_source: u.searchParams.get('utm_source') || 'liftoffr', utm_medium: u.searchParams.get('utm_medium') || 'dca_page', utm_campaign: u.searchParams.get('utm_campaign') || 'dca_calc', utm_content: u.searchParams.get('utm_content') || 'dca_results' }; }
+  if (typeof window.track === 'function') window.track('lead_magnet_submit', { source: 'dca_page', page: location.pathname });
+  fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: email, magnet: 'dca', dca_start: last.start, dca_monthly: last.monthly, utm_source: src.utm_source, utm_medium: src.utm_medium || 'dca_page', utm_campaign: src.utm_campaign || 'dca_calc', utm_content: src.utm_content || 'dca_results' })
+  }).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return { ok: r.ok, d: d }; }); })
+  .then(function(x){
+    if (!x.ok) throw new Error('failed');
+    if (typeof window.track === 'function') window.track('lead_captured', { source: 'dca_page', page: location.pathname, magnet: 'dca' });
+    ok.style.display = 'block'; btn.textContent = 'Sent'; input.disabled = true;
+  }).catch(function(){ btn.disabled = false; btn.textContent = old; bad.style.display = 'block'; });
+});
+
+fetch('/dca/history.json?v=' + new Date().toISOString().slice(0,10)).then(function(r){ if (!r.ok) throw 0; return r.json(); }).then(function(h){
+  if (!h || !Array.isArray(h.points) || !h.points.length) throw 0;
+  H = h;
+  fillSelects(h.points[0][0], h.points[h.points.length-1][0]);
+  var q = new URLSearchParams(location.search), s = q.get('start'), a = Number(q.get('amt'));
+  setYm(/^\d{4}-(0[1-9]|1[0-2])$/.test(s || '') ? s : '2021-11');
+  if (isFinite(a) && a >= MIN_MONTHLY && a <= MAX_MONTHLY) $('dcAmt').value = a;
+  run(false);
+}).catch(function(){ err('The Score history did not load. Refresh the page to try again.'); $('dcRun').disabled = true; });
+</script>
+<script>
+  // CTA click tracking (same schema as /map).
+  document.addEventListener('click', function(e){
+    var a = e.target.closest('a[data-dest], a[data-cta], a[href^="/plan"], a[href^="/system"], a[href^="/cycle"], a[href^="/receipts"], a[href*="whop.com/checkout"]');
+    if (!a || typeof window.track !== 'function') return;
+    window.track('cta_clicked', { cta_text:(a.textContent||'').trim().slice(0,80), cta_position:a.getAttribute('data-cta-slot')||'dca_page',
+      destination:a.getAttribute('data-dest')||(a.getAttribute('href')||'').split('?')[0].replace(/^\//,'').replace(/\/$/,'')||'home', page:location.pathname });
+  }, true);
+</script>
+<div style="max-width:680px;margin:0 auto;padding:20px 22px 28px;font-size:12px;text-align:center;"><a href="/terms" style="color:#9ca3af;text-decoration:none;">Terms</a></div>
+</body>
+</html>

@@ -16,6 +16,7 @@ import crypto from "node:crypto";
 import { validUnsubscribeToken, unsubscribeFromAudiences, unsubscribeHeaders } from "./_email-preferences.js";
 import { disclosureHTML, disclosureText } from "./_disclosure.js";
 import { sendFunnelEvent, isBot, countryFrom, mediumFrom, entryTag, PING_STEPS, ownOrigin, arrivalAllowed } from "./_funnel.js";
+import { simulate, validMonth, MIN_MONTHLY, MAX_MONTHLY } from "../js/dca-calc.js";
 
 export const config = { runtime: "nodejs" };
 
@@ -99,6 +100,106 @@ function mapWelcomeHTML({ score, zone }, inr = false) {
     <a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:#999;">Unsubscribe</a>
   </div>
 </div></body></html>`;
+}
+
+// ── DCA CALCULATOR RESULTS (magnet: "dca") ─────────────────────────────────
+// "Email me my results" on liftoffr.com/dca (added 2026-12-09). The browser
+// sends only the start month and monthly amount; the numbers are recomputed
+// here from the published /dca/history.json with the same module the page uses,
+// so nothing the browser claims ends up in an email we send. Stays in the Free
+// audience (Sunday Score); no lead_magnet marker, so follow-ups are the generic
+// free sequence.
+const DL = (path, content) => `https://liftoffr.com${path}${path.includes("?") ? "&" : "?"}utm_source=resend&utm_medium=email&utm_campaign=dca_calc&utm_content=${content}`;
+const DCA_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const dcaYm = (ym) => `${DCA_MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`;
+const dcaUsd = (v) => `$${Math.round(v).toLocaleString("en-US")}`;
+const dcaBtc = (v) => (v >= 1 ? v.toFixed(4) : v >= 0.01 ? v.toFixed(5) : v.toFixed(6));
+
+export async function dcaResults(baseUrl, start, monthly) {
+  if (!validMonth(start)) return null;
+  const amt = Number(monthly);
+  if (!Number.isFinite(amt) || amt < MIN_MONTHLY || amt > MAX_MONTHLY) return null;
+  try {
+    const r = await fetch(`${baseUrl}/dca/history.json`);
+    if (!r.ok) return null;
+    const h = await r.json();
+    const sim = simulate(h.points, start, amt);
+    return sim ? { ...sim, asOf: h.asOf, link: DL(`/dca?start=${sim.start}&amt=${amt}`, "results_link") } : null;
+  } catch { return null; }
+}
+
+function dcaLines(r) {
+  if (!r) return null;
+  const d = r.weighted.avgCost ? (r.flat.avgCost - r.weighted.avgCost) / r.flat.avgCost * 100 : null;
+  return {
+    head: `${dcaUsd(r.monthly)} a month from ${dcaYm(r.start)} to ${dcaYm(r.end)} (${r.months} months, ${dcaUsd(r.contributed)} set aside)`,
+    verdict: d === null ? "The Score never left the Exit zone in that window, so the weighted plan had not bought yet."
+      : Math.abs(d) < 0.5 ? "Both plans paid about the same average price."
+      : `The Score-weighted plan paid an average of ${Math.abs(d).toFixed(1)}% ${d > 0 ? "less" : "more"} per BTC than flat DCA.`,
+    rows: [
+      ["BTC stacked", `${dcaBtc(r.flat.btc)} BTC`, `${dcaBtc(r.weighted.btc)} BTC`],
+      ["Average cost per BTC", dcaUsd(r.flat.avgCost), r.weighted.avgCost ? dcaUsd(r.weighted.avgCost) : "no buys yet"],
+      ["Cash spent", dcaUsd(r.flat.spent), dcaUsd(r.weighted.spent)],
+      ["Cash held back", "$0", dcaUsd(r.weighted.cash)],
+    ],
+  };
+}
+
+function dcaHTML(r) {
+  const x = dcaLines(r);
+  const table = x ? `
+    <p style="margin:0 0 8px;font-weight:700;color:#080808;">${x.head}</p>
+    <p style="margin:0 0 14px;">${x.verdict}</p>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;margin:0 0 14px;">
+      <tr><th style="text-align:left;padding:8px;border-bottom:2px solid #eee;"></th><th style="text-align:right;padding:8px;border-bottom:2px solid #eee;color:#555;">Flat DCA</th><th style="text-align:right;padding:8px;border-bottom:2px solid #eee;color:#16a34a;">Score-weighted</th></tr>
+      ${x.rows.map(([k, a, b]) => `<tr><td style="padding:8px;border-bottom:1px solid #eee;">${k}</td><td style="padding:8px;border-bottom:1px solid #eee;text-align:right;font-family:'JetBrains Mono',Menlo,monospace;">${a}</td><td style="padding:8px;border-bottom:1px solid #eee;text-align:right;font-family:'JetBrains Mono',Menlo,monospace;font-weight:700;">${b}</td></tr>`).join("")}
+    </table>
+    <p style="margin:0 0 18px;font-size:13px;color:#777;">Hypothetical backtest, not financial advice. First-of-month buys at that day's price and Score; no fees or taxes. Score history through ${r.asOf}. <a href="${r.link}" style="color:#e63946;">Open these results on the site</a>.</p>`
+    : `<p style="margin:0 0 18px;">Your results are one click away: <a href="${DL("/dca", "results_link")}" style="color:#e63946;">open the calculator</a>.</p>`;
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><style>:root{color-scheme:light only;supported-color-schemes:light only}</style></head><body style="margin:0;padding:24px;background:#f5f5f5;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;">
+<div style="max-width:560px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e5e5;">
+  <div style="background:#080808;padding:28px;text-align:center;">
+    <div style="display:inline-block;background:#e63946;color:#fff;padding:5px 12px;border-radius:4px;font-family:Helvetica,sans-serif;font-style:italic;font-size:22px;font-weight:900;letter-spacing:-0.5px;">lift<span style="color:#000;">offr</span></div>
+    <div style="margin-top:14px;color:#999;font-size:11px;text-transform:uppercase;letter-spacing:1.5px;font-weight:700;">Your DCA backtest</div>
+  </div>
+  <div style="padding:32px 28px;color:#222;font-size:15px;line-height:1.7;">
+    <p style="margin:0 0 16px;">Here are the results you ran on the LiftOffr DCA calculator.</p>
+    ${table}
+    <p style="margin:0 0 16px;">The rule: same cash set aside every month. The weighted plan buys 2× in deep accumulation, 1.5× in accumulation, 1× in re-accumulation, 0.75× mid-cycle, 0.5× in warning and nothing in the Exit zone, and keeps whatever it doesn't spend for the cheaper months.</p>
+    <p style="margin:0 0 16px;">A calculator shows one rule on past data. If you plan to buy while Bitcoin is down, the <a href="${DL("/plan", "email_plan")}" style="color:#e63946;">Bear Market Buy Plan</a> walks you through writing your own rules: your total, your schedule and what you do if price keeps falling. $29 once, 30-day refund.</p>
+    <p style="margin:0 0 16px;">Every Sunday you'll also get the Score: the number, the band, and what that band has meant before.</p>
+    <p style="margin:24px 0 0;">— Torin</p>
+  </div>
+  <div style="padding:18px 28px;background:#fafafa;border-top:1px solid #eee;font-size:11px;color:#999;text-align:center;line-height:1.6;">
+    ${disclosureHTML("You asked for your results from the free DCA calculator at liftoffr.com/dca.")}
+    <a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:#999;">Unsubscribe</a>
+  </div>
+</div></body></html>`;
+}
+
+function dcaText(r) {
+  const x = dcaLines(r);
+  return [
+    "Here are the results you ran on the LiftOffr DCA calculator.",
+    "",
+    ...(x ? [
+      x.head, x.verdict, "",
+      ...x.rows.map(([k, a, b]) => `${k}: flat ${a} | Score-weighted ${b}`), "",
+      `Hypothetical backtest, not financial advice. First-of-month buys at that day's price and Score; no fees or taxes. Score history through ${r.asOf}.`,
+      `Open these results on the site: ${r.link}`,
+    ] : [`Open the calculator: ${DL("/dca", "results_link")}`]),
+    "",
+    "The rule: same cash set aside every month. The weighted plan buys 2x in deep accumulation, 1.5x in accumulation, 1x in re-accumulation, 0.75x mid-cycle, 0.5x in warning and nothing in the Exit zone, and keeps whatever it doesn't spend for the cheaper months.",
+    "",
+    `A calculator shows one rule on past data. The Bear Market Buy Plan walks you through writing your own rules: your total, your schedule and what you do if price keeps falling. $29 once, 30-day refund: ${DL("/plan", "email_plan")}`,
+    "",
+    "Every Sunday you'll also get the Score.",
+    "",
+    "— Torin",
+    "",
+    disclosureText("You asked for your results from the free DCA calculator at liftoffr.com/dca."),
+  ].join("\n");
 }
 
 function mapWelcomeText({ score, zone }, inr = false) {
@@ -480,10 +581,12 @@ export default async function handler(req, res) {
     // tag that the follow-up cron reads to pick emails 2-7.
     const isQuiz = body.magnet === "quiz";
     const isMap = !isQuiz && body.magnet === "map";
+    const isDca = !isQuiz && !isMap && body.magnet === "dca";
+    const dca = isDca ? await dcaResults(baseUrl, body.dca_start, body.dca_monthly) : null;
     const segmentKey = isQuiz ? normaliseSegment(body.segment) : null;
-    const magnetKey = isQuiz ? "quiz" : isMap ? "map" : body.magnet === "buyzone" ? "buyzone" : "checklist";
+    const magnetKey = isQuiz ? "quiz" : isMap ? "map" : isDca ? "dca" : body.magnet === "buyzone" ? "buyzone" : "checklist";
     const magnet = MAGNETS[magnetKey] || MAGNETS.checklist;
-    const subject = isQuiz ? "your cycle position" : isMap ? "Your Bitcoin Cycle Map" : magnet.subject;
+    const subject = isQuiz ? "your cycle position" : isMap ? "Your Bitcoin Cycle Map" : isDca ? "Your DCA backtest results" : magnet.subject;
     if (isMap) {
       const country = countryFrom(req);
       const variant = body.v === "a" || body.v === "b" ? body.v : "x";
@@ -522,10 +625,10 @@ export default async function handler(req, res) {
         to: [email],
         reply_to: REPLY_TO,
         subject,
-        text: (isQuiz ? quizText(score, segmentKey) : isMap ? mapWelcomeText(score, countryFrom(req) === "IN") : welcomeText(score, magnet) || "") + `\n\nUnsubscribe: ${uu}`,
-        html: (isQuiz ? quizHTML(score, segmentKey) : isMap ? mapWelcomeHTML(score, countryFrom(req) === "IN") : welcomeHTML(score, magnet)).replace(/\{\{\{RESEND_UNSUBSCRIBE_URL\}\}\}/g, uu),
+        text: (isQuiz ? quizText(score, segmentKey) : isDca ? dcaText(dca) : isMap ? mapWelcomeText(score, countryFrom(req) === "IN") : welcomeText(score, magnet) || "") + `\n\nUnsubscribe: ${uu}`,
+        html: (isQuiz ? quizHTML(score, segmentKey) : isDca ? dcaHTML(dca) : isMap ? mapWelcomeHTML(score, countryFrom(req) === "IN") : welcomeHTML(score, magnet)).replace(/\{\{\{RESEND_UNSUBSCRIBE_URL\}\}\}/g, uu),
         tags: [
-          { name: "campaign", value: isQuiz ? "quiz" : isMap ? "map" : "welcome" },
+          { name: "campaign", value: isQuiz ? "quiz" : isMap ? "map" : isDca ? "dca_calc" : "welcome" },
           { name: "magnet", value: magnetKey },
           { name: "segment", value: segmentKey || "none" },
           { name: "utm_source", value: utm_source },

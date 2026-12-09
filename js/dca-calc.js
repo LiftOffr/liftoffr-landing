@@ -1,0 +1,77 @@
+// Score-weighted DCA calculator (liftoffr.com/dca). Pure functions, no DOM, no
+// network: the page (browser, as an ES module) and api/subscribe.js (the
+// "email me my results" path) both import this file, so the numbers in the
+// email are recomputed on the server from the same published history instead
+// of trusting figures posted by the browser.
+//
+// Data: /dca/history.json, built by scripts/build_dca_history.mjs from CBBI's
+// free public series with the same V7 weights as api/cycle-score.js. One point
+// per month: the first daily reading of that month, [ "YYYY-MM", price, score ].
+//
+// The rule is published on the page in full. Both plans put the SAME cash in
+// every month. Flat DCA spends it all. The Score-weighted plan spends the month's
+// amount times the zone multiplier, never more than the cash it actually has;
+// whatever it does not spend stays in a cash reserve for the cheaper months.
+// So the comparison is budget-matched: no plan gets extra money.
+
+export const ZONES = [
+  // [min score, key, label, multiplier]
+  [85, "exit", "Exit", 0],
+  [70, "warning", "Warning", 0.5],
+  [50, "mid-cycle", "Mid-cycle", 0.75],
+  [30, "re-accumulation", "Re-accumulation", 1],
+  [15, "accumulation", "Accumulation", 1.5],
+  [-Infinity, "deep-accumulation", "Deep accumulation", 2],
+];
+
+export function zoneFor(score) {
+  for (const z of ZONES) if (score >= z[0]) return { key: z[1], label: z[2], mult: z[3] };
+  return null;
+}
+
+export const MIN_MONTHLY = 10;
+export const MAX_MONTHLY = 100000;
+
+export function validMonth(ym) {
+  return typeof ym === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(ym);
+}
+
+// points: [[ym, price, score], ...] ascending. Returns null on bad input.
+export function simulate(points, startYM, monthly) {
+  if (!Array.isArray(points) || !validMonth(startYM)) return null;
+  const amt = Number(monthly);
+  if (!Number.isFinite(amt) || amt < MIN_MONTHLY || amt > MAX_MONTHLY) return null;
+  const rows = points.filter((p) => Array.isArray(p) && p[0] >= startYM &&
+    Number.isFinite(p[1]) && p[1] > 0 && Number.isFinite(p[2]));
+  if (!rows.length) return null;
+
+  let flatBtc = 0, flatSpent = 0;
+  let wBtc = 0, wSpent = 0, cash = 0, contributed = 0;
+  const series = [];
+  for (const [ym, price, score] of rows) {
+    contributed += amt;
+    flatBtc += amt / price;
+    flatSpent += amt;
+    const z = zoneFor(score);
+    cash += amt;
+    const buy = Math.min(cash, amt * z.mult);
+    if (buy > 0) { wBtc += buy / price; wSpent += buy; cash -= buy; }
+    series.push({ ym, price, score, zone: z.key, flatBtc, wBtc, buy });
+  }
+  const last = rows[rows.length - 1];
+  return {
+    start: rows[0][0],
+    end: last[0],
+    months: rows.length,
+    monthly: amt,
+    contributed,
+    flat: { btc: flatBtc, spent: flatSpent, avgCost: flatSpent / flatBtc },
+    weighted: {
+      btc: wBtc,
+      spent: wSpent,
+      cash,
+      avgCost: wBtc > 0 ? wSpent / wBtc : null,
+    },
+    series,
+  };
+}

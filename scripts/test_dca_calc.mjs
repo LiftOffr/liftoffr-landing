@@ -1,0 +1,81 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { simulate, zoneFor, validMonth } from '../js/dca-calc.js';
+import { scoreOn, monthly } from './build_dca_history.mjs';
+
+const H = JSON.parse(readFileSync(new URL('../dca/history.json', import.meta.url), 'utf8'));
+
+test('zone multipliers follow the published Score bands', () => {
+  assert.deepEqual([90, 85, 84.9, 70, 55, 30, 29.9, 15, 14.9, 0].map(s => zoneFor(s).mult),
+    [0, 0, 0.5, 0.5, 0.75, 1, 1.5, 1.5, 2, 2]);
+  assert.equal(zoneFor(27.2).key, 'accumulation');
+});
+
+test('input validation', () => {
+  assert.equal(validMonth('2021-13'), false);
+  assert.equal(validMonth('2021-11'), true);
+  assert.equal(simulate(H.points, '2021-11', 5), null);
+  assert.equal(simulate(H.points, '2021-11', 100001), null);
+  assert.equal(simulate(H.points, '2021-11', 'abc'), null);
+  assert.equal(simulate(H.points, 'bad', 100), null);
+  assert.equal(simulate(H.points, '2099-01', 100), null);
+});
+
+test('flat DCA arithmetic on a hand-built series', () => {
+  const pts = [['2020-01', 100, 90], ['2020-02', 50, 10], ['2020-03', 200, 40]];
+  const r = simulate(pts, '2020-01', 100);
+  assert.equal(r.months, 3);
+  assert.equal(r.contributed, 300);
+  assert.ok(Math.abs(r.flat.btc - (1 + 2 + 0.5)) < 1e-12);
+  assert.ok(Math.abs(r.flat.avgCost - 300 / 3.5) < 1e-9);
+  // weighted: exit month buys 0 (cash 100), deep month buys 200 (cash 0), re-acc buys 100
+  assert.ok(Math.abs(r.weighted.btc - (0 + 4 + 0.5)) < 1e-12);
+  assert.equal(r.weighted.spent, 300);
+  assert.equal(r.weighted.cash, 0);
+});
+
+test('weighted plan never spends more than was set aside', () => {
+  for (const p of H.points.slice(0, -1)) {
+    const r = simulate(H.points, p[0], 137);
+    assert.ok(r.weighted.spent <= r.contributed + 1e-6, p[0]);
+    assert.ok(Math.abs(r.weighted.spent + r.weighted.cash - r.contributed) < 1e-6, p[0]);
+    assert.equal(r.flat.spent, r.contributed);
+    for (const s of r.series) assert.ok(s.buy >= 0);
+  }
+});
+
+test('published history is complete and monthly', () => {
+  assert.equal(H.points[0][0], '2012-01');
+  assert.ok(H.points.length >= 170);
+  for (let i = 1; i < H.points.length; i++) {
+    const [y0, m0] = H.points[i - 1][0].split('-').map(Number), [y1, m1] = H.points[i][0].split('-').map(Number);
+    assert.equal((y1 * 12 + m1) - (y0 * 12 + m0), 1, H.points[i][0]);
+    assert.ok(H.points[i][1] > 0 && H.points[i][2] >= 0 && H.points[i][2] <= 100);
+  }
+});
+
+test('build script scores the same way as api/cycle-score.js (nulls excluded, divisor renormalised)', () => {
+  const ts = '1700000000';
+  const data = { Price: { [ts]: 100 }, RHODL: { [ts]: 0.5 }, Puell: { [ts]: null }, Trolololo: { [ts]: 1.2 } };
+  // RHODL 50*0.20 + Trolololo clamp(120)=100*0.15 over 0.35
+  assert.equal(scoreOn(data, ts), Math.round(((50 * 0.2 + 100 * 0.15) / 0.35) * 10) / 10);
+  const d2 = { Price: { '1325376000': 5, '1325462400': 6 }, RHODL: { '1325376000': 0.1, '1325462400': 0.2 } };
+  assert.deepEqual(monthly(d2).points, [['2012-01', 5, 10]]);
+});
+
+test('email results are recomputed on the server, bad inputs give no numbers', async () => {
+  globalThis.fetch = async (url) => {
+    assert.equal(url, 'https://x.test/dca/history.json');
+    return { ok: true, json: async () => H };
+  };
+  const { dcaResults } = await import('../api/subscribe.js');
+  const r = await dcaResults('https://x.test', '2021-11', 100);
+  const direct = simulate(H.points, '2021-11', 100);
+  assert.equal(r.flat.btc, direct.flat.btc);
+  assert.match(r.link, /^https:\/\/liftoffr\.com\/dca\?start=2021-11&amt=100&utm_source=resend/);
+  assert.equal(await dcaResults('https://x.test', '<script>', 100), null);
+  assert.equal(await dcaResults('https://x.test', '2021-11', 1e9), null);
+  globalThis.fetch = () => { throw new Error('offline'); };
+  assert.equal(await dcaResults('https://x.test', '2021-11', 100), null);
+});
