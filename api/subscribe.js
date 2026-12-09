@@ -16,7 +16,7 @@ import crypto from "node:crypto";
 import { validUnsubscribeToken, unsubscribeFromAudiences, unsubscribeHeaders } from "./_email-preferences.js";
 import { disclosureHTML, disclosureText } from "./_disclosure.js";
 import { sendFunnelEvent, isBot, countryFrom, mediumFrom, entryTag, PING_STEPS, ownOrigin, arrivalAllowed } from "./_funnel.js";
-import { simulate, validMonth, MIN_MONTHLY, MAX_MONTHLY } from "../js/dca-calc.js";
+import { simulate, validMonth, cents, MIN_MONTHLY, MAX_MONTHLY } from "../js/dca-calc.js";
 import DCA_HISTORY from "../js/dca-history.js";
 
 export const config = { runtime: "nodejs" };
@@ -118,13 +118,15 @@ const dcaBtc = (v) => (v >= 1 ? v.toFixed(4) : v >= 0.01 ? v.toFixed(5) : v.toFi
 
 export function dcaResults(start, monthly, h = DCA_HISTORY) {
   if (typeof start !== "string" || !validMonth(start)) return null;
-  const amt = Math.round(Number(monthly) * 100) / 100;
+  const amt = cents(monthly);
   if (!Number.isFinite(amt) || amt < MIN_MONTHLY || amt > MAX_MONTHLY) return null;
   if (!h || !Array.isArray(h.points) || !/^\d{4}-\d{2}-\d{2}$/.test(String(h.asOf))) return null;
   const sim = simulate(h.points, start, amt);
   if (!sim) return null;
-  // Amount rides in the fragment so it never reaches analytics page_location.
-  return { ...sim, asOf: h.asOf, link: `${DL(`/dca?start=${sim.start}`, "results_link")}#amt=${amt}` };
+  // The amount rides in the fragment; the page reads it and strips it from the
+  // address bar at once, before any consent-time page_location can carry it.
+  // end= pins the window so the link still shows this exact backtest later.
+  return { ...sim, asOf: h.asOf, link: `${DL(`/dca?start=${sim.start}&end=${sim.end}`, "results_link")}#amt=${amt}` };
 }
 
 function dcaLines(r) {
@@ -582,7 +584,8 @@ export default async function handler(req, res) {
     const host = req.headers["x-forwarded-host"] || req.headers["host"];
     const proto = req.headers["x-forwarded-proto"] || "https";
     const baseUrl = `${proto}://${host}`;
-    const score = await fetchScore(baseUrl);
+    // The DCA email uses only the shipped history, so it doesn't wait on the Score.
+    const score = isDca ? null : await fetchScore(baseUrl);
 
     // Step 3 — send Welcome email immediately (magnet-aware)
     // The quiz takes its own branch: different email, and it carries a segment

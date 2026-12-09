@@ -36,12 +36,18 @@ export function validMonth(ym) {
   return typeof ym === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(ym);
 }
 
-// points: [[ym, price, score], ...] ascending. Returns null on bad input.
-export function simulate(points, startYM, monthly) {
+// Amounts are whole cents everywhere, so the page and the email agree exactly.
+export function cents(v) { return Math.round(Number(v) * 100) / 100; }
+
+// points: [[ym, price, score], ...] ascending. endYM (optional) stops the run at
+// that month, so a results link keeps showing the same window after new months
+// are published. Returns null on bad input.
+export function simulate(points, startYM, monthly, endYM) {
   if (!Array.isArray(points) || !validMonth(startYM)) return null;
-  const amt = Number(monthly);
+  if (endYM != null && (!validMonth(endYM) || endYM < startYM)) return null;
+  const amt = cents(monthly);
   if (!Number.isFinite(amt) || amt < MIN_MONTHLY || amt > MAX_MONTHLY) return null;
-  const rows = points.filter((p) => Array.isArray(p) && p[0] >= startYM &&
+  const rows = points.filter((p) => Array.isArray(p) && p[0] >= startYM && (endYM == null || p[0] <= endYM) &&
     Number.isFinite(p[1]) && p[1] > 0 && Number.isFinite(p[2]));
   if (!rows.length) return null;
 

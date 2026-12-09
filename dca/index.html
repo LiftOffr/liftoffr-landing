@@ -240,7 +240,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 </main>
 
 <script type="module">
-import { simulate, zoneFor, MIN_MONTHLY, MAX_MONTHLY } from '/js/dca-calc.js?v=20261209';
+import { simulate, zoneFor, cents, validMonth, MIN_MONTHLY, MAX_MONTHLY } from '/js/dca-calc.js?v=20261209b';
+// Read the amount from an emailed link (#amt=) and strip it from the address bar
+// straight away: the exact amount must never reach analytics page_location.
+var Q = new URLSearchParams(location.search), HASH_AMT = Number(new URLSearchParams(location.hash.slice(1)).get('amt'));
+var PIN_END = validMonth(Q.get('end')) ? Q.get('end') : null;
+if (location.hash || Q.has('amt')) { Q.delete('amt'); try { history.replaceState(null, '', location.pathname + (Q.toString() ? '?' + Q : '')); } catch (e) {} }
 var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 var COLORS = { 'deep-accumulation':'#16a34a', 'accumulation':'#22c55e', 're-accumulation':'#4d8df0', 'mid-cycle':'#fbbf24', 'warning':'#f97316', 'exit':'#e63946' };
 var $ = function(id){ return document.getElementById(id); };
@@ -317,18 +322,21 @@ function render(r){
 }
 
 function run(userInitiated){
-  var amt = Number(String($('dcAmt').value).replace(/[,$\s]/g, ''));
+  var amt = cents(String($('dcAmt').value).replace(/[,$\s]/g, ''));
   if (!isFinite(amt) || amt < MIN_MONTHLY || amt > MAX_MONTHLY) { err('Enter a monthly amount between $' + MIN_MONTHLY + ' and $' + MAX_MONTHLY.toLocaleString('en-US') + '.'); return; }
   var ym = getYm(), first = H.points[0][0], lastYm = H.points[H.points.length-1][0];
   if (ym < first) { setYm(first); ym = first; }
   if (ym > lastYm) { err('Pick a start date on or before ' + ymLabel(lastYm) + '.'); return; }
   err('');
-  var r = simulate(H.points, ym, amt);
+  if (userInitiated) PIN_END = null; // a new run always goes to the latest month
+  var r = simulate(H.points, ym, amt, PIN_END && PIN_END >= ym ? PIN_END : null);
   if (!r) { err('Something went wrong with that date. Try another one.'); return; }
   render(r);
   markChips(ym);
-  // Amount lives in the fragment, which analytics page_location never carries.
-  try { history.replaceState(null, '', location.pathname + '?start=' + ym + '#amt=' + amt); } catch (e) {}
+  // Only the start month goes in the URL; the amount never does.
+  // UTM and other tags stay put for attribution.
+  try { var u = new URLSearchParams(location.search); u.delete('amt'); u.set('start', ym); if (r.end !== lastYm) u.set('end', r.end); else u.delete('end');
+    history.replaceState(null, '', location.pathname + '?' + u); } catch (e) {}
   if (userInitiated && typeof window.track === 'function') {
     window.track('dca_calc_run', { start_month: ym, months: r.months, amount_band: amt < 100 ? 'under_100' : amt < 500 ? '100_499' : amt < 2000 ? '500_1999' : '2000_plus',
       avg_cost_diff_pct: r.weighted.avgCost ? Math.round((r.flat.avgCost - r.weighted.avgCost) / r.flat.avgCost * 1000) / 10 : null, page: location.pathname });
@@ -368,9 +376,7 @@ fetch('/dca/history.json?v=' + new Date().toISOString().slice(0,10)).then(functi
   if (!h || !Array.isArray(h.points) || !h.points.length) throw 0;
   H = h;
   fillSelects(h.points[0][0], h.points[h.points.length-1][0]);
-  var q = new URLSearchParams(location.search), s = q.get('start');
-  var a = Number(new URLSearchParams(location.hash.slice(1)).get('amt') || q.get('amt'));
-  if (q.has('amt')) { try { q.delete('amt'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '')); } catch (e) {} }
+  var s = Q.get('start'), a = HASH_AMT;
   setYm(/^\d{4}-(0[1-9]|1[0-2])$/.test(s || '') ? s : '2021-11');
   if (isFinite(a) && a >= MIN_MONTHLY && a <= MAX_MONTHLY) $('dcAmt').value = a;
   run(false);

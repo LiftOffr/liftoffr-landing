@@ -71,7 +71,7 @@ test('email results are recomputed on the server from bundled data, bad inputs g
   const r = dcaResults('2021-11', 100);
   const direct = simulate(H.points, '2021-11', 100);
   assert.equal(r.flat.btc, direct.flat.btc);
-  assert.match(r.link, /^https:\/\/liftoffr\.com\/dca\?start=2021-11&utm_source=resend[^#]*#amt=100$/);
+  assert.match(r.link, /^https:\/\/liftoffr\.com\/dca\?start=2021-11&end=2026-12&utm_source=resend[^#]*#amt=100$/);
   assert.equal(dcaResults('<script>', 100), null);
   assert.equal(dcaResults(['2021-11'], 100), null);
   assert.equal(dcaResults('2021-11', 1e9), null);
@@ -95,4 +95,14 @@ test('handler: DCA requests from other origins or with bad inputs never enrol or
   assert.deepEqual(calls, []);
   assert.equal(await call('https://liftoffr.com', { email: 'a@b.co', magnet: 'dca', dca_start: '2021-11', dca_monthly: 100 }), 200);
   assert.ok(calls.some(u => u.includes('api.resend.com/emails')));
+  assert.ok(!calls.some(u => u.includes('cycle-score')), 'DCA email must not wait on the Score fetch');
+});
+
+test('end month pins the window; browser and server round to the same cents', () => {
+  const pinned = simulate(H.points, '2021-11', 100, '2022-10');
+  assert.equal(pinned.end, '2022-10');
+  assert.equal(pinned.months, 12);
+  assert.equal(simulate(H.points, '2021-11', 100, '2021-10'), null);
+  assert.equal(simulate(H.points, '2021-11', 10.004).monthly, 10);
+  assert.deepEqual(simulate(H.points, '2021-11', 10.004).flat, simulate(H.points, '2021-11', 10).flat);
 });
